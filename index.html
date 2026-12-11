@@ -1,0 +1,4979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OxidelicStream — Watch Movies & TV Online</title>
+  <meta name="description" content="OxidelicStream Official Web Streaming Platform - Stream movies, TV shows, and anime online powered by TMDB and 40+ content providers.">
+  <meta name="theme-color" content="#e63946">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- HLS.js for direct .m3u8 stream playback -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
+
+    <style>
+    :root {
+      --bg-base: #0a0a0f;
+      --bg-sidebar: #0b0b12;
+      --bg-card: #12121b;
+      --bg-card-hover: #191924;
+      --bg-input: #14141e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(230, 57, 70, 0.45);
+      --primary: #e63946;
+      --primary-hover: #c62836;
+      --primary-gradient: linear-gradient(135deg, #e63946 0%, #f4a261 100%);
+      --accent: #e63946;
+      --accent2: #f4a261;
+      --glow-red: rgba(230, 57, 70, 0.35);
+      --glow-gold: rgba(244, 162, 97, 0.3);
+      --tmdb-color: #f4a261;
+      --tmdb-gradient: linear-gradient(135deg, #f4a261 0%, #e63946 100%);
+      --accent-pink: #e63946;
+      --text-main: #f0f0f5;
+      --text-muted: #8888a0;
+      --text-dim: #5c5c70;
+      --sidebar-width: 250px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.85);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'DM Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 40% at 20% 10%, rgba(230, 57, 70, 0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 30% at 80% 80%, rgba(124, 58, 237, 0.05) 0%, transparent 60%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; outline: none; border: none; }
+    button { cursor: pointer; }
+
+    /* Custom Scrollbar - Oxidelic style */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(230, 57, 70, 0.4); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Layout */
+    .app-container {
+      display: flex;
+      width: 100vw;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Sidebar - Obsidian Aesthetic */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: var(--transition);
+      overflow-y: auto;
+      padding: 24px 16px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-gradient);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 18px var(--glow-red);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 24px;
+      letter-spacing: 2px;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .brand-title span {
+      color: var(--accent2);
+      margin-left: 2px;
+    }
+
+    .nav-section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      font-weight: 700;
+      padding: 10px 12px 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: var(--transition);
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background-color: rgba(255, 255, 255, 0.05);
+      transform: translateX(3px);
+    }
+
+    .nav-link.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(230, 57, 70, 0.24) 0%, rgba(230, 57, 70, 0.08) 100%);
+      border-left: 3px solid var(--primary);
+      box-shadow: 0 0 16px rgba(230, 57, 70, 0.15);
+      padding-left: 11px;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+      transition: transform 0.2s;
+    }
+
+    .nav-link:hover svg {
+      transform: scale(1.1);
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+      color: var(--primary);
+      filter: drop-shadow(0 0 8px rgba(230, 57, 70, 0.6));
+    }
+
+    .badge-pill {
+      font-size: 10px;
+      background: rgba(230, 57, 70, 0.18);
+      color: var(--primary);
+      border: 1px solid rgba(230, 57, 70, 0.35);
+      padding: 2px 7px;
+      border-radius: 20px;
+      margin-left: auto;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .tmdb-badge-sidebar {
+      margin: 16px 8px 0;
+      padding: 12px;
+      background: rgba(244, 162, 97, 0.08);
+      border: 1px solid rgba(244, 162, 97, 0.25);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tmdb-badge-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tmdb-badge-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sidebar-footer a {
+      color: var(--text-dim);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: var(--transition);
+    }
+
+    .sidebar-footer a:hover {
+      color: var(--accent2);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar - Glassmorphism Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 10, 16, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(230, 57, 70, 0.12);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .topbar::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(230, 57, 70, 0.45) 30%, rgba(244, 162, 97, 0.45) 70%, transparent);
+      pointer-events: none;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      color: var(--text-main);
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 580px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 42px 0 42px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      transition: var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .search-input:focus {
+      border-color: rgba(230, 57, 70, 0.6);
+      background-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      color: var(--text-dim);
+      display: none;
+      font-size: 16px;
+    }
+
+    .search-clear:hover { color: var(--text-main); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tmdb-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(244, 162, 97, 0.12);
+      border: 1px solid rgba(244, 162, 97, 0.35);
+      color: var(--accent2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(244, 162, 97, 0.15);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent2);
+      box-shadow: 0 0 8px var(--accent2);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .btn-provider-hub {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .btn-provider-hub:hover {
+      border-color: var(--primary);
+      background: rgba(230, 57, 70, 0.14);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(230, 57, 70, 0.25);
+    }
+
+    .btn-icon-setting {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      transition: var(--transition);
+    }
+
+    .btn-icon-setting:hover {
+      color: #fff;
+      border-color: var(--primary);
+      background: rgba(230, 57, 70, 0.14);
+      transform: rotate(30deg);
+    }
+
+    /* Content Area */
+    .content-body {
+      padding: 24px 32px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    /* CineHD-Style Hero Banner */
+    .hero-banner {
+      position: relative;
+      min-height: 520px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 56px 48px;
+      background-size: cover;
+      background-position: center 20%;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+      transition: background-image 0.5s ease-in-out;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0.15) 75%, transparent 100%),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(10, 10, 15, 0.6) 65%, rgba(10, 10, 15, 0.98) 100%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+    }
+
+    .hero-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-rating-tmdb {
+      background: rgba(249, 168, 37, 0.15);
+      border: 1px solid rgba(249, 168, 37, 0.4);
+      color: #f9a825;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hero-rating-imdb {
+      background: #f59e0b;
+      color: #1a1001;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .hero-meta {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(48px, 7vw, 84px);
+      font-weight: 400;
+      letter-spacing: 2px;
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 16px;
+      text-shadow: 0 4px 32px rgba(0, 0, 0, 0.85);
+    }
+
+    .hero-desc {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 15px;
+      line-height: 1.65;
+      margin-bottom: 28px;
+      max-width: 580px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* White Play Button (CineHD / Oxidelic Style) */
+    .btn-watch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: #000;
+      padding: 13px 30px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      transition: var(--transition);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-watch:hover {
+      background: rgba(255, 255, 255, 0.88);
+      transform: scale(1.04);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Outlined More Details Button */
+    .btn-details {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      backdrop-filter: blur(4px);
+      transition: var(--transition);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-details:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: scale(1.03);
+    }
+
+    .hero-dots {
+      position: absolute;
+      bottom: 24px;
+      right: 48px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    .hero-dot {
+      width: 28px;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .hero-dot.active {
+      width: 50px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Direct stream card */
+    .custom-stream-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(230, 57, 70, 0.25);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .custom-stream-inputs {
+      display: grid;
+      grid-template-columns: 1fr 140px 140px;
+      gap: 12px;
+    }
+
+    .custom-stream-inputs .btn-watch {
+      background: linear-gradient(135deg, var(--accent), #c62836);
+      color: #fff;
+      justify-content: center;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .custom-stream-inputs .btn-watch:hover {
+      box-shadow: 0 4px 18px rgba(230, 57, 70, 0.5);
+    }
+
+    /* Section Styling - Left Crimson Accent Bar */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 24px;
+      letter-spacing: 1.2px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 22px;
+      background: var(--primary);
+      border-radius: 4px;
+      box-shadow: 0 0 12px var(--glow-red);
+      flex-shrink: 0;
+    }
+
+    .section-title span { color: var(--accent2); font-size: 0.85em; }
+
+    .section-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-scroll {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      transition: var(--transition);
+      font-size: 16px;
+    }
+
+    .btn-scroll:hover {
+      background: rgba(230, 57, 70, 0.15);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(230, 57, 70, 0.3);
+    }
+
+    .btn-view-all {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: var(--transition);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-view-all:hover {
+      color: #fff;
+      border-color: var(--primary);
+      background: rgba(230, 57, 70, 0.12);
+    }
+
+    /* Horizontal Movie Scroller / Grid */
+    .media-scroller {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding-bottom: 16px;
+      padding-top: 4px;
+      margin: 0 -4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(230, 57, 70, 0.35) transparent;
+    }
+
+    .media-grid-mode {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
+    .search-results-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 20px;
+    }
+
+    .search-type-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-type-filter {
+      padding: 8px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    .search-type-filter:hover,
+    .search-type-filter.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(230, 57, 70, 0.25), rgba(230, 57, 70, 0.1));
+      color: #fff;
+      box-shadow: 0 0 14px rgba(230, 57, 70, 0.25);
+    }
+
+    .search-results-status {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .search-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 18px;
+    }
+
+    .indian-movies-intro {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin: -8px 0 20px;
+    }
+
+    .indian-movies-filters {
+      margin-bottom: 14px;
+    }
+
+    /* Media Poster Card - Oxidelic Glowing Cards */
+    .media-card {
+      flex: 0 0 185px;
+      background-color: var(--bg-card);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s, box-shadow 0.3s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    .media-card:hover {
+      transform: translateY(-8px) scale(1.02) translateZ(0);
+      border-color: rgba(230, 57, 70, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 24px var(--glow-red);
+      z-index: 2;
+    }
+
+    .media-poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background-color: #11111a;
+      overflow: hidden;
+    }
+
+    .media-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease, filter 0.3s ease;
+    }
+
+    .media-card:hover .media-poster {
+      transform: scale(1.06);
+      filter: brightness(1.08);
+    }
+
+    .media-rating-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      color: #f9a825;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(249, 168, 37, 0.35);
+    }
+
+    .media-quality-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: linear-gradient(135deg, #1a6b3c, #0d4a28);
+      color: #4ade80;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .media-play-hover {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 16, 0.65);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: var(--transition);
+      backdrop-filter: blur(2px);
+    }
+
+    .media-card:hover .media-play-hover { opacity: 1; }
+
+    .media-play-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #c62836);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      transform: scale(0.85);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 24px rgba(230, 57, 70, 0.7);
+    }
+
+    .media-card:hover .media-play-btn { transform: scale(1.1); }
+
+    .media-info {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--bg-card);
+    }
+
+    .media-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-main);
+    }
+
+    .media-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-dim);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* TMDB Details Modal */
+    .details-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 10, 0.94);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .details-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .details-card {
+      width: min(940px, 100%);
+      max-height: 90vh;
+      background: linear-gradient(160deg, #0e0e18 0%, #130a18 50%, #0a0a14 100%);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(230, 57, 70, 0.25);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.95), 0 0 60px rgba(230, 57, 70, 0.1);
+    }
+
+    .details-hero {
+      position: relative;
+      min-height: 320px;
+      background-size: cover;
+      background-position: center 20%;
+      padding: 32px;
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+    }
+
+    .details-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #0e0e18 5%, rgba(14, 14, 24, 0.75) 60%, rgba(14, 14, 24, 0.3) 100%);
+    }
+
+    .details-poster {
+      position: relative;
+      z-index: 2;
+      width: 140px;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.15);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .details-main-info {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+    }
+
+    .details-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(28px, 4.5vw, 44px);
+      letter-spacing: 1.5px;
+      line-height: 1;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .details-tagline {
+      font-style: italic;
+      color: var(--accent2);
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+
+    .details-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .details-body {
+      padding: 24px 32px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .details-desc-box h4 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 18px;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .details-desc-box p {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .details-trailer-frame {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: #000;
+    }
+
+    .details-trailer-empty {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .details-cast-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .cast-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .cast-chip-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(230, 57, 70, 0.2);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .cast-chip-name { font-size: 12.5px; font-weight: 700; color: #fff; }
+    .cast-chip-role { font-size: 11px; color: var(--text-dim); }
+
+    /* Video Player Modal - Oxidelic Cinema Stage */
+    .player-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 5, 10, 0.96);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .player-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .player-container {
+      width: min(1200px, 100%);
+      max-height: 94vh;
+      background: #08080f;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(230, 57, 70, 0.25);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 60px rgba(230, 57, 70, 0.12);
+      position: relative;
+    }
+
+    .player-container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(230, 57, 70, 0.8), transparent);
+      z-index: 10;
+    }
+
+    .player-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .player-title-box h3 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .player-title-box p { font-size: 12px; color: var(--text-muted); }
+
+    .player-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      transition: var(--transition);
+    }
+
+    .player-close:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      transform: scale(1.08) rotate(90deg);
+    }
+
+    /* Screen & Video Area */
+    .player-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-screen iframe,
+    .player-screen video {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Server Selector Bar */
+    .server-selector-bar {
+      padding: 12px 24px;
+      background: #0a0a14;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .server-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+    }
+
+    .server-pill {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .server-pill:hover {
+      background: rgba(230, 57, 70, 0.18);
+      border-color: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .server-pill.active {
+      background: linear-gradient(135deg, var(--accent), #c62836);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 16px rgba(230, 57, 70, 0.45);
+    }
+
+    /* TV Episode Picker */
+    .tv-controls {
+      display: none;
+      padding: 12px 24px;
+      background: #080810;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tv-controls.show { display: flex; }
+
+    .player-language-controls {
+      display: flex;
+      padding: 12px 24px;
+      background: #080810;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tv-select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tv-select-group label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.45);
+      text-transform: uppercase;
+    }
+
+    .tv-select {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 6px 14px;
+      font-size: 12.5px;
+    }
+
+    .tv-select:focus {
+      border-color: var(--primary);
+    }
+
+    .player-details-row {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .player-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: var(--transition);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-action:hover {
+      background: rgba(230, 57, 70, 0.16);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .party-panel {
+      display: none;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #0a0a14;
+    }
+
+    .party-panel.active { display: grid; }
+
+    .party-share-row,
+    .party-chat-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .party-share-row input,
+    .party-chat-form input,
+    .party-name-input {
+      min-width: 0;
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .party-share-row input { flex: 1; }
+    .party-name-input { width: 150px; }
+
+    .party-chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-main);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .party-chat-log:empty::before {
+      content: "Chat messages will appear here. This room is temporary.";
+      color: var(--text-dim);
+    }
+
+    .party-chat-form input { flex: 1; }
+
+    .party-note {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .player-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 0 24px 16px;
+    }
+
+    /* Provider Hub Modal & Settings */
+    .hub-modal, .settings-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(5, 5, 10, 0.94);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .hub-modal.active, .settings-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hub-card, .settings-card {
+      width: min(840px, 100%);
+      max-height: 85vh;
+      background: #0d0d16;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(230, 57, 70, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+    }
+
+    .hub-header, .settings-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hub-header h2, .settings-header h2 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hub-search-wrap {
+      padding: 14px 24px;
+      background: #0a0a12;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hub-search {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .hub-search:focus {
+      border-color: var(--primary);
+    }
+
+    /* Enhanced Provider Hub Styles */
+    .hub-target-bar {
+      padding: 12px 24px;
+      background: rgba(230, 57, 70, 0.08);
+      border-bottom: 1px solid rgba(230, 57, 70, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hub-target-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .hub-target-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+    }
+
+    .hub-target-input {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      flex: 1;
+      min-width: 180px;
+      transition: var(--transition);
+    }
+
+    .hub-target-input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 10px rgba(230, 57, 70, 0.3);
+    }
+
+    .hub-target-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-hub-target {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-hub-target:hover {
+      background: rgba(230, 57, 70, 0.2);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Category Filter Pills */
+    .hub-categories-bar {
+      padding: 10px 24px;
+      background: #080810;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .hub-cat-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: rgba(255, 255, 255, 0.7);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hub-cat-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .hub-cat-pill.active {
+      background: linear-gradient(135deg, var(--primary), #b91c1c);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(230, 57, 70, 0.35);
+    }
+
+    /* Provider Grid & Cards */
+    .hub-providers-grid {
+      padding: 18px 24px 24px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      max-height: 520px;
+    }
+
+    .provider-card {
+      background: #11111c;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .provider-card:hover {
+      border-color: rgba(230, 57, 70, 0.5);
+      background: #141424;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .provider-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .provider-meta-group {
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .provider-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .provider-card-domain {
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      margin-top: 2px;
+      text-decoration: none;
+    }
+
+    .provider-card-domain:hover {
+      color: var(--primary);
+    }
+
+    .provider-tag-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .prov-badge-cat {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .prov-badge-cat.stream { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .prov-badge-cat.bollywood { background: rgba(234, 88, 12, 0.2); color: #fb923c; border: 1px solid rgba(234, 88, 12, 0.3); }
+    .prov-badge-cat.uhd { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .prov-badge-cat.anime { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3); }
+    .prov-badge-cat.regional { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+
+    .prov-badge-quality {
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .provider-card-desc {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.6);
+      line-height: 1.4;
+    }
+
+    .provider-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-prov-action {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      border: 1px solid transparent;
+      flex: 1;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .btn-prov-stream {
+      background: linear-gradient(135deg, var(--primary), #c62836);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-prov-stream:hover {
+      box-shadow: 0 0 12px rgba(230, 57, 70, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-prov-search {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-prov-search:hover {
+      background: rgba(230, 57, 70, 0.15);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-prov-visit {
+      background: transparent;
+      color: var(--text-dim);
+      border-color: rgba(255, 255, 255, 0.08);
+      flex: 0 0 auto;
+      padding: 6px 9px;
+    }
+
+    .btn-prov-visit:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Settings Modal Body */
+    .settings-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .setting-group p {
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .input-text {
+      height: 42px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .input-text:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.2);
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 0 50px rgba(0, 0, 0, 0.8); }
+      .main-wrapper { margin-left: 0; }
+      .menu-toggle { display: block; }
+      .content-body { padding: 18px 20px 48px; gap: 28px; }
+      .topbar { padding: 12px 20px; }
+      .hero-banner { padding: 32px 24px; min-height: 380px; }
+      .details-hero { flex-direction: column; align-items: flex-start; }
+      .details-poster { width: 100px; }
+      .custom-stream-inputs { grid-template-columns: 1fr; }
+      .search-results-tools { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 48 48" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="24" y1="8" x2="24" y2="40"/>
+            <path d="M24 8 L16 16 L16 24"/>
+            <path d="M24 8 L32 16 L32 24"/>
+            <path d="M16 8 L12 16 L16 20"/>
+            <path d="M32 8 L36 16 L32 20"/>
+          </svg>
+        </div>
+        <div class="brand-title">OXIDELIC<span>STREAM</span></div>
+      </div>
+
+      <div class="nav-section-title">Navigation</div>
+      <ul class="nav-list">
+        <li>
+          <button class="nav-link active" data-category="home">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Home
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-category="movies">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+            Movies
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-category="tv">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+            TV Series
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-category="anime">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            Anime
+            <span class="badge-pill">Hot</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-category="bollywood">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.22 19.57 10.57 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+            Hindi & Indian Movies
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" id="nav-hub">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+            Providers Hub
+            <span class="badge-pill" id="hub-count-pill">45</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-category="watchlist">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+            Watch Later
+            <span class="badge-pill" id="watchlist-count">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-category="custom">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+            Direct Stream
+          </button>
+        </li>
+      </ul>
+
+      <!-- TMDB Integration Badge -->
+      <div class="tmdb-badge-sidebar">
+        <div class="tmdb-badge-header">
+          <svg width="18" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+          TMDB Powered
+        </div>
+        <div class="tmdb-badge-text">
+          Live metadata, backdrops, artwork, cast & ratings fetched directly via TheMovieDB API.
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="#settings" id="link-settings">Settings & TMDB Key</a>
+        <a href="#about" id="link-about">About ScreenScape</a>
+        <a href="#servers" id="link-servers">Streaming Servers</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Navigation">
+          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+
+        <div class="search-box">
+          <svg class="search-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="search" class="search-input" id="global-search" placeholder="Search movies, TV shows, anime..." aria-label="Search movies and TV shows" aria-keyshortcuts="/">
+          <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">×</button>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="tmdb-status-pill" id="tmdb-status-pill" title="TheMovieDB Live API Status">
+            <span class="status-dot"></span>
+            <span id="tmdb-status-text">TMDB Live</span>
+          </div>
+          <button class="btn-provider-hub" id="top-hub-btn">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            Providers (<span id="top-hub-count">45</span>)
+          </button>
+          <button class="btn-icon-setting" id="top-settings-btn" title="Settings & TMDB Key">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main class="content-body" id="main-content">
+        <section class="content-section" id="section-search" style="display: none;" aria-live="polite">
+          <div class="section-header">
+            <h2 class="section-title" id="search-results-title">Search results</h2>
+          </div>
+          <div class="search-results-tools">
+            <div class="search-type-filters" role="group" aria-label="Filter search results by type">
+              <button type="button" class="search-type-filter active" data-search-type="movie" aria-pressed="true">Movies</button>
+              <button type="button" class="search-type-filter" data-search-type="tv" aria-pressed="false">TV shows</button>
+              <button type="button" class="search-type-filter" data-search-type="all" aria-pressed="false">All</button>
+            </div>
+            <p class="search-results-status" id="search-results-status" role="status"></p>
+          </div>
+          <div class="search-results-grid" id="search-results-grid"></div>
+        </section>
+
+        <!-- Hero Featured Banner (Matches WEB.png APEX) -->
+        <section class="hero-banner" id="hero-banner">
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <div class="hero-badge-row">
+              <span class="hero-rating-tmdb" id="hero-tmdb">★ TMDB 8.6</span>
+              <span class="hero-rating-imdb" id="hero-rating">IMDb 8.5</span>
+              <span class="hero-meta" id="hero-meta">2024 • Sci-Fi, Adventure • 2h 46m</span>
+            </div>
+            <h1 class="hero-title" id="hero-title">DUNE: PART TWO</h1>
+            <p class="hero-desc" id="hero-desc">
+              Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family, facing a choice between love and the fate of the universe.
+            </p>
+            <div class="hero-actions">
+              <button class="btn-watch" id="hero-watch-btn">
+                <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Watch Now
+              </button>
+              <button class="btn-details" id="hero-details-btn">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                More Details
+              </button>
+            </div>
+          </div>
+          <div class="hero-dots" id="hero-dots"></div>
+        </section>
+
+        <!-- Direct Stream Bar -->
+        <section class="custom-stream-card" id="custom-stream-section">
+          <div class="section-title">
+            <span>⚡</span> Direct Stream & TMDB ID Player
+          </div>
+          <div class="custom-stream-inputs">
+            <input type="text" class="input-text" id="custom-id-input" placeholder="Enter TMDB ID (e.g. 693134, 502356, 1125510), IMDb ID, or video URL (.m3u8/.mp4)">
+            <select class="input-text" id="custom-type-select">
+              <option value="movie">Movie</option>
+              <option value="tv">TV Series</option>
+              <option value="direct">Direct HLS / MP4</option>
+            </select>
+            <button class="btn-watch" id="custom-play-btn" style="padding: 0 16px; justify-content: center;">
+              Play Online
+            </button>
+          </div>
+        </section>
+
+        <!-- Trending Today (Live TMDB) -->
+        <section class="content-section" id="section-trending">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">🔥 Trending Today <span>• TMDB</span></h2>
+            </div>
+            <div class="section-controls">
+              <button class="btn-scroll" onclick="scrollSection('scroller-trending', -400)" aria-label="Scroll left">‹</button>
+              <button class="btn-scroll" onclick="scrollSection('scroller-trending', 400)" aria-label="Scroll right">›</button>
+              <button class="btn-view-all" onclick="toggleGridMode('scroller-trending', this)">View All</button>
+            </div>
+          </div>
+          <div class="media-scroller" id="scroller-trending"></div>
+        </section>
+
+        <!-- Popular Blockbuster Movies -->
+        <section class="content-section" id="section-popular">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">🎬 Popular Movies <span>• TMDB</span></h2>
+            </div>
+            <div class="section-controls">
+              <button class="btn-scroll" onclick="scrollSection('scroller-popular', -400)" aria-label="Scroll left">‹</button>
+              <button class="btn-scroll" onclick="scrollSection('scroller-popular', 400)" aria-label="Scroll right">›</button>
+              <button class="btn-view-all" onclick="toggleGridMode('scroller-popular', this)">View All</button>
+            </div>
+          </div>
+          <div class="media-scroller" id="scroller-popular"></div>
+        </section>
+
+        <!-- Top Rated Cinema -->
+        <section class="content-section" id="section-toprated">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">⭐ Top Rated Classics <span>• TMDB</span></h2>
+            </div>
+            <div class="section-controls">
+              <button class="btn-scroll" onclick="scrollSection('scroller-toprated', -400)" aria-label="Scroll left">‹</button>
+              <button class="btn-scroll" onclick="scrollSection('scroller-toprated', 400)" aria-label="Scroll right">›</button>
+              <button class="btn-view-all" onclick="toggleGridMode('scroller-toprated', this)">View All</button>
+            </div>
+          </div>
+          <div class="media-scroller" id="scroller-toprated"></div>
+        </section>
+
+        <!-- Trending TV Series -->
+        <section class="content-section" id="section-tv">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">📺 Binge-Worthy TV Series <span>• TMDB</span></h2>
+            </div>
+            <div class="section-controls">
+              <button class="btn-scroll" onclick="scrollSection('scroller-tv', -400)" aria-label="Scroll left">‹</button>
+              <button class="btn-scroll" onclick="scrollSection('scroller-tv', 400)" aria-label="Scroll right">›</button>
+              <button class="btn-view-all" onclick="toggleGridMode('scroller-tv', this)">View All</button>
+            </div>
+          </div>
+          <div class="media-scroller" id="scroller-tv"></div>
+        </section>
+
+        <!-- Anime & Animation -->
+        <section class="content-section" id="section-anime">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">🌸 Anime & Animation <span>• TMDB</span></h2>
+            </div>
+            <div class="section-controls">
+              <button class="btn-scroll" onclick="scrollSection('scroller-anime', -400)" aria-label="Scroll left">‹</button>
+              <button class="btn-scroll" onclick="scrollSection('scroller-anime', 400)" aria-label="Scroll right">›</button>
+              <button class="btn-view-all" onclick="toggleGridMode('scroller-anime', this)">View All</button>
+            </div>
+          </div>
+          <div class="media-scroller" id="scroller-anime"></div>
+        </section>
+
+        <!-- Dedicated Hindi & Indian Movies page -->
+        <section class="content-section" id="section-bollywood" style="display: none;">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">🇮🇳 Hindi & Indian Movies</h2>
+            </div>
+          </div>
+          <p class="indian-movies-intro">Explore Hindi cinema and movies from across India. Choose a language to filter the collection.</p>
+          <div class="search-type-filters indian-movies-filters" id="indian-movies-filters" role="group" aria-label="Filter Indian movies by language">
+            <button type="button" class="search-type-filter active" data-indian-language="" aria-pressed="true">All Indian</button>
+            <button type="button" class="search-type-filter" data-indian-language="hi" aria-pressed="false">Hindi</button>
+            <button type="button" class="search-type-filter" data-indian-language="ta" aria-pressed="false">Tamil</button>
+            <button type="button" class="search-type-filter" data-indian-language="te" aria-pressed="false">Telugu</button>
+            <button type="button" class="search-type-filter" data-indian-language="ml" aria-pressed="false">Malayalam</button>
+            <button type="button" class="search-type-filter" data-indian-language="kn" aria-pressed="false">Kannada</button>
+            <button type="button" class="search-type-filter" data-indian-language="bn" aria-pressed="false">Bengali</button>
+          </div>
+          <p class="search-results-status" id="indian-movies-status" role="status"></p>
+          <div class="search-results-grid" id="indian-movies-grid"></div>
+        </section>
+
+        <!-- Watchlist Section -->
+        <section class="content-section" id="section-watchlist" style="display: none;">
+          <div class="section-header">
+            <h2 class="section-title">Your Watchlist</h2>
+            <span class="section-count" id="count-watchlist-header">0 saved</span>
+          </div>
+          <div class="media-scroller media-grid-mode" id="scroller-watchlist"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- TMDB Details Modal -->
+  <div class="details-modal" id="details-modal">
+    <div class="details-card">
+      <div class="details-hero" id="details-hero">
+        <div class="details-hero-overlay"></div>
+        <img class="details-poster" id="details-poster" src="" alt="Movie Poster">
+        <div class="details-main-info">
+          <h2 class="details-title" id="details-title">Movie Title</h2>
+          <div class="details-tagline" id="details-tagline">Tagline goes here</div>
+          <div class="details-badges" id="details-badges">
+            <!-- Dynamic Badges -->
+          </div>
+          <div class="hero-actions">
+            <button class="btn-watch" id="details-watch-btn">
+              <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              Watch Online Now
+            </button>
+            <button class="btn-details" id="details-provider-search-btn">
+              Search On 40+ Providers
+            </button>
+          </div>
+        </div>
+        <button class="player-close" id="details-close" style="position: absolute; top: 20px; right: 20px; z-index: 10;">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="details-body">
+        <div class="details-desc-box">
+          <h4>Overview & Storyline</h4>
+          <p id="details-overview">Movie overview text...</p>
+        </div>
+
+        <div class="details-desc-box" id="details-trailer-section">
+          <h4>Official Trailer</h4>
+          <div id="details-trailer-content"></div>
+        </div>
+
+        <div class="details-desc-box">
+          <h4>Cast & Crew</h4>
+          <div class="details-cast-row" id="details-cast"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Video Player Modal -->
+  <div class="player-modal" id="player-modal">
+    <div class="player-container">
+      <div class="player-header">
+        <div class="player-title-box">
+          <h3 id="modal-movie-title">Playing Title</h3>
+          <p id="modal-movie-subtitle">Streaming Server: Vidlink (Auto-fallback enabled)</p>
+        </div>
+        <button class="player-close" id="modal-close" aria-label="Close Player">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <!-- Server Selector Bar (13 Fast Online Streaming Engines + Direct HLS) -->
+      <div class="server-selector-bar" id="server-selector-bar">
+        <span class="server-label">Servers:</span>
+        <button class="server-pill active" data-server="vidlink">🎬 Vidlink Pro</button>
+        <button class="server-pill" data-server="rive">🚀 Rive Stream</button>
+        <button class="server-pill" data-server="vidsrc-pro">💎 VidSrc Pro</button>
+        <button class="server-pill" data-server="vidsrc-icu">⚡ VidSrc ICU</button>
+        <button class="server-pill" data-server="vidsrc-cc">🌐 VidSrc v2</button>
+        <button class="server-pill" data-server="vidsrc-xyz">🍿 VidSrc XYZ</button>
+        <button class="server-pill" data-server="screenscape">🛡️ Scape (Nxsha)</button>
+        <button class="server-pill" data-server="smashystream">🔥 SmashyStream</button>
+        <button class="server-pill" data-server="autoembed">⚡ AutoEmbed</button>
+        <button class="server-pill" data-server="multiembed">✨ MultiEmbed</button>
+        <button class="server-pill" data-server="embedsu">💫 Embed.su</button>
+        <button class="server-pill" data-server="2embed">🎥 2Embed</button>
+        <button class="server-pill" data-server="moviesapi">🎬 MoviesAPI</button>
+        <button class="server-pill" data-server="hls">📺 Direct HLS</button>
+      </div>
+
+      <!-- TV Controls (Season & Episode) -->
+      <div class="tv-controls" id="tv-controls">
+        <div class="tv-select-group">
+          <label for="select-season">Season:</label>
+          <select class="tv-select" id="select-season"></select>
+        </div>
+        <div class="tv-select-group">
+          <label for="select-episode">Episode:</label>
+          <select class="tv-select" id="select-episode"></select>
+        </div>
+      </div>
+      <div class="player-language-controls">
+        <div class="tv-select-group">
+          <label for="select-playback-language">Audio language:</label>
+          <select class="tv-select" id="select-playback-language">
+            <option value="auto">Auto</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Video Screen -->
+      <div class="player-screen" id="player-screen">
+        <iframe id="stream-iframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        <video id="stream-video" controls playsinline style="display: none;"></video>
+      </div>
+
+      <!-- Player Controls Footer -->
+      <div class="player-details-row">
+        <div class="player-actions-group">
+          <button class="btn-action" id="btn-toggle-watchlist">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+            <span id="watchlist-btn-text">Save to Watchlist</span>
+          </button>
+          <button class="btn-action" id="btn-copy-embed">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            Copy Stream URL
+          </button>
+          <button class="btn-action" id="btn-watch-party" type="button">Watch together · Share link</button>
+          <button class="btn-action" id="btn-open-provider">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+            Search on Providers
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-dim);" id="player-status-info">
+          Playing via Online Embed Engine
+        </div>
+      </div>
+      <section class="party-panel" id="party-panel" aria-label="Watch party">
+          <div class="party-share-row">
+            <input id="party-link" type="url" readonly aria-label="Watch party invitation link" placeholder="Create a room to get an invite link">
+            <button class="btn-action" id="party-copy-link" type="button">Copy invite</button>
+          </div>
+          <p class="party-note" id="party-status">Anyone with the invite can join. Room chat is temporary and is not saved.</p>
+          <div class="party-chat-log" id="party-chat-log" role="log" aria-live="polite"></div>
+          <form class="party-chat-form" id="party-chat-form">
+            <input class="party-name-input" id="party-name" maxlength="32" aria-label="Your chat name" placeholder="Your name">
+            <input id="party-message" maxlength="500" aria-label="Chat message" placeholder="Say something…" autocomplete="off">
+            <button class="btn-action" type="submit">Send</button>
+          </form>
+          <p class="party-note">Third-party embedded players do not allow remote play/pause or seeking. Playback sync works only for direct video streams.</p>
+      </section>
+      <div class="player-hint">
+        💡 If a server buffers or gets blocked by your browser ad-blocker, toggle to another server above (Vidlink, VidSrc, Scape, MultiEmbed).
+      </div>
+    </div>
+  </div>
+
+  <!-- Provider Hub Modal (All 45+ Content Providers: Search & Direct Stream) -->
+  <div class="hub-modal" id="hub-modal">
+    <div class="hub-card" style="width: min(980px, 96vw); max-height: 88vh;">
+      <div class="hub-header">
+        <h2>
+          <span>🌐</span> ScreenScape Content Providers (<span id="hub-total-badge">45+</span>)
+        </h2>
+        <button class="player-close" id="hub-close">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <!-- Target Media Search Query Bar -->
+      <div class="hub-target-bar">
+        <div class="hub-target-info">
+          <span class="hub-target-badge">Search Target</span>
+          <input type="text" class="hub-target-input" id="hub-target-input" placeholder="Type title to search across all 45+ providers (e.g. Gladiator II, Avatar)...">
+        </div>
+        <div class="hub-target-actions">
+          <button class="btn-hub-target" id="hub-target-use-active">🎯 Active Media</button>
+          <button class="btn-hub-target" id="hub-target-clear">✕ Clear</button>
+        </div>
+      </div>
+
+      <!-- Categories Filter Navigation -->
+      <div class="hub-categories-bar" id="hub-categories-bar">
+        <button class="hub-cat-pill active" data-category="all">🌐 All Sources (45+)</button>
+        <button class="hub-cat-pill" data-category="stream">⚡ Direct Stream (12)</button>
+        <button class="hub-cat-pill" data-category="bollywood">🎬 Bollywood & Hindi (20)</button>
+        <button class="hub-cat-pill" data-category="4k">💎 4K UHD & Multi (11)</button>
+        <button class="hub-cat-pill" data-category="anime">⛩️ Anime & Asian (8)</button>
+        <button class="hub-cat-pill" data-category="regional">🌴 South & Regional (5)</button>
+      </div>
+
+      <div class="hub-search-wrap">
+        <input type="search" class="hub-search" id="hub-filter-input" placeholder="Filter providers by name, domain, features (e.g. Vega, UHD, Stream, HiAnime, Dual Audio)...">
+      </div>
+      <div class="hub-providers-grid" id="hub-grid"></div>
+    </div>
+  </div>
+
+  <!-- Settings & TMDB Modal -->
+  <div class="settings-modal" id="settings-modal">
+    <div class="settings-card" style="max-width: 580px;">
+      <div class="settings-header">
+        <h2>
+          <span>⚙️</span> Settings & TMDB Configuration
+        </h2>
+        <button class="player-close" id="settings-close">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <div class="setting-group">
+          <label for="select-ui-language">Interface language:</label>
+          <select class="input-text" id="select-ui-language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label for="input-tmdb-key">Custom TheMovieDB (TMDB) API Key (v3):</label>
+          <input type="text" class="input-text" id="input-tmdb-key" placeholder="Enter your TMDB API Key (or leave blank for built-in key)">
+          <p>You can get a free API key at <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color: var(--tmdb-color); text-decoration: underline;">themoviedb.org</a>. The app includes active default keys.</p>
+        </div>
+        <div class="setting-group">
+          <label for="select-default-server">Default Streaming Server:</label>
+          <select class="input-text" id="select-default-server">
+            <option value="vidlink">Vidlink Pro (Recommended)</option>
+            <option value="vidsrc-cc">VidSrc v2 / CC</option>
+            <option value="vidsrc-xyz">VidSrc XYZ</option>
+            <option value="screenscape">ScreenScape (Nxsha)</option>
+            <option value="autoembed">AutoEmbed</option>
+            <option value="multiembed">MultiEmbed</option>
+            <option value="embedsu">Embed.su</option>
+          </select>
+        </div>
+        <button class="btn-watch" id="btn-save-settings" style="justify-content: center;">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- TheMovieDB (TMDB) Engine ---
+    const TMDB = {
+      apiKeys: [
+        "4e44d9029b1270a757cddc766a1bcb63",
+        "c1531776412ff4f440026e6440c9d7da",
+        "84a821e25e1d52a7812f866412e8ec50",
+        "1b869b3f577d73775cf9607e1204f5f8"
+      ],
+      baseUrl: "https://api.themoviedb.org/3",
+      imgBase: "https://image.tmdb.org/t/p",
+
+      getKey() {
+        return localStorage.getItem("screenscape_tmdb_key") || this.apiKeys[0];
+      },
+
+      setKey(key) {
+        if (key && key.trim()) {
+          localStorage.setItem("screenscape_tmdb_key", key.trim());
+        } else {
+          localStorage.removeItem("screenscape_tmdb_key");
+        }
+      },
+
+      async fetchEndpoint(endpoint, params = {}) {
+        const key = this.getKey();
+        const searchParams = new URLSearchParams({ api_key: key, ...params });
+        const res = await fetch(`${this.baseUrl}${endpoint}?${searchParams.toString()}`);
+        if (!res.ok) throw new Error(`TMDB error ${res.status}`);
+        return await res.json();
+      },
+
+      posterUrl(path, size = "w500") {
+        if (!path) return "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80";
+        if (path.startsWith("http")) return path;
+        return `${this.imgBase}/${size}${path}`;
+      },
+
+      backdropUrl(path, size = "original") {
+        if (!path) return "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80";
+        if (path.startsWith("http")) return path;
+        return `${this.imgBase}/${size}${path}`;
+      }
+    };
+
+    // --- Master Providers Dictionary (syncs with json/providers.json) ---
+    const masterProviders = {
+      "Moviesmod": { "name": "Moviesmod", "url": "https://moviesmod.meme/" },
+      "Topmovies": { "name": "Topmovies", "url": "https://moviesleech.club/" },
+      "UhdMovies": { "name": "UhdMovies", "url": "https://uhdmovies.beauty/" },
+      "drive": { "name": "moviesDrive", "url": "https://new5.moviesdrive.beer/" },
+      "multi": { "name": "multimovies", "url": "https://multimovies.garden/" },
+      "w4u": { "name": "world4ufree", "url": "https://world4ufree.beer/" },
+      "hdhub": { "name": "hdhub4u", "url": "https://new1.hdhub4u.free/" },
+      "kat": { "name": "katmovieshd", "url": "https://new.katmoviehd.top/" },
+      "nfMirror": { "name": "nfMirror", "url": "https://net22.cc/" },
+      "rive": { "name": "rive", "url": "https://watch.rivestream.app/" },
+      "kissKh": { "name": "kissKh", "url": "https://kisskh.ws/" },
+      "filmyfly": { "name": "flimyfly", "url": "https://filmyfly.church/" },
+      "4kHDHub": { "name": "4kHDHub", "url": "https://4khdhub.one/" },
+      "KMMovies": { "name": "KMMovies", "url": "https://kmmovies.cyou/" },
+      "DesiReMovies": { "name": "DesiReMovies", "url": "https://1desiremovies.eu/" },
+      "allmovieshub": { "name": "allmovieshub", "url": "https://allmovieshub.fyi/" },
+      "skymovieshd": { "name": "skymovieshd", "url": "https://new3.skymovieshd.clinic/" },
+      "dramafull": { "name": "dramafull", "url": "https://dramafull.cc/" },
+      "yomovies": { "name": "yomovies", "url": "https://yomovies.rentals/" },
+      "movies4u": { "name": "movies4u", "url": "https://movies4u.kg/" },
+      "cinevood": { "name": "cinebox", "url": "https://1cinevood.world/" },
+      "zinkmovies": { "name": "zinkmovies", "url": "https://zinkmovies.tattoo/" },
+      "filmyclub": { "name": "filmyclub", "url": "https://filmycab.store/" },
+      "oggmovies": { "name": "oggmovies", "url": "https://filmycab.store/" },
+      "zeefliz": { "name": "zeefliz", "url": "https://zeefliz.club/" },
+      "Vega": { "name": "vegamovies", "url": "https://vegamovies.gallery/" },
+      "joya9tv": { "name": "joya9tv1", "url": "https://joya9tv1.com/" },
+      "cinemaLuxe": { "name": "cinemaLuxe", "url": "https://cinemalux.top/" },
+      "themoviesflix": { "name": "themovieflix", "url": "https://themoviesflix.voto/" },
+      "srmovies": { "name": "srmovies", "url": "https://ssrmovies.im/" },
+      "movies4u2": { "name": "movies4u2", "url": "https://movies4u.ee/" },
+      "consumet": { "name": "consumet", "url": "https://consumet.zendax.tech/" },
+      "tokyoinsider": { "name": "tokyoinsider", "url": "https://www.tokyoinsider.com/" },
+      "watchulz": { "name": "watchulz", "url": "https://www.watchmovierulz.rip/" },
+      "kissanime": { "name": "kissanime", "url": "https://kissanime.co/kissanime-home.html" },
+      "animesalt": { "name": "animesalt", "url": "https://animesalt.cx/" },
+      "theanimeworld": { "name": "theanimeworld", "url": "https://watchanimeworld.one/" },
+      "moviebox": { "name": "moviebox", "url": "https://officialmoviebox.com/" },
+      "xdmovies": { "name": "xdmovies", "url": "https://top.xdmovies.wtf/" },
+      "hianime": { "name": "hianime", "url": "https://hianime.mx/" },
+      "lux": { "name": "lux", "url": "https://rogmovies.vip/" },
+      "movieshub": { "name": "movieshub", "url": "https://hdmoviehub.trade/" },
+      "moviezwap": { "name": "moviezwap", "url": "https://www.moviezwap.poker/" },
+      "tamil": { "name": "tamil", "url": "https://www.1tamilmv.promo/" },
+      "tamilblas": { "name": "tamilblas", "url": "https://www.1tamilblasters.lol/" }
+    };
+
+    // --- Provider Metadata: Categories, Search Templates, and Streaming Capabilities for all 45+ Sources ---
+    const providerMeta = {
+      "Moviesmod": {
+        category: "bollywood",
+        categoryLabel: "Bollywood & Dual",
+        icon: "🎬",
+        quality: "1080p / 4K / Dual Audio",
+        description: "Fast Google Drive and cloud mirrors for Bollywood, Hollywood & Series.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "Topmovies": {
+        category: "bollywood",
+        categoryLabel: "Hindi & Dual",
+        icon: "🍿",
+        quality: "720p / 1080p Dual",
+        description: "Dual audio Hindi and English international cinematic releases.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "UhdMovies": {
+        category: "4k",
+        categoryLabel: "4K UHD Cinema",
+        icon: "💎",
+        quality: "2160p HDR / HEVC",
+        description: "Ultra HD 4K high-bitrate movies with Dolby Atmos and multi-audio.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "drive": {
+        category: "bollywood",
+        categoryLabel: "MoviesDrive",
+        icon: "⚡",
+        quality: "GDrive Dual Audio",
+        description: "High speed Google Drive download & instant streaming servers.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "multi": {
+        category: "4k",
+        categoryLabel: "Multi-Audio",
+        icon: "✨",
+        quality: "Multi-Language Dubs",
+        description: "Comprehensive multi-lingual releases with regional audio tracks.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "w4u": {
+        category: "bollywood",
+        categoryLabel: "World4uFree",
+        icon: "🌍",
+        quality: "300MB / 720p / 1080p",
+        description: "Lightweight and mobile-friendly releases for quick downloads.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "hdhub": {
+        category: "bollywood",
+        categoryLabel: "HDHub4u",
+        icon: "🔥",
+        quality: "Bollywood & Series",
+        description: "Daily fresh Bollywood releases, Hindi dubbed films & original series.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "kat": {
+        category: "bollywood",
+        categoryLabel: "KatMovieHD",
+        icon: "🐱",
+        quality: "Dual Audio & Uncut",
+        description: "Exclusive multi-audio dubbed cinema, uncut series and anime.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "nfMirror": {
+        category: "stream",
+        categoryLabel: "Netflix Mirror",
+        icon: "🔴",
+        quality: "Direct Web Mirror",
+        description: "Direct streaming mirror with sleek Netflix-style playback.",
+        streamServerKey: "vidlink",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "rive": {
+        category: "stream",
+        categoryLabel: "Rive Stream",
+        icon: "🚀",
+        quality: "Instant Embed Stream",
+        description: "Direct ultra-fast HTML5 streaming embed player engine.",
+        streamServerKey: "rive",
+        search: (q, u) => `https://watch.rivestream.app/search?q=${encodeURIComponent(q)}`
+      },
+      "kissKh": {
+        category: "anime",
+        categoryLabel: "Asian Drama & Anime",
+        icon: "🎎",
+        quality: "K-Drama & C-Drama HD",
+        description: "Leading portal for Korean, Chinese drama and Asian series streaming.",
+        search: (q, u) => `https://kisskh.ws/Search?q=${encodeURIComponent(q)}`
+      },
+      "filmyfly": {
+        category: "bollywood",
+        categoryLabel: "FilmyFly",
+        icon: "✈️",
+        quality: "Hindi & South Dubbed",
+        description: "South Indian Hindi dubbed cinema and popular Bollywood releases.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "4kHDHub": {
+        category: "4k",
+        categoryLabel: "4K HDHub",
+        icon: "🔮",
+        quality: "4K Ultra HD Dual",
+        description: "High-definition 4K HDR releases with surround sound tracks.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "KMMovies": {
+        category: "bollywood",
+        categoryLabel: "KMMovies",
+        icon: "🎞️",
+        quality: "HD Dual Audio",
+        description: "Curated Bollywood and Hollywood dubbed collections in 1080p.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "DesiReMovies": {
+        category: "bollywood",
+        categoryLabel: "DesiReMovies",
+        icon: "❤️",
+        quality: "Desi Hindi & Regional",
+        description: "Desi entertainment, Hindi cinema, and regional blockbusters.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "allmovieshub": {
+        category: "4k",
+        categoryLabel: "AllMoviesHub",
+        icon: "🌟",
+        quality: "Multi-Audio Cinema",
+        description: "Extensive library of multi-audio Hollywood and Hindi cinema.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "skymovieshd": {
+        category: "regional",
+        categoryLabel: "SkyMoviesHD",
+        icon: "☁️",
+        quality: "Bengali / Hindi / South",
+        description: "Specializes in Bengali, South Indian, and Hindi entertainment.",
+        search: (q, u) => `${u}search.php?find=${encodeURIComponent(q)}`
+      },
+      "dramafull": {
+        category: "anime",
+        categoryLabel: "DramaFull / Cool",
+        icon: "🎭",
+        quality: "Asian Dramas HD",
+        description: "Complete Korean, Japanese, and Chinese drama episodes with subtitles.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "yomovies": {
+        category: "stream",
+        categoryLabel: "YoMovies Stream",
+        icon: "📺",
+        quality: "Instant Web Player",
+        description: "Stream latest movies online directly in web browser without downloading.",
+        streamServerKey: "vidlink",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "movies4u": {
+        category: "4k",
+        categoryLabel: "Movies4U",
+        icon: "🎬",
+        quality: "HD Movies & Series",
+        description: "Clean high-definition encodes of latest international cinema.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "cinevood": {
+        category: "bollywood",
+        categoryLabel: "Cinevood (Cinebox)",
+        icon: "📦",
+        quality: "Dual Audio 1080p",
+        description: "Fast cloud links for Indian films and Hollywood Hindi dubs.",
+        search: (q, u) => `https://1cinevood.world/?s=${encodeURIComponent(q)}`
+      },
+      "zinkmovies": {
+        category: "bollywood",
+        categoryLabel: "ZinkMovies",
+        icon: "⚡",
+        quality: "Direct Fast Links",
+        description: "Direct fast downloading servers for new releases and series.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "filmyclub": {
+        category: "bollywood",
+        categoryLabel: "FilmyClub",
+        icon: "🎪",
+        quality: "Latest Cinema HD",
+        description: "Club releases with verified dual-audio and crisp sound.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "oggmovies": {
+        category: "4k",
+        categoryLabel: "OggMovies",
+        icon: "🎧",
+        quality: "High Bitrate Encodes",
+        description: "High-quality video encodes with rich multi-channel audio tracks.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "zeefliz": {
+        category: "bollywood",
+        categoryLabel: "ZeeFliz",
+        icon: "💫",
+        quality: "Web Series & Movies",
+        description: "Top Indian OTT original web series and Bollywood cinema.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "Vega": {
+        category: "bollywood",
+        categoryLabel: "VegaMovies",
+        icon: "🌟",
+        quality: "Vega 480p/720p/1080p",
+        description: "Leading provider for Hindi dubbed, Dual Audio, and 4K series.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "joya9tv": {
+        category: "stream",
+        categoryLabel: "Joya9 TV",
+        icon: "📡",
+        quality: "Live Sports & Stream",
+        description: "Live broadcast channels, sporting events, and streaming entertainment.",
+        streamServerKey: "autoembed",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "cinemaLuxe": {
+        category: "bollywood",
+        categoryLabel: "CinemaLuxe",
+        icon: "👑",
+        quality: "Luxe 1080p / 4K UHD",
+        description: "Premium quality encodes, 10-bit color, and lossless audio tracks.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "themoviesflix": {
+        category: "bollywood",
+        categoryLabel: "TheMoviesFlix",
+        icon: "🍿",
+        quality: "Dual Audio 300MB/720p",
+        description: "Highly organized database of Hollywood Hindi dubs and series.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "srmovies": {
+        category: "bollywood",
+        categoryLabel: "SRMovies",
+        icon: "🎯",
+        quality: "SR Dual Audio HD",
+        description: "Quick direct download mirrors for Bollywood and regional films.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "movies4u2": {
+        category: "4k",
+        categoryLabel: "Movies4u Multi",
+        icon: "🎥",
+        quality: "Multi-Lang Cinema",
+        description: "Alternative portal for multi-language international cinema.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "consumet": {
+        category: "anime",
+        categoryLabel: "Consumet Hub",
+        icon: "⚡",
+        quality: "Universal Stream API",
+        description: "Open source streaming backend for anime, books, and movies.",
+        streamServerKey: "screenscape",
+        search: (q, u) => `${u}`
+      },
+      "tokyoinsider": {
+        category: "anime",
+        categoryLabel: "TokyoInsider",
+        icon: "🗼",
+        quality: "Anime Direct Downloads",
+        description: "Direct anime episode downloads in HD with Japanese audio and subs.",
+        search: (q, u) => `https://www.tokyoinsider.com/anime/search?k=${encodeURIComponent(q)}`
+      },
+      "watchulz": {
+        category: "regional",
+        categoryLabel: "MovieRulz (Watchulz)",
+        icon: "🌴",
+        quality: "Telugu, Tamil, Malayalam",
+        description: "Premier platform for South Indian cinema releases and Telugu hits.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "kissanime": {
+        category: "anime",
+        categoryLabel: "KissAnime",
+        icon: "🌸",
+        quality: "Sub & Dub 720p/1080p",
+        description: "Extensive anime library with English subtitles and dubbing.",
+        search: (q, u) => `https://kissanime.co/Search/?s=${encodeURIComponent(q)}`
+      },
+      "animesalt": {
+        category: "anime",
+        categoryLabel: "AnimeSalt",
+        icon: "🧂",
+        quality: "Instant Anime Stream",
+        description: "Smooth streaming for latest seasonal anime releases.",
+        streamServerKey: "rive",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "theanimeworld": {
+        category: "anime",
+        categoryLabel: "TheAnimeWorld",
+        icon: "🌏",
+        quality: "Anime HD Series",
+        description: "World of anime series and movies in high definition.",
+        streamServerKey: "rive",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "moviebox": {
+        category: "stream",
+        categoryLabel: "MovieBox Web",
+        icon: "📦",
+        quality: "Online Web Stream",
+        description: "Online streaming app player for mobile and desktop devices.",
+        streamServerKey: "vidlink",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "xdmovies": {
+        category: "4k",
+        categoryLabel: "XDMovies",
+        icon: "🎮",
+        quality: "1080p / 4K UHD HEVC",
+        description: "Top-tier HEVC 10-bit encodes with smaller file sizes and pristine video.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "hianime": {
+        category: "anime",
+        categoryLabel: "HiAnime (Zoro)",
+        icon: "⛩️",
+        quality: "Fast Anime Streaming",
+        description: "Fast ad-free style anime player with auto-next, sub and dub toggle.",
+        streamServerKey: "rive",
+        search: (q, u) => `https://hianime.to/search?keyword=${encodeURIComponent(q)}`
+      },
+      "lux": {
+        category: "4k",
+        categoryLabel: "LuxMovies (ROG)",
+        icon: "💎",
+        quality: "4K UHD & Remux",
+        description: "High-end Remuxes and 4K UHD cinema with lossless sound.",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "movieshub": {
+        category: "stream",
+        categoryLabel: "MoviesHub PH",
+        icon: "🌐",
+        quality: "Web Player HD",
+        description: "Fast streaming browser player for top international films.",
+        streamServerKey: "autoembed",
+        search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+      },
+      "moviezwap": {
+        category: "regional",
+        categoryLabel: "MovieZwap",
+        icon: "📱",
+        quality: "Telugu / Tamil / Kannada",
+        description: "Mobile friendly South Indian cinema and regional dubbed tracks.",
+        search: (q, u) => `${u}search?q=${encodeURIComponent(q)}`
+      },
+      "tamil": {
+        category: "regional",
+        categoryLabel: "1TamilMV",
+        icon: "🔥",
+        quality: "Tamil, Telugu, Malayalam",
+        description: "Famous South Indian movie portal with pristine clean original audios.",
+        search: (q, u) => `${u}index.php?/search/&q=${encodeURIComponent(q)}`
+      },
+      "tamilblas": {
+        category: "regional",
+        categoryLabel: "1TamilBlasters",
+        icon: "💥",
+        quality: "Master HD & OTT Audios",
+        description: "Direct digital rips, OTT master audio prints, and South Indian cinema.",
+        search: (q, u) => `${u}index.php?/search/&q=${encodeURIComponent(q)}`
+      }
+    };
+
+    // --- Curated Built-in Catalog with Real TMDB IDs & Image Paths ---
+    const curatedTrending = [
+      {
+        id: 693134,
+        imdbId: "tt15239678",
+        type: "movie",
+        title: "Dune: Part Two",
+        rating: "8.6",
+        imdbRating: "8.5",
+        year: "2024",
+        genres: "Sci-Fi, Adventure",
+        duration: "2h 46m",
+        overview: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family, facing a choice between love and the fate of the universe.",
+        poster: "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg"
+      },
+      {
+        id: 533535,
+        imdbId: "tt6263850",
+        type: "movie",
+        title: "Deadpool & Wolverine",
+        rating: "7.8",
+        imdbRating: "7.7",
+        year: "2024",
+        genres: "Action, Comedy, Sci-Fi",
+        duration: "2h 8m",
+        overview: "A listless Wade Wilson toils away in civilian life with his days as the morally flexible mercenary, Deadpool, behind him. But when his homeworld faces an existential threat, Wade must reluctantly suit-up again.",
+        poster: "https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/yDHYTfA3R0jFYba16jBB1ef8oIt.jpg"
+      },
+      {
+        id: 1125510,
+        imdbId: "tt21808740",
+        type: "movie",
+        title: "Apex",
+        rating: "6.5",
+        imdbRating: "6.5",
+        year: "2024",
+        genres: "Action, Thriller",
+        duration: "1h 38m",
+        overview: "A grieving woman pushing her limits on a solo adventure in the Australian wild is ensnared in a twisted game with a cunning killer who thinks she's prey.",
+        poster: "https://image.tmdb.org/t/p/w500/1QvWvO1v5Qv76wZ2lYVlW7v4y2Z.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg"
+      },
+      {
+        id: 1022789,
+        imdbId: "tt22022452",
+        type: "movie",
+        title: "Inside Out 2",
+        rating: "7.6",
+        imdbRating: "7.6",
+        year: "2024",
+        genres: "Animation, Comedy, Family",
+        duration: "1h 36m",
+        overview: "Teenager Riley's mind headquarters is undergoing a sudden demolition to make room for unexpected new Emotions: Anxiety, Envy, Ennui, and Embarrassment.",
+        poster: "https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/p5oVUflvtFjG5T3Y68nviEhyWf5.jpg"
+      },
+      {
+        id: 872585,
+        imdbId: "tt15398776",
+        type: "movie",
+        title: "Oppenheimer",
+        rating: "8.9",
+        imdbRating: "8.9",
+        year: "2023",
+        genres: "Drama, History",
+        duration: "3h 0m",
+        overview: "The story of J. Robert Oppenheimer's role in the development of the atomic bomb during World War II.",
+        poster: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg"
+      },
+      {
+        id: 502356,
+        imdbId: "tt6718170",
+        type: "movie",
+        title: "The Super Mario Bros. Movie",
+        rating: "7.7",
+        imdbRating: "7.1",
+        year: "2023",
+        genres: "Animation, Adventure, Comedy",
+        duration: "1h 32m",
+        overview: "While working underground to fix a water main, Brooklyn plumbers Mario and brother Luigi are transported down a mysterious pipe and wander into a magical new world.",
+        poster: "https://image.tmdb.org/t/p/w500/qNBAXBIQlnOThrVvA6mA2B5ggV6.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/9n2tJBplPbgR2ca05hS5CKXwP2c.jpg"
+      }
+    ];
+
+    const curatedPopularMovies = [
+      {
+        id: 569094,
+        imdbId: "tt9362722",
+        type: "movie",
+        title: "Spider-Man: Across Spider-Verse",
+        rating: "8.4",
+        year: "2023",
+        genres: "Animation, Action",
+        poster: "https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg",
+        overview: "Miles Morales catapults across the Multiverse, encountering a team of Spider-People charged with protecting its very existence."
+      },
+      {
+        id: 603692,
+        imdbId: "tt10366206",
+        type: "movie",
+        title: "John Wick: Chapter 4",
+        rating: "7.8",
+        year: "2023",
+        genres: "Action, Thriller, Crime",
+        poster: "https://image.tmdb.org/t/p/w500/vZloFAK7NKnMGKEHvY2ikJJNsM.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/7I6VUdPj6tQECNHdviJkUHD2389.jpg",
+        overview: "With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table."
+      },
+      {
+        id: 157336,
+        imdbId: "tt0816692",
+        type: "movie",
+        title: "Interstellar",
+        rating: "8.7",
+        year: "2014",
+        genres: "Sci-Fi, Adventure, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/rAiYTsqJJR0nhkQw852apqCsmxN.jpg",
+        overview: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival."
+      },
+      {
+        id: 27205,
+        imdbId: "tt1375666",
+        type: "movie",
+        title: "Inception",
+        rating: "8.4",
+        year: "2010",
+        genres: "Action, Sci-Fi",
+        poster: "https://image.tmdb.org/t/p/w500/edv5CZvWj09upOsy2Y6IwDhK8bt.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg",
+        overview: "A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea."
+      },
+      {
+        id: 299536,
+        imdbId: "tt4154796",
+        type: "movie",
+        title: "Avengers: Infinity War",
+        rating: "8.3",
+        year: "2018",
+        genres: "Action, Adventure, Sci-Fi",
+        poster: "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/mDfJG3LC3Dqb67AZ52x3Z0jU0uB.jpg",
+        overview: "As the Avengers and their allies have continued to protect the world, a new danger has emerged from the cosmic shadows: Thanos."
+      },
+      {
+        id: 1726,
+        imdbId: "tt0371746",
+        type: "movie",
+        title: "Iron Man",
+        rating: "7.7",
+        year: "2008",
+        genres: "Action, Sci-Fi",
+        poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/cyecB7godJ6kNHGONFjUyVN9OX5.jpg",
+        overview: "After being held captive in an Afghan cave, billionaire engineer Tony Stark creates a unique weaponized suit of armor."
+      }
+    ];
+
+    const curatedTopRated = [
+      {
+        id: 278,
+        imdbId: "tt0111161",
+        type: "movie",
+        title: "The Shawshank Redemption",
+        rating: "8.7",
+        year: "1994",
+        genres: "Drama, Crime",
+        poster: "https://image.tmdb.org/t/p/w500/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/kXfqcdQKsToO0OUXHcrrNCHDBzO.jpg",
+        overview: "Imprisoned in the 1940s for the double murder of his wife and her lover, upstanding banker Andy Dufresne begins a new life at the Shawshank prison."
+      },
+      {
+        id: 238,
+        imdbId: "tt0068646",
+        type: "movie",
+        title: "The Godfather",
+        rating: "8.7",
+        year: "1972",
+        genres: "Crime, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/tmU7GeKVybMWFButWEGl2M4GeiP.jpg",
+        overview: "Spanning the years 1945 to 1955, a chronicle of the fictional Italian-American Corleone crime family."
+      },
+      {
+        id: 155,
+        imdbId: "tt0468569",
+        type: "movie",
+        title: "The Dark Knight",
+        rating: "8.5",
+        year: "2008",
+        genres: "Action, Crime, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/dqK9Hag1054tghRQSqLSfrkvQnA.jpg",
+        overview: "Batman raises the stakes in his war on crime with the help of Lt. Jim Gordon and District Attorney Harvey Dent."
+      },
+      {
+        id: 550,
+        imdbId: "tt0137523",
+        type: "movie",
+        title: "Fight Club",
+        rating: "8.4",
+        year: "1999",
+        genres: "Drama",
+        poster: "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/hZkgoQYus5vegHoetLkCJzb17zJ.jpg",
+        overview: "An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into much more."
+      }
+    ];
+
+    const curatedTV = [
+      {
+        id: 66732,
+        imdbId: "tt4574334",
+        type: "tv",
+        title: "Stranger Things",
+        rating: "8.6",
+        year: "2016",
+        seasons: 4,
+        genres: "Sci-Fi, Horror, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/56v2KjBlU4XaOv9rVYEQypROD7P.jpg",
+        overview: "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl."
+      },
+      {
+        id: 100088,
+        imdbId: "tt3581920",
+        type: "tv",
+        title: "The Last of Us",
+        rating: "8.6",
+        year: "2023",
+        seasons: 1,
+        genres: "Drama, Sci-Fi",
+        poster: "https://image.tmdb.org/t/p/w500/uKvVjK1q1yt2Xb1x9q9vYm8v7yC.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/uDgy6hyPd82kOHh6I95FLtLnj6p.jpg",
+        overview: "20 years after modern civilization has been destroyed, Joel is hired to smuggle Ellie out of an oppressive quarantine zone."
+      },
+      {
+        id: 94997,
+        imdbId: "tt11198330",
+        type: "tv",
+        title: "House of the Dragon",
+        rating: "8.4",
+        year: "2022",
+        seasons: 2,
+        genres: "Fantasy, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/t9XkeE7UNfdscvyoxYua0Q91R02.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/etjA2mXO0cuYXMEhg97VOJjBvCJ.jpg",
+        overview: "The Targaryen dynasty is at the absolute apex of its power, with more than 15 dragons under their yoke."
+      },
+      {
+        id: 1396,
+        imdbId: "tt0903747",
+        type: "tv",
+        title: "Breaking Bad",
+        rating: "8.9",
+        year: "2008",
+        seasons: 5,
+        genres: "Crime, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+        overview: "Walter White, a New Mexico chemistry teacher, learns he has terminal lung cancer and turns to manufacturing methamphetamine."
+      },
+      {
+        id: 84958,
+        imdbId: "tt9140554",
+        type: "tv",
+        title: "Loki",
+        rating: "8.2",
+        year: "2021",
+        seasons: 2,
+        genres: "Action, Sci-Fi",
+        poster: "https://image.tmdb.org/t/p/w500/voHUmlvjysvPh2EMR879xmR2krA.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/q3rws14z5eA606iK6Keq3pZf6o1.jpg",
+        overview: "After stealing the Tesseract during the events of Avengers: Endgame, an alternate version of Loki is brought to the TVA."
+      }
+    ];
+
+    const curatedAnime = [
+      {
+        id: 85937,
+        imdbId: "tt9335498",
+        type: "tv",
+        title: "Demon Slayer: Kimetsu no Yaiba",
+        rating: "8.7",
+        year: "2019",
+        seasons: 4,
+        genres: "Anime, Action",
+        poster: "https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH69Qdo9ZdAC32m7n.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/nTvM4mhqZlHIvUkI1gVnWumrSl7.jpg",
+        overview: "It is the Taisho Period in Japan. Tanjiro, a kindhearted boy who sells charcoal for a living, finds his family slaughtered by a demon."
+      },
+      {
+        id: 1429,
+        imdbId: "tt2560140",
+        type: "tv",
+        title: "Attack on Titan",
+        rating: "8.7",
+        year: "2013",
+        seasons: 4,
+        genres: "Anime, Action, Dark Fantasy",
+        poster: "https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/8Bzx9cI1Hl1FfHn0lM7G8pQjYyZ.jpg",
+        overview: "Several hundred years ago, humans were nearly exterminated by Titans. Eren Yeager vows to cleanse the earth of the giant Titans."
+      },
+      {
+        id: 129,
+        imdbId: "tt0245429",
+        type: "movie",
+        title: "Spirited Away",
+        rating: "8.5",
+        year: "2001",
+        genres: "Anime, Fantasy",
+        poster: "https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/mSDsSDwaP3E7dEfUPWy4J0djt4O.jpg",
+        overview: "A young girl, Chihiro, becomes trapped in a strange new world of spirits. When her parents undergo a mysterious transformation, she must call upon courage."
+      }
+    ];
+
+    const curatedBollywood = [
+      {
+        id: 579974,
+        imdbId: "tt8178634",
+        type: "movie",
+        original_language: "te",
+        title: "RRR",
+        rating: "7.8",
+        year: "2022",
+        genres: "Action, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/wE0q2oQ9Z8q8B9F5nU2Q0aYvJ3M.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+        overview: "A fictional history of two legendary revolutionaries' journey away from home before they began fighting for their country in the 1920s."
+      },
+      {
+        id: 872906,
+        imdbId: "tt15354916",
+        type: "movie",
+        original_language: "hi",
+        title: "Jawan",
+        rating: "7.1",
+        year: "2023",
+        genres: "Action, Thriller",
+        poster: "https://image.tmdb.org/t/p/w500/jNQ9u2qK0uF8kO4kK8sP4sF2Qz8.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/34jW8LvjRplM8Pv06cBFDpLlq1o.jpg",
+        overview: "An emotional journey of a prison warden who is set on a personal mission to rectify societal wrongs."
+      },
+      {
+        id: 360814,
+        imdbId: "tt5074352",
+        type: "movie",
+        original_language: "hi",
+        title: "Dangal",
+        rating: "8.0",
+        year: "2016",
+        genres: "Drama, Biography, Action",
+        poster: "https://image.tmdb.org/t/p/w500/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/bW93ycPSSi3Hxx1NvlMX5qm2mQu.jpg",
+        overview: "Former wrestler Mahavir Singh Phogat trains his daughters Geeta and Babita to become world-class wrestlers."
+      },
+      {
+        id: 20453,
+        imdbId: "tt1187043",
+        type: "movie",
+        original_language: "hi",
+        title: "3 Idiots",
+        rating: "8.0",
+        year: "2009",
+        genres: "Comedy, Drama",
+        poster: "https://image.tmdb.org/t/p/w500/xf8PbyQcR5ucXErmZNzdKR0s8ya.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/3zvZ699gMW2RhWc0GisIukzq0Ls.jpg",
+        overview: "Two friends search for their long lost companion. They revisit their college days and recall the memories of their friend who inspired them to think differently."
+      }
+    ];
+
+    // --- State ---
+    let activeServer = localStorage.getItem("screenscape_default_server") || "vidlink";
+    let activeMedia = null;
+    let detailsRequestId = 0;
+    let watchlist = JSON.parse(localStorage.getItem("screenscape_watchlist") || "[]");
+    let hlsInstance = null;
+    let activeIndianLanguage = "";
+    let indianMoviesRequestId = 0;
+    let partyRoomId = null;
+    let partyPollTimer = null;
+    let partyLastEventId = 0;
+    let partyLastPlaybackId = 0;
+    let partyApplyingRemote = false;
+    const partyClientId = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+
+    // Stream URL builder
+    const languageLabelMap = {
+      en: "English", hi: "Hindi", ta: "Tamil", te: "Telugu", mr: "Marathi", ml: "Malayalam",
+      kn: "Kannada", bn: "Bengali", gu: "Gujarati", pa: "Punjabi", fr: "French", es: "Spanish",
+      ja: "Japanese", ko: "Korean", zh: "Chinese", de: "German", it: "Italian", ar: "Arabic",
+      ru: "Russian", tr: "Turkish", pt: "Portuguese", nl: "Dutch", sv: "Swedish", fi: "Finnish",
+      da: "Danish", no: "Norwegian", pl: "Polish", cs: "Czech", uk: "Ukrainian", ro: "Romanian",
+      el: "Greek", he: "Hebrew", id: "Indonesian", ms: "Malay", vi: "Vietnamese", th: "Thai"
+    };
+
+    function normalizeLanguageCode(value) {
+      if (!value && value !== 0) return "";
+      const raw = String(value).trim();
+      if (!raw) return "";
+      const normalized = raw.replace(/_/g, "-").toLowerCase();
+      if (normalized.includes("-")) return normalized.split("-")[0];
+      return normalized.length > 2 ? normalized.slice(0, 2) : normalized;
+    }
+
+    function resolveMediaLanguageOptions(media = {}) {
+      const selected = [];
+      const seen = new Set();
+
+      const pushLanguage = (value, fallbackLabel = "") => {
+        const code = normalizeLanguageCode(value);
+        if (!code || seen.has(code)) return;
+        const label = fallbackLabel || languageLabelMap[code] || code.toUpperCase();
+        seen.add(code);
+        selected.push({ code, label });
+      };
+
+      const sourceLanguages = Array.isArray(media.languageOptions) ? media.languageOptions : [];
+      sourceLanguages.forEach(item => {
+        if (typeof item === "string") pushLanguage(item);
+        else if (item && item.code) pushLanguage(item.code, item.label || item.name);
+      });
+
+      if (media.original_language) pushLanguage(media.original_language);
+      if (media.originalLanguage) pushLanguage(media.originalLanguage);
+      if (media.language) pushLanguage(media.language);
+
+      if (Array.isArray(media.spoken_languages)) {
+        media.spoken_languages.forEach(lang => {
+          if (lang && lang.iso_639_1) pushLanguage(lang.iso_639_1, lang.english_name || lang.name);
+          else if (lang && lang.iso_639_1 === null && lang.name) pushLanguage(lang.name, lang.name);
+        });
+      }
+
+      if (Array.isArray(media.spokenLanguages)) {
+        media.spokenLanguages.forEach(lang => {
+          if (typeof lang === "string") pushLanguage(lang);
+          else if (lang && lang.iso_639_1) pushLanguage(lang.iso_639_1, lang.english_name || lang.name);
+        });
+      }
+
+      if (!selected.length) pushLanguage("en", "English");
+      return selected;
+    }
+
+    function getPreferredPlaybackLanguage(media = {}) {
+      const options = resolveMediaLanguageOptions(media);
+      const stored = localStorage.getItem("screenscape_playback_language");
+      if (stored && options.some(opt => opt.code === stored)) return stored;
+      const preferred = (media.original_language || media.originalLanguage || options[0]?.code || "en").toLowerCase();
+      return options.some(opt => opt.code === preferred) ? preferred : (options[0]?.code || "en");
+    }
+
+    function getStreamUrl(server, media, season = 1, episode = 1, languageCode = "auto") {
+      const id = media.id;
+      const imdb = media.imdbId || id;
+      const isTv = media.type === "tv";
+      const languageParam = languageCode && languageCode !== "auto" ? `&lang=${encodeURIComponent(languageCode)}` : "";
+
+      switch (server) {
+        case "vidlink":
+          return isTv
+            ? `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=e63946&autoplay=true${languageParam}`
+            : `https://vidlink.pro/movie/${id}?primaryColor=e63946&autoplay=true${languageParam}`;
+
+        case "rive":
+          return isTv
+            ? `https://watch.rivestream.app/embed?tmdb=${id}&season=${season}&episode=${episode}`
+            : `https://watch.rivestream.app/embed?tmdb=${id}`;
+
+        case "vidsrc-pro":
+          return isTv
+            ? `https://vidsrc.pro/embed/tv/${id}/${season}/${episode}`
+            : `https://vidsrc.pro/embed/movie/${id}`;
+
+        case "vidsrc-icu":
+          return isTv
+            ? `https://vidsrc.icu/embed/tv/${id}/${season}/${episode}`
+            : `https://vidsrc.icu/embed/movie/${id}`;
+
+        case "vidsrc-cc":
+          return isTv
+            ? `https://vidsrc.cc/v2/embed/tv/${imdb}/${season}/${episode}?autoPlay=true${languageParam}`
+            : `https://vidsrc.cc/v2/embed/movie/${imdb}?autoPlay=true${languageParam}`;
+
+        case "vidsrc-xyz":
+          return isTv
+            ? `https://vidsrc.xyz/embed/tv?imdb=${imdb}&season=${season}&episode=${episode}${languageParam}`
+            : `https://vidsrc.xyz/embed/movie?imdb=${imdb}${languageParam}`;
+
+        case "screenscape":
+          return isTv
+            ? `https://nxsha.screenscape.me/embed/tv/${id}/${season}/${episode}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`
+            : `https://nxsha.screenscape.me/embed/movie/${id}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`;
+
+        case "smashystream":
+          return isTv
+            ? `https://player.smashy.stream/tv/${id}?s=${season}&e=${episode}`
+            : `https://player.smashy.stream/movie/${id}`;
+
+        case "autoembed":
+          return isTv
+            ? `https://player.autoembed.cc/embed/tv/${id}/${season}/${episode}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`
+            : `https://player.autoembed.cc/embed/movie/${id}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`;
+
+        case "multiembed":
+          return isTv
+            ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${season}&e=${episode}${languageParam}`
+            : `https://multiembed.mov/?video_id=${id}&tmdb=1${languageParam}`;
+
+        case "embedsu":
+          return isTv
+            ? `https://embed.su/embed/tv/${id}/${season}/${episode}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`
+            : `https://embed.su/embed/movie/${id}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`;
+
+        case "2embed":
+          return isTv
+            ? `https://www.2embed.cc/embedtv/${id}&s=${season}&e=${episode}`
+            : `https://www.2embed.cc/embed/${id}`;
+
+        case "moviesapi":
+          return isTv
+            ? `https://moviesapi.club/tv/${id}-${season}-${episode}`
+            : `https://moviesapi.club/movie/${id}`;
+
+        default:
+          return `https://vidlink.pro/movie/${id}?primaryColor=e63946${languageParam}`;
+      }
+    }
+
+    // --- DOM Elements ---
+    const scrollerTrending = document.getElementById("scroller-trending");
+    const scrollerPopular = document.getElementById("scroller-popular");
+    const scrollerToprated = document.getElementById("scroller-toprated");
+    const scrollerTv = document.getElementById("scroller-tv");
+    const scrollerAnime = document.getElementById("scroller-anime");
+    const indianMoviesGrid = document.getElementById("indian-movies-grid");
+    const indianMoviesStatus = document.getElementById("indian-movies-status");
+    const indianMovieFilters = document.querySelectorAll(".indian-movies-filters .search-type-filter");
+    const scrollerWatchlist = document.getElementById("scroller-watchlist");
+
+    const playerModal = document.getElementById("player-modal");
+    const modalClose = document.getElementById("modal-close");
+    const modalTitle = document.getElementById("modal-movie-title");
+    const modalSubtitle = document.getElementById("modal-movie-subtitle");
+    const streamIframe = document.getElementById("stream-iframe");
+    const streamVideo = document.getElementById("stream-video");
+    const tvControls = document.getElementById("tv-controls");
+    const selectSeason = document.getElementById("select-season");
+    const selectEpisode = document.getElementById("select-episode");
+    const serverPills = document.querySelectorAll(".server-pill");
+    const btnToggleWatchlist = document.getElementById("btn-toggle-watchlist");
+    const watchlistBtnText = document.getElementById("watchlist-btn-text");
+    const watchlistCountBadge = document.getElementById("watchlist-count");
+    const btnWatchParty = document.getElementById("btn-watch-party");
+    const partyPanel = document.getElementById("party-panel");
+    const partyLinkInput = document.getElementById("party-link");
+    const partyCopyLink = document.getElementById("party-copy-link");
+    const partyStatus = document.getElementById("party-status");
+    const partyChatLog = document.getElementById("party-chat-log");
+    const partyChatForm = document.getElementById("party-chat-form");
+    const partyNameInput = document.getElementById("party-name");
+    const partyMessageInput = document.getElementById("party-message");
+
+    const detailsModal = document.getElementById("details-modal");
+    const detailsClose = document.getElementById("details-close");
+    const detailsHero = document.getElementById("details-hero");
+    const detailsPoster = document.getElementById("details-poster");
+    const detailsTitle = document.getElementById("details-title");
+    const detailsTagline = document.getElementById("details-tagline");
+    const detailsBadges = document.getElementById("details-badges");
+    const detailsOverview = document.getElementById("details-overview");
+    const detailsCast = document.getElementById("details-cast");
+    const detailsTrailerSection = document.getElementById("details-trailer-section");
+    const detailsTrailerContent = document.getElementById("details-trailer-content");
+    const detailsWatchBtn = document.getElementById("details-watch-btn");
+    const detailsProviderSearchBtn = document.getElementById("details-provider-search-btn");
+
+    const hubModal = document.getElementById("hub-modal");
+    const hubClose = document.getElementById("hub-close");
+    const hubGrid = document.getElementById("hub-grid");
+    const navHub = document.getElementById("nav-hub");
+    const topHubBtn = document.getElementById("top-hub-btn");
+    const hubFilterInput = document.getElementById("hub-filter-input");
+
+    const settingsModal = document.getElementById("settings-modal");
+    const settingsClose = document.getElementById("settings-close");
+    const topSettingsBtn = document.getElementById("top-settings-btn");
+    const linkSettings = document.getElementById("link-settings");
+    const inputTmdbKey = document.getElementById("input-tmdb-key");
+    const selectDefaultServer = document.getElementById("select-default-server");
+    const selectUiLanguage = document.getElementById("select-ui-language");
+    const selectPlaybackLanguage = document.getElementById("select-playback-language");
+    const btnSaveSettings = document.getElementById("btn-save-settings");
+    const tmdbStatusPill = document.getElementById("tmdb-status-pill");
+
+    const globalSearch = document.getElementById("global-search");
+    const searchClear = document.getElementById("search-clear");
+    const searchSection = document.getElementById("section-search");
+    const searchResultsTitle = document.getElementById("search-results-title");
+    const searchResultsStatus = document.getElementById("search-results-status");
+    const searchResultsGrid = document.getElementById("search-results-grid");
+    const searchTypeFilters = document.querySelectorAll("#section-search .search-type-filter");
+    const customIdInput = document.getElementById("custom-id-input");
+    const customTypeSelect = document.getElementById("custom-type-select");
+    const customPlayBtn = document.getElementById("custom-play-btn");
+
+    const heroBanner = document.getElementById("hero-banner");
+    const heroTitle = document.getElementById("hero-title");
+    const heroTmdb = document.getElementById("hero-tmdb");
+    const heroRating = document.getElementById("hero-rating");
+    const heroMeta = document.getElementById("hero-meta");
+    const heroDesc = document.getElementById("hero-desc");
+    const heroWatchBtn = document.getElementById("hero-watch-btn");
+    const heroDetailsBtn = document.getElementById("hero-details-btn");
+    const heroDots = document.getElementById("hero-dots");
+
+    const englishUiTemplates = {
+      "searchCount": "{count} {label}",
+      "searchFallbackCount": "{count} {label} · TMDB unavailable; showing saved titles",
+      "indianMoviesCount": "{count} movies · TMDB",
+      "indianMoviesLoading": "Loading Indian movies…",
+      "indianMoviesFallback": "TMDB unavailable; showing saved Indian titles",
+      "indianMoviesEmpty": "No movies found for this language.",
+      "watchlistCount": "{count} saved",
+      "Episode {number}": "Episode {number}",
+      "Season {number}": "Season {number}",
+      "playerSubtitleMovie": "Movie • Server: {server} • TMDB ID: {id}",
+      "playerSubtitleTv": "TV Series • Server: {server} • TMDB ID: {id}",
+      "directStreamStatus": "Playing Direct HLS/MP4 Stream",
+      "onlineEmbedStatus": "Online: {server} Embed Engine"
+    };
+    const hindiTranslations = {
+      "ScreenScape+ — Powered by TheMovieDB & Providers": "ScreenScape+ — TheMovieDB और प्रदाताओं द्वारा संचालित",
+      "Navigation": "नेविगेशन",
+      "Home": "होम",
+      "Movies": "फ़िल्में",
+      "TV Series": "टीवी सीरीज़",
+      "Anime": "एनीमे",
+      "Hot": "लोकप्रिय",
+      "Hindi & Indian Movies": "हिंदी और भारतीय फ़िल्में",
+      "All Indian": "सभी भारतीय",
+      "Hindi": "हिंदी",
+      "Tamil": "तमिल",
+      "Telugu": "तेलुगु",
+      "Malayalam": "मलयालम",
+      "Kannada": "कन्नड़",
+      "Bengali": "बंगाली",
+      "Explore Hindi cinema and movies from across India. Choose a language to filter the collection.": "हिंदी सिनेमा और पूरे भारत की फ़िल्में देखें। संग्रह को भाषा के अनुसार फ़िल्टर करें।",
+      "Filter Indian movies by language": "भारतीय फ़िल्मों को भाषा के अनुसार फ़िल्टर करें",
+      "🇮🇳 Hindi & Indian Movies": "🇮🇳 हिंदी और भारतीय फ़िल्में",
+      "indianMoviesCount": "{count} फ़िल्में · TMDB",
+      "indianMoviesLoading": "भारतीय फ़िल्में लोड हो रही हैं…",
+      "indianMoviesFallback": "TMDB उपलब्ध नहीं है; सहेजी गई भारतीय फ़िल्में दिखाई जा रही हैं",
+      "indianMoviesEmpty": "इस भाषा में कोई फ़िल्म नहीं मिली।",
+      "Providers Hub": "प्रदाता केंद्र",
+      "Providers (": "प्रदाता (",
+      "Watch Later": "बाद में देखें",
+      "Direct Stream": "डायरेक्ट स्ट्रीम",
+      "TMDB Powered": "TMDB द्वारा संचालित",
+      "Live metadata, backdrops, artwork, cast & ratings fetched directly via TheMovieDB API.": "TheMovieDB API से लाइव जानकारी, पोस्टर, कलाकार और रेटिंग।",
+      "Settings & TMDB Key": "सेटिंग्स और TMDB कुंजी",
+      "About ScreenScape": "ScreenScape के बारे में",
+      "Streaming Servers": "स्ट्रीमिंग सर्वर",
+      "Toggle Navigation": "नेविगेशन टॉगल करें",
+      "Search movies, TV shows, anime...": "फ़िल्में, टीवी शो और एनीमे खोजें...",
+      "Search movies and TV shows": "फ़िल्में और टीवी शो खोजें",
+      "Clear search": "खोज साफ़ करें",
+      "TheMovieDB Live API Status": "TheMovieDB लाइव API स्थिति",
+      "TMDB Live": "TMDB लाइव",
+      "Search results": "खोज परिणाम",
+      "TV shows": "टीवी शो",
+      "All": "सभी",
+      "Watch Now": "अभी देखें",
+      "More Details": "और जानकारी",
+      "Direct Stream & TMDB ID Player": "डायरेक्ट स्ट्रीम और TMDB ID प्लेयर",
+      "Enter TMDB ID (e.g. 693134, 502356, 1125510), IMDb ID, or video URL (.m3u8/.mp4)": "TMDB ID (जैसे 693134), IMDb ID या वीडियो URL (.m3u8/.mp4) दर्ज करें",
+      "Movie": "फ़िल्म",
+      "Official Trailer": "आधिकारिक ट्रेलर",
+      "Loading trailer…": "ट्रेलर लोड हो रहा है…",
+      "No TMDB trailer is available for this title.": "इस फ़िल्म का ट्रेलर TMDB पर उपलब्ध नहीं है।",
+      "Trailer unavailable right now.": "अभी ट्रेलर उपलब्ध नहीं है।",
+      "Direct HLS / MP4": "डायरेक्ट HLS / MP4",
+      "Play Online": "ऑनलाइन चलाएँ",
+      "🔥 Trending Today": "🔥 आज ट्रेंडिंग",
+      "🎬 Popular Movies": "🎬 लोकप्रिय फ़िल्में",
+      "⭐ Top Rated Classics": "⭐ सबसे ज़्यादा रेटिंग वाली फ़िल्में",
+      "📺 Binge-Worthy TV Series": "📺 लोकप्रिय टीवी सीरीज़",
+      "🌸 Anime & Animation": "🌸 एनीमे और एनिमेशन",
+      "🇮🇳 Indian & Bollywood Blockbusters": "🇮🇳 भारतीय और बॉलीवुड ब्लॉकबस्टर",
+      "View All": "सभी देखें",
+      "Show Row": "रो में दिखाएँ",
+      "Scroll left": "बाएँ स्क्रॉल करें",
+      "Scroll right": "दाएँ स्क्रॉल करें",
+      "Your Watchlist": "आपकी वॉचलिस्ट",
+      "Your Watchlist is empty": "आपकी वॉचलिस्ट खाली है",
+      "Save movies or TV shows to your watchlist to watch them anytime.": "फ़िल्में या टीवी शो वॉचलिस्ट में जोड़ें और उन्हें कभी भी देखें।",
+      "Movie Poster": "फ़िल्म पोस्टर",
+      "Movie Title": "फ़िल्म का शीर्षक",
+      "Tagline goes here": "टैगलाइन यहाँ दिखेगी",
+      "Watch Online Now": "अभी ऑनलाइन देखें",
+      "Search On 40+ Providers": "40+ प्रदाताओं पर खोजें",
+      "Overview & Storyline": "कहानी और विवरण",
+      "Movie overview text...": "फ़िल्म का विवरण यहाँ दिखेगा...",
+      "Cast & Crew": "कलाकार और टीम",
+      "Starring": "मुख्य भूमिका",
+      "Actor": "कलाकार",
+      "Playing Title": "चल रही फ़िल्म",
+      "Streaming Server: Vidlink (Auto-fallback enabled)": "स्ट्रीमिंग सर्वर: Vidlink (स्वचालित विकल्प चालू)",
+      "Close Player": "प्लेयर बंद करें",
+      "Servers:": "सर्वर:",
+      "Season:": "सीज़न:",
+      "Episode:": "एपिसोड:",
+      "Save to Watchlist": "वॉचलिस्ट में जोड़ें",
+      "Copy Stream URL": "स्ट्रीम URL कॉपी करें",
+      "Search on Providers": "प्रदाताओं पर खोजें",
+      "Playing via Online Embed Engine": "ऑनलाइन एम्बेड प्लेयर से चल रहा है",
+      "💡 If a server buffers or gets blocked by your browser ad-blocker, toggle to another server above (Vidlink, VidSrc, Scape, MultiEmbed).": "💡 अगर सर्वर बफ़र करे या ब्लॉक हो, तो ऊपर दूसरा सर्वर चुनें।",
+      "ScreenScape Content Providers (45+)": "ScreenScape कंटेंट प्रदाता (45+)",
+      "Search provider (Moviesmod, Vega, UhdMovies, KissKh, AnimeSalt)...": "प्रदाता खोजें (Moviesmod, Vega, UhdMovies...)",
+      "Settings & TMDB Configuration": "सेटिंग्स और TMDB कॉन्फ़िगरेशन",
+      "Interface language:": "इंटरफ़ेस भाषा:",
+      "Custom TheMovieDB (TMDB) API Key (v3):": "कस्टम TheMovieDB (TMDB) API कुंजी (v3):",
+      "Enter your TMDB API Key (or leave blank for built-in key)": "अपनी TMDB API कुंजी दर्ज करें (या खाली छोड़ें)",
+      "You can get a free API key at": "आप मुफ़्त API कुंजी यहाँ से पा सकते हैं",
+      ". The app includes active default keys.": "। ऐप में डिफ़ॉल्ट कुंजियाँ शामिल हैं।",
+      "Default Streaming Server:": "डिफ़ॉल्ट स्ट्रीमिंग सर्वर:",
+      "Save Settings": "सेटिंग्स सहेजें",
+      "Vidlink Pro (Recommended)": "Vidlink Pro (अनुशंसित)",
+      "Results for \"{query}\"": "\"{query}\" के परिणाम",
+      "Searching TMDB…": "TMDB पर खोज रहे हैं…",
+      "searchCount": "{count} परिणाम",
+      "searchFallbackCount": "{count} परिणाम · TMDB उपलब्ध नहीं; सहेजे गए शीर्षक दिखाए जा रहे हैं",
+      "TMDB search unavailable": "TMDB खोज उपलब्ध नहीं है",
+      "No results": "कोई परिणाम नहीं",
+      "No movies found": "कोई फ़िल्म नहीं मिली",
+      "No TV shows found": "कोई टीवी शो नहीं मिला",
+      "No titles found": "कोई शीर्षक नहीं मिला",
+      "Try another title or switch the result filter.": "दूसरा शीर्षक खोजें या परिणाम फ़िल्टर बदलें।",
+      "Couldn't reach TMDB": "TMDB से कनेक्ट नहीं हो सका",
+      "Check your connection or API key, then try your search again.": "अपना इंटरनेट कनेक्शन या API कुंजी जाँचें और फिर कोशिश करें।",
+      "Series": "सीरीज़",
+      "In Watchlist": "वॉचलिस्ट में है",
+      "watchlistCount": "{count} सहेजे गए",
+      "Now Streaming in High Definition": "अब हाई डेफ़िनिशन में उपलब्ध",
+      "No overview available for this title.": "इस शीर्षक का विवरण उपलब्ध नहीं है।",
+      "Active": "सक्रिय",
+      "Settings saved successfully! Refreshing data from TMDB...": "सेटिंग्स सहेजी गईं! TMDB से डेटा रीफ़्रेश हो रहा है...",
+      "TMDB Live Connected": "TMDB लाइव कनेक्टेड",
+      "TMDB Active (Cached)": "TMDB सक्रिय (कैश्ड)",
+      "Episode {number}": "एपिसोड {number}",
+      "Season {number}": "सीज़न {number}",
+      "playerSubtitleMovie": "फ़िल्म • सर्वर: {server} • TMDB ID: {id}",
+      "playerSubtitleTv": "टीवी सीरीज़ • सर्वर: {server} • TMDB ID: {id}",
+      "directStreamStatus": "डायरेक्ट HLS/MP4 स्ट्रीम चल रही है",
+      "onlineEmbedStatus": "ऑनलाइन: {server} एम्बेड प्लेयर",
+      "Please enter a TMDB ID (e.g. 693134), IMDb ID, or video URL (.mp4/.m3u8)": "TMDB ID, IMDb ID या वीडियो URL दर्ज करें",
+      "ScreenScape+ is an open-source, ad-free streaming aggregator unifying TheMovieDB (TMDB) metadata with 40+ content providers.": "ScreenScape+ एक ओपन-सोर्स स्ट्रीमिंग ऐप है जो TMDB जानकारी को 40+ प्रदाताओं के साथ जोड़ता है।",
+      "Supported Stream Engines:\n• Vidlink Pro (Flix)\n• VidSrc v2 / CC\n• VidSrc XYZ\n• Scape / Nxsha Embed\n• AutoEmbed\n• MultiEmbed\n• Embed.su\n• Direct HLS/MP4": "समर्थित स्ट्रीमिंग इंजन:\n• Vidlink Pro (Flix)\n• VidSrc v2 / CC\n• VidSrc XYZ\n• Scape / Nxsha Embed\n• AutoEmbed\n• MultiEmbed\n• Embed.su\n• Direct HLS/MP4",
+      "Stream URL copied:\n{url}": "स्ट्रीम URL कॉपी किया गया:\n{url}",
+      "Stream URL:": "स्ट्रीम URL:"
+    };
+    let uiLanguage = localStorage.getItem("screenscape_ui_language") === "hi" ? "hi" : "en";
+    const originalTextNodes = new WeakMap();
+    const originalAttributes = new WeakMap();
+
+    function translateUiText(text, values = {}) {
+      const source = englishUiTemplates[text] || text;
+      let translated = uiLanguage === "hi" ? (hindiTranslations[text] || hindiTranslations[source] || source) : source;
+      return translated.replace(/\{(\w+)\}/g, (match, key) =>
+        Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : match
+      );
+    }
+
+    function setLocalizedText(element, key, values = {}) {
+      element.dataset.i18nKey = key;
+      element.dataset.i18nValues = JSON.stringify(values);
+      element.textContent = translateUiText(key, values);
+    }
+
+    function setPlainText(element, text) {
+      delete element.dataset.i18nKey;
+      delete element.dataset.i18nValues;
+      element.textContent = text;
+    }
+
+    function applyLanguage(root = document.body) {
+      document.documentElement.lang = uiLanguage === "hi" ? "hi" : "en";
+      document.title = translateUiText("ScreenScape+ — Powered by TheMovieDB & Providers");
+
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest("script, style, [data-i18n-key], .media-title, .hero-title, .hero-desc, .details-title, .details-tagline, #details-overview, #details-cast, #modal-movie-title, .provider-title, .provider-url, #hub-grid")) continue;
+        let original = originalTextNodes.get(node);
+        if (original === undefined) {
+          original = node.nodeValue;
+          originalTextNodes.set(node, original);
+        }
+        const trimmed = original.trim();
+        if (trimmed) node.nodeValue = original.replace(trimmed, translateUiText(trimmed));
+      }
+
+      const attributeSelector = "[placeholder], [aria-label], [title]";
+      const elements = root.querySelectorAll(attributeSelector);
+      elements.forEach(element => {
+        let originals = originalAttributes.get(element);
+        if (!originals) {
+          originals = new Map();
+          originalAttributes.set(element, originals);
+        }
+        ["placeholder", "aria-label", "title"].forEach(attribute => {
+          if (!element.hasAttribute(attribute)) return;
+          if (!originals.has(attribute)) originals.set(attribute, element.getAttribute(attribute));
+          element.setAttribute(attribute, translateUiText(originals.get(attribute)));
+        });
+      });
+
+      root.querySelectorAll("[data-i18n-key]").forEach(element => {
+        const values = JSON.parse(element.dataset.i18nValues || "{}");
+        element.textContent = translateUiText(element.dataset.i18nKey, values);
+      });
+      if (selectUiLanguage) selectUiLanguage.value = uiLanguage;
+    }
+
+    function changeLanguage(language) {
+      if (language !== "en" && language !== "hi") throw new Error(`Unsupported interface language: ${language}`);
+      uiLanguage = language;
+      localStorage.setItem("screenscape_ui_language", language);
+      applyLanguage();
+    }
+
+    // --- Render Card Function ---
+    function createMediaCard(item) {
+      const card = document.createElement("div");
+      card.className = "media-card";
+      card.innerHTML = `
+        <div class="media-poster-wrap">
+          <img class="media-poster" loading="lazy">
+          <div class="media-rating-tag"></div>
+          <div class="media-quality-tag">4K UHD</div>
+          <div class="media-play-hover">
+            <div class="media-play-btn" title="Stream Now">
+              <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="media-info">
+          <div class="media-title"></div>
+          <div class="media-meta-row">
+            <span class="media-year"></span>
+            <span class="media-type"></span>
+          </div>
+        </div>
+      `;
+      const poster = card.querySelector(".media-poster");
+      const title = card.querySelector(".media-title");
+      poster.src = item.poster || TMDB.posterUrl(null);
+      poster.alt = item.title || "Untitled";
+      title.textContent = item.title || "Untitled";
+      title.title = item.title || "Untitled";
+      card.querySelector(".media-rating-tag").textContent = `★ ${item.rating || "8.0"}`;
+      card.querySelector(".media-year").textContent = item.year || "2024";
+      setLocalizedText(card.querySelector(".media-type"), item.type === "tv" ? "Series" : "Movie");
+      card.addEventListener("click", () => openDetails(item));
+      applyLanguage(card);
+      return card;
+    }
+
+    async function loadIndianMovies(language = activeIndianLanguage) {
+      const requestId = ++indianMoviesRequestId;
+      setLocalizedText(indianMoviesStatus, "indianMoviesLoading");
+
+      try {
+        const params = {
+          with_origin_country: "IN",
+          sort_by: "popularity.desc",
+          page: "1",
+          include_adult: "false"
+        };
+        if (language) params.with_original_language = language;
+
+        const response = await TMDB.fetchEndpoint("/discover/movie", params);
+        if (requestId !== indianMoviesRequestId) return;
+
+        const movies = (response.results || []).map(movie => ({
+          id: movie.id,
+          type: "movie",
+          title: movie.title,
+          rating: (movie.vote_average || 0).toFixed(1),
+          year: (movie.release_date || "").slice(0, 4),
+          overview: movie.overview,
+          poster: TMDB.posterUrl(movie.poster_path),
+          backdrop: TMDB.backdropUrl(movie.backdrop_path),
+          original_language: movie.original_language,
+          languageOptions: resolveMediaLanguageOptions(movie)
+        }));
+
+        if (!movies.length) {
+          indianMoviesGrid.replaceChildren();
+          setLocalizedText(indianMoviesStatus, "indianMoviesEmpty");
+          return;
+        }
+
+        indianMoviesGrid.replaceChildren(...movies.map(createMediaCard));
+        setLocalizedText(indianMoviesStatus, "indianMoviesCount", { count: movies.length });
+      } catch (error) {
+        if (requestId !== indianMoviesRequestId) return;
+        console.warn("Could not load Indian movies from TMDB:", error);
+        const fallback = curatedBollywood.filter(movie => !language || movie.original_language === language);
+        indianMoviesGrid.replaceChildren(...fallback.map(createMediaCard));
+        setLocalizedText(indianMoviesStatus, "indianMoviesFallback");
+      }
+    }
+
+    // Scroll helper for horizontal sections
+    function scrollSection(id, delta) {
+      const el = document.getElementById(id);
+      if (el) el.scrollBy({ left: delta, behavior: "smooth" });
+    }
+
+    function toggleGridMode(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const isGrid = el.classList.toggle("media-grid-mode");
+      setLocalizedText(btn, isGrid ? "Show Row" : "View All");
+    }
+
+    function renderDetailsMetadata(media) {
+      setPlainText(detailsTitle, media.title || "Untitled");
+      detailsPoster.src = media.poster || TMDB.posterUrl(null);
+      detailsHero.style.backgroundImage = `url('${media.backdrop || TMDB.backdropUrl(null)}')`;
+      if (media.tagline) {
+        setPlainText(detailsTagline, media.tagline);
+      } else if (media.genres) {
+        setPlainText(detailsTagline, `${media.genres} • ${media.year || "2024"}`);
+      } else {
+        setLocalizedText(detailsTagline, "Now Streaming in High Definition");
+      }
+      if (media.overview) {
+        setPlainText(detailsOverview, media.overview);
+      } else {
+        setLocalizedText(detailsOverview, "No overview available for this title.");
+      }
+
+      detailsBadges.innerHTML = `
+        <span class="hero-rating-tmdb">★ TMDB ${media.rating || "8.0"}</span>
+        ${media.imdbRating ? `<span class="hero-rating-imdb">IMDb ${media.imdbRating}</span>` : ""}
+        <span class="hero-meta">${media.year || "2024"} • ${media.duration || (media.seasons ? `${media.seasons} Seasons` : "Feature")}</span>
+        ${media.genres ? `<span class="hero-meta">${media.genres}</span>` : ""}
+        <span style="background: rgba(230,57,70,0.18); color: var(--primary); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${media.type === "tv" ? "TV Series" : "Movie"}</span>
+      `;
+      applyLanguage(detailsBadges);
+    }
+
+    function renderDetailsTrailer(videos, originalLanguage) {
+      const youtubeVideos = (videos || []).filter(video => video.site === "YouTube" && video.key);
+      const trailers = youtubeVideos.filter(video => video.type === "Trailer");
+      const trailer = trailers.find(video => video.official && video.iso_639_1 === originalLanguage)
+        || trailers.find(video => video.official)
+        || trailers[0];
+
+      detailsTrailerContent.replaceChildren();
+      if (!trailer) {
+        const message = document.createElement("p");
+        message.className = "details-trailer-empty";
+        setLocalizedText(message, "No TMDB trailer is available for this title.");
+        detailsTrailerContent.appendChild(message);
+        return;
+      }
+
+      const frame = document.createElement("iframe");
+      frame.className = "details-trailer-frame";
+      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}?rel=0`;
+      frame.title = trailer.name || `${detailsTitle.textContent} trailer`;
+      frame.loading = "lazy";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      frame.allowFullscreen = true;
+      detailsTrailerContent.appendChild(frame);
+    }
+
+    // --- TMDB Details Modal ---
+    async function openDetails(media) {
+      const requestId = ++detailsRequestId;
+      activeMedia = media;
+      renderDetailsMetadata(media);
+      detailsTrailerSection.style.display = "block";
+      detailsTrailerContent.replaceChildren();
+      const trailerStatus = document.createElement("p");
+      trailerStatus.className = "details-trailer-empty";
+      setLocalizedText(trailerStatus, "Loading trailer…");
+      detailsTrailerContent.appendChild(trailerStatus);
+
+      // Cast list
+      detailsCast.replaceChildren();
+      const castItems = media.cast || ["Lead Actor", "Supporting Cast", "Ensemble"];
+      castItems.forEach(actor => {
+        const chip = document.createElement("div");
+        chip.className = "cast-chip";
+        chip.innerHTML = `
+          <div class="cast-chip-avatar">${actor.slice(0, 1)}</div>
+          <div>
+            <div class="cast-chip-name">${actor}</div>
+            <div class="cast-chip-role">Starring</div>
+          </div>
+        `;
+        setLocalizedText(chip.querySelector(".cast-chip-role"), "Starring");
+        detailsCast.appendChild(chip);
+      });
+
+      // Actions
+      detailsWatchBtn.onclick = () => {
+        closeDetails();
+        openPlayer(media);
+      };
+
+      detailsProviderSearchBtn.onclick = () => {
+        openHubWithMedia(media);
+      };
+
+      detailsModal.classList.add("active");
+      document.body.style.overflow = "hidden";
+
+      // If online TMDB is available, fetch full details asynchronously
+      try {
+        const fullDetails = await TMDB.fetchEndpoint(`/${media.type === "tv" ? "tv" : "movie"}/${media.id}`, { append_to_response: "credits,videos" });
+        if (requestId !== detailsRequestId) return;
+        if (fullDetails) {
+          Object.assign(media, {
+            title: fullDetails.title || fullDetails.name || media.title,
+            tagline: fullDetails.tagline || media.tagline,
+            overview: fullDetails.overview || media.overview,
+            poster: fullDetails.poster_path ? TMDB.posterUrl(fullDetails.poster_path) : media.poster,
+            backdrop: fullDetails.backdrop_path ? TMDB.backdropUrl(fullDetails.backdrop_path) : media.backdrop,
+            rating: fullDetails.vote_average ? fullDetails.vote_average.toFixed(1) : media.rating,
+            year: (fullDetails.release_date || fullDetails.first_air_date || media.year || "").slice(0, 4),
+            duration: fullDetails.runtime ? `${fullDetails.runtime} min` : media.duration,
+            seasons: fullDetails.number_of_seasons || media.seasons,
+            genres: fullDetails.genres?.map(genre => genre.name).join(", ") || media.genres,
+            original_language: fullDetails.original_language || media.original_language,
+            languageOptions: resolveMediaLanguageOptions(fullDetails)
+          });
+          renderDetailsMetadata(media);
+          renderDetailsTrailer(fullDetails.videos?.results, media.original_language);
+          if (fullDetails.credits && fullDetails.credits.cast) {
+            detailsCast.replaceChildren();
+            fullDetails.credits.cast.slice(0, 8).forEach(c => {
+              const chip = document.createElement("div");
+              chip.className = "cast-chip";
+              chip.innerHTML = `
+                <img src="${TMDB.posterUrl(c.profile_path, 'w185')}" class="cast-chip-avatar" style="object-fit: cover;" onerror="this.outerHTML='<div class=\\'cast-chip-avatar\\'>${c.name[0]}</div>'">
+                <div>
+                  <div class="cast-chip-name">${c.name}</div>
+                  <div class="cast-chip-role">${c.character || 'Actor'}</div>
+                </div>
+              `;
+              if (c.character) {
+                setPlainText(chip.querySelector(".cast-chip-role"), c.character);
+              } else {
+                setLocalizedText(chip.querySelector(".cast-chip-role"), "Actor");
+              }
+              detailsCast.appendChild(chip);
+            });
+          }
+        }
+      } catch (err) {
+        if (requestId !== detailsRequestId) return;
+        console.warn("Could not load TMDB movie details and trailer:", err);
+        detailsTrailerContent.replaceChildren();
+        const message = document.createElement("p");
+        message.className = "details-trailer-empty";
+        setLocalizedText(message, "Trailer unavailable right now.");
+        detailsTrailerContent.appendChild(message);
+      }
+    }
+
+    function closeDetails() {
+      detailsRequestId += 1;
+      detailsModal.classList.remove("active");
+      detailsTrailerContent.replaceChildren();
+      document.body.style.overflow = "";
+    }
+
+    detailsClose.addEventListener("click", closeDetails);
+    detailsModal.addEventListener("click", (e) => {
+      if (e.target === detailsModal) closeDetails();
+    });
+
+    // --- Video Player Controller ---
+    async function openPlayer(media, initialServer = activeServer) {
+      activeMedia = media;
+      activeServer = initialServer;
+      modalTitle.textContent = media.title;
+      if (media.languageOptions && media.languageOptions.length) {
+        populatePlaybackLanguageSelect(media);
+      } else {
+        try {
+          const details = await TMDB.fetchEndpoint(`/${media.type === "tv" ? "tv" : "movie"}/${media.id}`);
+          media.languageOptions = resolveMediaLanguageOptions(details || media);
+          populatePlaybackLanguageSelect(media);
+        } catch (error) {
+          media.languageOptions = resolveMediaLanguageOptions(media);
+          populatePlaybackLanguageSelect(media);
+        }
+      }
+      setLocalizedText(modalSubtitle, media.type === "tv" ? "playerSubtitleTv" : "playerSubtitleMovie", {
+        server: initialServer.toUpperCase(),
+        id: media.id
+      });
+
+      // Update Watchlist Button
+      const isSaved = watchlist.some(w => w.id === media.id);
+      setLocalizedText(watchlistBtnText, isSaved ? "In Watchlist" : "Save to Watchlist");
+
+      // TV Season / Episode Picker
+      if (media.type === "tv") {
+        tvControls.classList.add("show");
+        const totalSeasons = media.seasons || 4;
+        selectSeason.replaceChildren();
+        for (let s = 1; s <= totalSeasons; s++) {
+          const opt = document.createElement("option");
+          opt.value = s;
+          setLocalizedText(opt, "Season {number}", { number: s });
+          selectSeason.appendChild(opt);
+        }
+        setupEpisodeSelect(1);
+        selectSeason.onchange = (e) => {
+          setupEpisodeSelect(Number(e.target.value));
+          renderActiveStream();
+          publishPartySelection();
+        };
+      } else {
+        tvControls.classList.remove("show");
+      }
+
+      // Update server pill buttons
+      serverPills.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.server === initialServer);
+      });
+
+      renderActiveStream(initialServer);
+      playerModal.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function setupEpisodeSelect(season) {
+      selectEpisode.replaceChildren();
+      for (let ep = 1; ep <= 16; ep++) {
+        const opt = document.createElement("option");
+        opt.value = ep;
+        setLocalizedText(opt, "Episode {number}", { number: ep });
+        selectEpisode.appendChild(opt);
+      }
+      selectEpisode.onchange = () => {
+        renderActiveStream();
+        publishPartySelection();
+      };
+    }
+
+    function populatePlaybackLanguageSelect(media) {
+      if (!selectPlaybackLanguage) return;
+      const options = resolveMediaLanguageOptions(media);
+      const selected = getPreferredPlaybackLanguage(media);
+      selectPlaybackLanguage.replaceChildren();
+
+      const autoOption = document.createElement("option");
+      autoOption.value = "auto";
+      autoOption.textContent = "Auto";
+      selectPlaybackLanguage.appendChild(autoOption);
+
+      options.forEach(opt => {
+        const option = document.createElement("option");
+        option.value = opt.code;
+        option.textContent = opt.label;
+        selectPlaybackLanguage.appendChild(option);
+      });
+
+      const valueExists = Array.from(selectPlaybackLanguage.options).some(option => option.value === selected);
+      selectPlaybackLanguage.value = valueExists ? selected : "auto";
+      localStorage.setItem("screenscape_playback_language", selectPlaybackLanguage.value);
+    }
+
+    function renderActiveStream(server = activeServer) {
+      if (!activeMedia) return;
+      const season = selectSeason.value ? Number(selectSeason.value) : 1;
+      const episode = selectEpisode.value ? Number(selectEpisode.value) : 1;
+      const playbackLanguage = selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto";
+
+      // Handle Direct HLS stream
+      if (server === "hls") {
+        streamIframe.style.display = "none";
+        streamIframe.src = "about:blank";
+        streamVideo.style.display = "block";
+
+        const streamUrl = activeMedia.streamUrl || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+        if (Hls.isSupported() && streamUrl.endsWith('.m3u8')) {
+          if (hlsInstance) hlsInstance.destroy();
+          hlsInstance = new Hls();
+          hlsInstance.loadSource(streamUrl);
+          hlsInstance.attachMedia(streamVideo);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => streamVideo.play());
+        } else {
+          streamVideo.src = streamUrl;
+          streamVideo.play().catch(e => console.log("Autoplay blocked:", e));
+        }
+        setLocalizedText(document.getElementById("player-status-info"), "directStreamStatus");
+        publishPartySelection();
+        return;
+      }
+
+      // Handle iframe embeds
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      streamVideo.pause();
+      streamVideo.style.display = "none";
+      streamIframe.style.display = "block";
+
+      const embedUrl = getStreamUrl(server, activeMedia, season, episode, playbackLanguage);
+      streamIframe.src = embedUrl;
+      setLocalizedText(document.getElementById("player-status-info"), "onlineEmbedStatus", { server: server.toUpperCase() });
+      publishPartySelection();
+    }
+
+    function closePlayer() {
+      playerModal.classList.remove("active");
+      document.body.style.overflow = "";
+      stopParty();
+      streamIframe.src = "about:blank";
+      if (streamVideo) {
+        streamVideo.pause();
+        streamVideo.src = "";
+      }
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+    }
+
+    function createPartyRoomId() {
+      if (!crypto.getRandomValues) throw new Error("Watch together requires HTTPS or localhost.");
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function buildPartyInvite(media, roomId) {
+      const invite = new URL(window.location.href);
+      invite.search = "";
+      invite.hash = "";
+      invite.searchParams.set("party", roomId);
+      invite.searchParams.set("movie", String(media.id));
+      invite.searchParams.set("title", media.title.slice(0, 120));
+      invite.searchParams.set("type", media.type === "tv" ? "tv" : "movie");
+      invite.searchParams.set("server", activeServer);
+      invite.searchParams.set("season", String(selectSeason.value || 1));
+      invite.searchParams.set("episode", String(selectEpisode.value || 1));
+      invite.searchParams.set("language", selectPlaybackLanguage.value || "auto");
+      if (media.streamUrl && media.streamUrl.length <= 2048) {
+        invite.searchParams.set("streamUrl", media.streamUrl);
+      }
+      return invite.toString();
+    }
+
+    async function sendPartyEvent(event) {
+      if (!partyRoomId) return false;
+      try {
+        const response = await fetch("/api/party/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...event, room: partyRoomId, sender: partyClientId })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `Server error ${response.status}`);
+        return true;
+      } catch (error) {
+        partyStatus.textContent = `Room error: ${error.message}`;
+        console.warn("Could not send watch-party event:", error);
+        return false;
+      }
+    }
+
+    function appendPartyMessage(event) {
+      const message = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = `${event.name}: `;
+      message.append(name, document.createTextNode(event.text));
+      partyChatLog.appendChild(message);
+      while (partyChatLog.children.length > 100) partyChatLog.firstElementChild.remove();
+      partyChatLog.scrollTop = partyChatLog.scrollHeight;
+    }
+
+    function applyPartySelection(event) {
+      if (!activeMedia || partyApplyingRemote) return;
+      const serverExists = Array.from(serverPills).some(button => button.dataset.server === event.server);
+      if (!serverExists) return;
+      partyApplyingRemote = true;
+      if (activeMedia.type === "tv") {
+        selectSeason.value = String(event.season);
+        setupEpisodeSelect(event.season);
+        selectEpisode.value = String(event.episode);
+      }
+      if (Array.from(selectPlaybackLanguage.options).some(option => option.value === event.language)) {
+        selectPlaybackLanguage.value = event.language;
+      }
+      switchServer(event.server);
+      window.setTimeout(() => { partyApplyingRemote = false; }, 250);
+    }
+
+    function applyPartyPlayback(event) {
+      if (event.sender === partyClientId) {
+        partyLastPlaybackId = Math.max(partyLastPlaybackId, event.id);
+        return;
+      }
+      if (event.id <= partyLastPlaybackId) return;
+      partyLastPlaybackId = event.id;
+      if (activeServer !== "hls" || streamVideo.style.display === "none") return;
+      partyApplyingRemote = true;
+      if (streamVideo.readyState > 0 && Math.abs(streamVideo.currentTime - event.position) > 1.5) {
+        streamVideo.currentTime = event.position;
+      }
+      if (event.action === "play") {
+        streamVideo.play().catch(error => {
+          partyStatus.textContent = "Click Play in the video to begin synced playback.";
+          console.info("Browser blocked synced autoplay:", error);
+        });
+      } else if (event.action === "pause") {
+        streamVideo.pause();
+      }
+      window.setTimeout(() => { partyApplyingRemote = false; }, 250);
+    }
+
+    async function pollPartyRoom() {
+      if (!partyRoomId) return;
+      try {
+        const query = new URLSearchParams({
+          room: partyRoomId,
+          since: String(partyLastEventId)
+        });
+        const response = await fetch(`/api/party/events?${query}`, { cache: "no-store" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `Server error ${response.status}`);
+        result.events.forEach(event => {
+          partyLastEventId = Math.max(partyLastEventId, event.id);
+          if (event.type === "chat") appendPartyMessage(event);
+          if (event.type === "selection" && event.sender !== partyClientId) applyPartySelection(event);
+          if (event.type === "playback") applyPartyPlayback(event);
+        });
+        if (result.playback) applyPartyPlayback(result.playback);
+        partyStatus.textContent = "Connected. Chat is temporary and is not saved.";
+      } catch (error) {
+        partyStatus.textContent = `Reconnecting to room: ${error.message}`;
+        console.warn("Could not read watch-party events:", error);
+      } finally {
+        if (partyRoomId) partyPollTimer = window.setTimeout(pollPartyRoom, 1200);
+      }
+    }
+
+    function startParty(roomId) {
+      if (partyPollTimer) window.clearTimeout(partyPollTimer);
+      partyRoomId = roomId;
+      partyLastEventId = 0;
+      partyLastPlaybackId = 0;
+      partyChatLog.replaceChildren();
+      partyPanel.classList.add("active");
+      partyLinkInput.value = buildPartyInvite(activeMedia, roomId);
+      partyStatus.textContent = "Connecting… Room chat is temporary and is not saved.";
+      pollPartyRoom();
+    }
+
+    function stopParty() {
+      if (partyPollTimer) window.clearTimeout(partyPollTimer);
+      partyPollTimer = null;
+      partyRoomId = null;
+      partyPanel.classList.remove("active");
+    }
+
+    btnWatchParty.addEventListener("click", () => {
+      if (!activeMedia) return;
+      try {
+        startParty(partyRoomId || createPartyRoomId());
+      } catch (error) {
+        partyStatus.textContent = error.message;
+      }
+    });
+
+    partyCopyLink.addEventListener("click", async () => {
+      if (!partyLinkInput.value) return;
+      try {
+        await navigator.clipboard.writeText(partyLinkInput.value);
+        partyStatus.textContent = "Invite link copied. Anyone with it can join.";
+      } catch (error) {
+        partyLinkInput.focus();
+        partyLinkInput.select();
+        partyStatus.textContent = "Copy is blocked by this browser. Select the invite link and copy it.";
+        console.warn("Could not copy watch-party link:", error);
+      }
+    });
+
+    partyChatForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const name = partyNameInput.value.trim() || "Guest";
+      const text = partyMessageInput.value.trim();
+      if (!text || !partyRoomId) return;
+      if (await sendPartyEvent({ type: "chat", name, text })) partyMessageInput.value = "";
+    });
+
+    function publishPartySelection() {
+      if (!partyRoomId || partyApplyingRemote) return;
+      sendPartyEvent({
+        type: "selection",
+        server: activeServer,
+        season: Number(selectSeason.value) || 1,
+        episode: Number(selectEpisode.value) || 1,
+        language: selectPlaybackLanguage.value || "auto"
+      });
+    }
+
+    function publishPartyPlayback(action) {
+      if (!partyRoomId || partyApplyingRemote || activeServer !== "hls") return;
+      sendPartyEvent({
+        type: "playback",
+        action,
+        position: Number.isFinite(streamVideo.currentTime) ? streamVideo.currentTime : 0
+      });
+    }
+
+    streamVideo.addEventListener("play", () => publishPartyPlayback("play"));
+    streamVideo.addEventListener("pause", () => publishPartyPlayback("pause"));
+    streamVideo.addEventListener("seeked", () => publishPartyPlayback("seek"));
+
+    modalClose.addEventListener("click", closePlayer);
+    playerModal.addEventListener("click", (e) => {
+      if (e.target === playerModal) closePlayer();
+    });
+
+    function switchServer(serverName) {
+      activeServer = serverName;
+      document.querySelectorAll(".server-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.server === serverName);
+      });
+      if (activeMedia) {
+        setLocalizedText(modalSubtitle, activeMedia.type === "tv" ? "playerSubtitleTv" : "playerSubtitleMovie", {
+          server: serverName.toUpperCase(),
+          id: activeMedia.id
+        });
+        renderActiveStream(serverName);
+      }
+    }
+
+    const serverSelectorBar = document.getElementById("server-selector-bar");
+    if (serverSelectorBar) {
+      serverSelectorBar.addEventListener("click", (e) => {
+        const pill = e.target.closest(".server-pill");
+        if (!pill) return;
+        switchServer(pill.dataset.server);
+      });
+    }
+
+    if (selectPlaybackLanguage) {
+      selectPlaybackLanguage.addEventListener("change", () => {
+        localStorage.setItem("screenscape_playback_language", selectPlaybackLanguage.value);
+        if (activeMedia) renderActiveStream();
+        publishPartySelection();
+      });
+    }
+
+    // Watchlist Management
+    btnToggleWatchlist.addEventListener("click", () => {
+      if (!activeMedia) return;
+      const idx = watchlist.findIndex(w => w.id === activeMedia.id);
+      if (idx >= 0) {
+        watchlist.splice(idx, 1);
+        setLocalizedText(watchlistBtnText, "Save to Watchlist");
+      } else {
+        watchlist.push(activeMedia);
+        setLocalizedText(watchlistBtnText, "In Watchlist");
+      }
+      localStorage.setItem("screenscape_watchlist", JSON.stringify(watchlist));
+      updateWatchlistDisplay();
+    });
+
+    function updateWatchlistDisplay() {
+      watchlistCountBadge.textContent = watchlist.length;
+      setLocalizedText(document.getElementById("count-watchlist-header"), "watchlistCount", { count: watchlist.length });
+      if (!watchlist.length) {
+        scrollerWatchlist.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+            <h3>Your Watchlist is empty</h3>
+            <p>Save movies or TV shows to your watchlist to watch them anytime.</p>
+          </div>
+        `;
+        applyLanguage(scrollerWatchlist);
+      } else {
+        scrollerWatchlist.replaceChildren(...watchlist.map(createMediaCard));
+      }
+    }
+
+    document.getElementById("btn-copy-embed").addEventListener("click", () => {
+      const url = streamIframe.src || streamVideo.src;
+      navigator.clipboard.writeText(url).then(() => {
+        alert(translateUiText("Stream URL copied:\n{url}", { url }));
+      }).catch(() => {
+        prompt(translateUiText("Stream URL:"), url);
+      });
+    });
+
+    document.getElementById("btn-open-provider").addEventListener("click", () => {
+      if (activeMedia) {
+        openHubWithMedia(activeMedia);
+      } else {
+        openHub();
+      }
+    });
+
+    // --- Hero Carousel ---
+    let heroIndex = 0;
+    function setupHeroCarousel(items) {
+      heroDots.replaceChildren();
+      items.forEach((item, idx) => {
+        const dot = document.createElement("div");
+        dot.className = `hero-dot ${idx === 0 ? "active" : ""}`;
+        dot.addEventListener("click", () => showHeroSlide(items, idx));
+        heroDots.appendChild(dot);
+      });
+      showHeroSlide(items, 0);
+
+      setInterval(() => {
+        heroIndex = (heroIndex + 1) % items.length;
+        showHeroSlide(items, heroIndex);
+      }, 7000);
+    }
+
+    function showHeroSlide(items, index) {
+      heroIndex = index;
+      const slide = items[index];
+      heroBanner.style.backgroundImage = `url('${slide.backdrop}')`;
+      heroTitle.textContent = slide.title;
+      heroTmdb.textContent = `★ TMDB ${slide.rating || '8.5'}`;
+      heroRating.textContent = `IMDb ${slide.imdbRating || slide.rating || '8.0'}`;
+      heroMeta.textContent = `${slide.year || '2024'} • ${slide.genres || 'Cinema'} • ${slide.duration || 'Feature'}`;
+      heroDesc.textContent = slide.overview || slide.desc;
+
+      document.querySelectorAll(".hero-dot").forEach((d, i) => {
+        d.classList.toggle("active", i === index);
+      });
+
+      heroWatchBtn.onclick = () => openPlayer(slide);
+      heroDetailsBtn.onclick = () => openDetails(slide);
+    }
+
+    // --- Provider Hub Modal (Interactive 45+ Sources Hub) ---
+    let hubActiveCategory = "all";
+    let hubTargetMediaTitle = "";
+
+    function truncateText(text, max = 15) {
+      if (!text) return "";
+      return text.length > max ? text.slice(0, max) + "…" : text;
+    }
+
+    function openHubWithMedia(media) {
+      if (media && media.title) {
+        hubTargetMediaTitle = media.title;
+        const targetInput = document.getElementById("hub-target-input");
+        if (targetInput) targetInput.value = media.title;
+      }
+      openHub();
+    }
+
+    function openHub() {
+      const targetInput = document.getElementById("hub-target-input");
+      if (targetInput && !targetInput.value && activeMedia) {
+        targetInput.value = activeMedia.title;
+        hubTargetMediaTitle = activeMedia.title;
+      }
+      renderProvidersGrid(hubFilterInput ? hubFilterInput.value : "");
+      hubModal.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeHub() {
+      hubModal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    function renderProvidersGrid(filter = "") {
+      const clean = filter.trim().toLowerCase();
+      const targetTitle = (document.getElementById("hub-target-input")?.value || hubTargetMediaTitle || (activeMedia ? activeMedia.title : "")).trim();
+      hubGrid.replaceChildren();
+
+      const entries = Object.entries(masterProviders);
+      let count = 0;
+
+      entries.forEach(([key, prov]) => {
+        const meta = providerMeta[key] || {
+          category: 'bollywood',
+          categoryLabel: 'Streaming Source',
+          icon: '🎬',
+          quality: 'HD Dual Audio',
+          description: 'High-quality multi-resolution movies and series source.',
+          search: (q, u) => `${u}?s=${encodeURIComponent(q)}`
+        };
+
+        // Category filter
+        if (hubActiveCategory !== "all" && meta.category !== hubActiveCategory) {
+          return;
+        }
+
+        // Search text filter
+        const provName = (prov.name || key).toLowerCase();
+        const provUrl = (prov.url || "").toLowerCase();
+        const provDesc = (meta.description || "").toLowerCase();
+        const provQuality = (meta.quality || "").toLowerCase();
+
+        if (clean && !provName.includes(clean) && !provUrl.includes(clean) && !provDesc.includes(clean) && !provQuality.includes(clean)) {
+          return;
+        }
+
+        count++;
+
+        const cleanDomain = prov.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+        const card = document.createElement("div");
+        card.className = "provider-card";
+
+        const hasDirectStream = !!meta.streamServerKey;
+        const queryToUse = targetTitle || (activeMedia ? activeMedia.title : "Movie");
+        const searchUrl = meta.search ? meta.search(queryToUse, prov.url) : `${prov.url}?s=${encodeURIComponent(queryToUse)}`;
+
+        card.innerHTML = `
+          <div class="provider-card-header">
+            <div class="provider-meta-group">
+              <div class="provider-card-title">
+                <span>${meta.icon || '🎬'}</span>
+                <span>${prov.name || key}</span>
+              </div>
+              <a class="provider-card-domain" href="${prov.url}" target="_blank" rel="noopener">${cleanDomain} ↗</a>
+            </div>
+            <div class="provider-tag-group">
+              <span class="prov-badge-cat ${meta.category}">${meta.categoryLabel}</span>
+              <span class="prov-badge-quality">${meta.quality}</span>
+            </div>
+          </div>
+
+          <div class="provider-card-desc">
+            ${meta.description}
+          </div>
+
+          <div class="provider-actions-row">
+            ${hasDirectStream ? `
+              <button class="btn-prov-action btn-prov-stream" title="Watch directly in player">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Stream Now
+              </button>
+            ` : ''}
+            <button class="btn-prov-action btn-prov-search" title="Search '${queryToUse}' on ${prov.name || key}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 14z"/></svg>
+              Search "${truncateText(queryToUse, 14)}"
+            </button>
+            <a class="btn-prov-action btn-prov-visit" href="${prov.url}" target="_blank" rel="noopener" title="Visit website">
+              Visit ↗
+            </a>
+          </div>
+        `;
+
+        // Direct Stream Action
+        const streamBtn = card.querySelector(".btn-prov-stream");
+        if (streamBtn) {
+          streamBtn.addEventListener("click", () => {
+            closeHub();
+            if (activeMedia) {
+              openPlayer(activeMedia, meta.streamServerKey);
+            } else if (curatedTrending && curatedTrending.length) {
+              openPlayer(curatedTrending[0], meta.streamServerKey);
+            }
+          });
+        }
+
+        // 1-Click Search Action
+        const searchBtn = card.querySelector(".btn-prov-search");
+        if (searchBtn) {
+          searchBtn.addEventListener("click", () => {
+            const currentQ = (document.getElementById("hub-target-input")?.value || hubTargetMediaTitle || (activeMedia ? activeMedia.title : "")).trim();
+            if (!currentQ) {
+              const userQ = prompt("Enter movie or TV show title to search:", "Avatar");
+              if (userQ) {
+                const sUrl = meta.search ? meta.search(userQ, prov.url) : `${prov.url}?s=${encodeURIComponent(userQ)}`;
+                window.open(sUrl, "_blank");
+              }
+            } else {
+              const sUrl = meta.search ? meta.search(currentQ, prov.url) : `${prov.url}?s=${encodeURIComponent(currentQ)}`;
+              window.open(sUrl, "_blank");
+            }
+          });
+        }
+
+        hubGrid.appendChild(card);
+      });
+
+      if (count === 0) {
+        hubGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1; padding: 40px 20px;">
+            <div style="font-size: 36px; margin-bottom: 12px;">🔍</div>
+            <h3>No providers found matching "${clean}"</h3>
+            <p>Try searching for a different keyword or switch category filters.</p>
+          </div>
+        `;
+      }
+    }
+
+    navHub.addEventListener("click", openHub);
+    topHubBtn.addEventListener("click", openHub);
+    hubClose.addEventListener("click", closeHub);
+    hubModal.addEventListener("click", (e) => { if (e.target === hubModal) closeHub(); });
+    hubFilterInput.addEventListener("input", (e) => renderProvidersGrid(e.target.value));
+
+    // Category filter pills
+    const hubCategoriesBar = document.getElementById("hub-categories-bar");
+    if (hubCategoriesBar) {
+      hubCategoriesBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".hub-cat-pill");
+        if (!btn) return;
+        document.querySelectorAll(".hub-cat-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        hubActiveCategory = btn.dataset.category || "all";
+        renderProvidersGrid(hubFilterInput.value);
+      });
+    }
+
+    // Target media search input
+    const hubTargetInput = document.getElementById("hub-target-input");
+    if (hubTargetInput) {
+      hubTargetInput.addEventListener("input", (e) => {
+        hubTargetMediaTitle = e.target.value;
+        renderProvidersGrid(hubFilterInput.value);
+      });
+    }
+
+    const hubTargetUseActive = document.getElementById("hub-target-use-active");
+    if (hubTargetUseActive) {
+      hubTargetUseActive.addEventListener("click", () => {
+        if (activeMedia && activeMedia.title) {
+          hubTargetInput.value = activeMedia.title;
+          hubTargetMediaTitle = activeMedia.title;
+          renderProvidersGrid(hubFilterInput.value);
+        } else {
+          alert("Please select a movie or show first!");
+        }
+      });
+    }
+
+    const hubTargetClear = document.getElementById("hub-target-clear");
+    if (hubTargetClear) {
+      hubTargetClear.addEventListener("click", () => {
+        hubTargetInput.value = "";
+        hubTargetMediaTitle = "";
+        renderProvidersGrid(hubFilterInput.value);
+      });
+    }
+
+    // --- Settings Modal ---
+    function openSettings() {
+      inputTmdbKey.value = localStorage.getItem("screenscape_tmdb_key") || "";
+      selectDefaultServer.value = activeServer;
+      selectUiLanguage.value = uiLanguage;
+      settingsModal.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeSettings() {
+      settingsModal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    topSettingsBtn.addEventListener("click", openSettings);
+    linkSettings.addEventListener("click", (e) => { e.preventDefault(); openSettings(); });
+    settingsClose.addEventListener("click", closeSettings);
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
+    selectUiLanguage.addEventListener("change", () => changeLanguage(selectUiLanguage.value));
+
+    btnSaveSettings.addEventListener("click", () => {
+      TMDB.setKey(inputTmdbKey.value);
+      activeServer = selectDefaultServer.value;
+      localStorage.setItem("screenscape_default_server", activeServer);
+      alert(translateUiText("Settings saved successfully! Refreshing data from TMDB..."));
+      closeSettings();
+      bootApp();
+    });
+
+    // --- Live TMDB Fetch & Bootstrapping ---
+    async function bootApp() {
+      // 1. Initial render with instant curated high-quality TMDB data
+      scrollerTrending.replaceChildren(...curatedTrending.map(createMediaCard));
+      scrollerPopular.replaceChildren(...curatedPopularMovies.map(createMediaCard));
+      scrollerToprated.replaceChildren(...curatedTopRated.map(createMediaCard));
+      scrollerTv.replaceChildren(...curatedTV.map(createMediaCard));
+      scrollerAnime.replaceChildren(...curatedAnime.map(createMediaCard));
+      indianMoviesGrid.replaceChildren(...curatedBollywood.map(createMediaCard));
+      setupHeroCarousel(curatedTrending);
+      updateWatchlistDisplay();
+      renderProvidersGrid("");
+
+      // 2. Fetch live data from TMDB API in the browser
+      try {
+        const trendingRes = await TMDB.fetchEndpoint("/trending/all/day");
+        if (trendingRes && trendingRes.results && trendingRes.results.length) {
+          const liveTrending = trendingRes.results.map(r => ({
+            id: r.id,
+            type: r.media_type || (r.title ? 'movie' : 'tv'),
+            title: r.title || r.name,
+            rating: (r.vote_average || 8.0).toFixed(1),
+            year: (r.release_date || r.first_air_date || '2024').slice(0, 4),
+            overview: r.overview,
+            poster: TMDB.posterUrl(r.poster_path),
+            backdrop: TMDB.backdropUrl(r.backdrop_path),
+            languageOptions: resolveMediaLanguageOptions(r)
+          }));
+
+          scrollerTrending.replaceChildren(...liveTrending.map(createMediaCard));
+          setupHeroCarousel(liveTrending.slice(0, 5));
+          setLocalizedText(document.getElementById("tmdb-status-text"), "TMDB Live Connected");
+        }
+
+        // Fetch live popular movies
+        const popularRes = await TMDB.fetchEndpoint("/movie/popular");
+        if (popularRes && popularRes.results) {
+          const livePopular = popularRes.results.map(r => ({
+            id: r.id,
+            type: "movie",
+            title: r.title,
+            rating: (r.vote_average || 7.5).toFixed(1),
+            year: (r.release_date || '2024').slice(0, 4),
+            overview: r.overview,
+            poster: TMDB.posterUrl(r.poster_path),
+            backdrop: TMDB.backdropUrl(r.backdrop_path),
+            languageOptions: resolveMediaLanguageOptions(r)
+          }));
+          scrollerPopular.replaceChildren(...livePopular.map(createMediaCard));
+        }
+
+        // Fetch live popular TV
+        const tvRes = await TMDB.fetchEndpoint("/tv/popular");
+        if (tvRes && tvRes.results) {
+          const liveTV = tvRes.results.map(r => ({
+            id: r.id,
+            type: "tv",
+            title: r.name,
+            rating: (r.vote_average || 8.0).toFixed(1),
+            year: (r.first_air_date || '2024').slice(0, 4),
+            overview: r.overview,
+            poster: TMDB.posterUrl(r.poster_path),
+            backdrop: TMDB.backdropUrl(r.backdrop_path),
+            languageOptions: resolveMediaLanguageOptions(r)
+          }));
+          scrollerTv.replaceChildren(...liveTV.map(createMediaCard));
+        }
+      } catch (err) {
+        console.log("TMDB API fallback in effect:", err.message);
+        setLocalizedText(document.getElementById("tmdb-status-text"), "TMDB Active (Cached)");
+      }
+
+      // Try loading providers from json file if available
+      try {
+        const provRes = await fetch("./json/providers.json?_=" + Date.now()).catch(() => fetch("/api/providers"));
+        if (provRes && provRes.ok) {
+          const jsonProvs = await provRes.json();
+          Object.assign(masterProviders, jsonProvs);
+          document.getElementById("top-hub-count").textContent = Object.keys(masterProviders).length;
+          document.getElementById("hub-count-pill").textContent = Object.keys(masterProviders).length;
+          renderProvidersGrid("");
+        }
+      } catch (e) {}
+    }
+
+    // --- Live Search ---
+    let searchDebounce = null;
+    let searchRequestId = 0;
+    let activeSearchType = "movie";
+
+    function showSearchView() {
+      document.querySelectorAll(".content-section").forEach(section => { section.style.display = "none"; });
+      heroBanner.style.display = "none";
+      document.getElementById("custom-stream-section").style.display = "none";
+      searchSection.style.display = "block";
+    }
+
+    function showSearchEmpty(title, message) {
+      const emptyState = document.createElement("div");
+      emptyState.className = "empty-state";
+      emptyState.style.gridColumn = "1 / -1";
+      const heading = document.createElement("h3");
+      setLocalizedText(heading, title);
+      const description = document.createElement("p");
+      setLocalizedText(description, message);
+      emptyState.append(heading, description);
+      searchResultsGrid.replaceChildren(emptyState);
+    }
+
+    async function performSearch(query) {
+      const requestId = ++searchRequestId;
+      const type = activeSearchType;
+      const endpoint = type === "all" ? "/search/multi" : `/search/${type}`;
+      setLocalizedText(searchResultsTitle, 'Results for "{query}"', { query });
+      setLocalizedText(searchResultsStatus, "Searching TMDB…");
+      searchResultsGrid.replaceChildren();
+
+      let items = [];
+      let usingLocalFallback = false;
+      try {
+        const res = await TMDB.fetchEndpoint(endpoint, { query, include_adult: false });
+        if (requestId !== searchRequestId) return;
+        items = (res.results || [])
+          .filter(result => type !== "all" || result.media_type === "movie" || result.media_type === "tv")
+          .filter(result => result.title || result.name)
+          .map(result => ({
+            id: result.id,
+            type: result.media_type || (result.title ? "movie" : "tv"),
+            title: result.title || result.name,
+            rating: (result.vote_average || 7.0).toFixed(1),
+            year: (result.release_date || result.first_air_date || "2024").slice(0, 4),
+            overview: result.overview,
+            poster: TMDB.posterUrl(result.poster_path),
+            backdrop: TMDB.backdropUrl(result.backdrop_path),
+            languageOptions: resolveMediaLanguageOptions(result)
+          }));
+      } catch (error) {
+        if (requestId !== searchRequestId) return;
+        const allLocal = [...curatedTrending, ...curatedPopularMovies, ...curatedTopRated, ...curatedTV, ...curatedAnime, ...curatedBollywood];
+        const normalizedQuery = query.toLowerCase();
+        items = allLocal.filter(item =>
+          (type === "all" || item.type === type) &&
+          (item.title.toLowerCase().includes(normalizedQuery) || String(item.id).includes(query))
+        );
+        usingLocalFallback = true;
+      }
+
+      if (requestId !== searchRequestId) return;
+      searchResultsGrid.replaceChildren(...items.map(createMediaCard));
+      if (items.length) {
+        setLocalizedText(searchResultsStatus, usingLocalFallback ? "searchFallbackCount" : "searchCount", {
+          count: items.length,
+          label: items.length === 1 ? "title" : "titles"
+        });
+      } else if (usingLocalFallback) {
+        setLocalizedText(searchResultsStatus, "TMDB search unavailable");
+        showSearchEmpty("Couldn't reach TMDB", "Check your connection or API key, then try your search again.");
+      } else {
+        setLocalizedText(searchResultsStatus, "No results");
+        showSearchEmpty(type === "movie" ? "No movies found" : type === "tv" ? "No TV shows found" : "No titles found", "Try another title or switch the result filter.");
+      }
+    }
+
+    function resetSearch() {
+      clearTimeout(searchDebounce);
+      searchRequestId += 1;
+      globalSearch.value = "";
+      searchClear.style.display = "none";
+      document.querySelectorAll(".content-section").forEach(section => { section.style.display = "block"; });
+      searchSection.style.display = "none";
+      document.getElementById("section-bollywood").style.display = "none";
+      document.getElementById("section-watchlist").style.display = "none";
+      heroBanner.style.display = "flex";
+      document.getElementById("custom-stream-section").style.display = "flex";
+      document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
+      document.querySelector('.nav-link[data-category="home"]').classList.add("active");
+    }
+
+    globalSearch.addEventListener("input", () => {
+      const query = globalSearch.value.trim();
+      searchClear.style.display = query ? "block" : "none";
+      clearTimeout(searchDebounce);
+      searchRequestId += 1;
+
+      if (!query) {
+        resetSearch();
+        return;
+      }
+
+      showSearchView();
+      setLocalizedText(searchResultsTitle, 'Results for "{query}"', { query });
+      setLocalizedText(searchResultsStatus, "Searching TMDB…");
+      searchResultsGrid.replaceChildren();
+      searchDebounce = setTimeout(() => performSearch(query), 350);
+    });
+
+    globalSearch.addEventListener("keydown", event => {
+      if (event.key === "Enter" && globalSearch.value.trim()) {
+        clearTimeout(searchDebounce);
+        performSearch(globalSearch.value.trim());
+      } else if (event.key === "Escape" && globalSearch.value) {
+        resetSearch();
+      }
+    });
+
+    searchTypeFilters.forEach(button => {
+      button.addEventListener("click", () => {
+        activeSearchType = button.dataset.searchType;
+        searchTypeFilters.forEach(filter => {
+          const isActive = filter === button;
+          filter.classList.toggle("active", isActive);
+          filter.setAttribute("aria-pressed", String(isActive));
+        });
+        const query = globalSearch.value.trim();
+        if (query) {
+          clearTimeout(searchDebounce);
+          performSearch(query);
+        }
+      });
+    });
+
+    indianMovieFilters.forEach(button => {
+      button.addEventListener("click", () => {
+        activeIndianLanguage = button.dataset.indianLanguage || "";
+        indianMovieFilters.forEach(filter => {
+          const isActive = filter === button;
+          filter.classList.toggle("active", isActive);
+          filter.setAttribute("aria-pressed", String(isActive));
+        });
+        loadIndianMovies(activeIndianLanguage);
+      });
+    });
+
+    searchClear.addEventListener("click", resetSearch);
+
+    document.addEventListener("keydown", event => {
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) {
+        event.preventDefault();
+        globalSearch.focus();
+      }
+    });
+
+    // Custom Play
+    customPlayBtn.addEventListener("click", () => {
+      const val = customIdInput.value.trim();
+      if (!val) {
+        alert(translateUiText("Please enter a TMDB ID (e.g. 693134), IMDb ID, or video URL (.mp4/.m3u8)"));
+        return;
+      }
+      const type = customTypeSelect.value;
+      if (type === "direct" || val.startsWith("http://") || val.startsWith("https://")) {
+        openPlayer({ id: Date.now(), title: "Direct Stream", type: "movie", streamUrl: val }, "hls");
+      } else {
+        openPlayer({
+          id: val,
+          imdbId: val.startsWith("tt") ? val : null,
+          title: `Stream #${val}`,
+          type: type === "tv" ? "tv" : "movie"
+        }, activeServer);
+      }
+    });
+
+    // Navigation Category Links
+    document.querySelectorAll(".nav-link[data-category]").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+        link.classList.add("active");
+        const cat = link.dataset.category;
+
+        searchRequestId += 1;
+        clearTimeout(searchDebounce);
+        globalSearch.value = "";
+        searchClear.style.display = "none";
+        document.querySelectorAll(".content-section").forEach(section => { section.style.display = "block"; });
+        searchSection.style.display = "none";
+        document.getElementById("section-watchlist").style.display = "none";
+        heroBanner.style.display = "flex";
+        document.getElementById("custom-stream-section").style.display = "flex";
+
+        if (cat === "home") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "block");
+          document.getElementById("section-bollywood").style.display = "none";
+          document.getElementById("section-watchlist").style.display = "none";
+          heroBanner.style.display = "flex";
+        } else if (cat === "movies") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
+          document.getElementById("section-trending").style.display = "block";
+          document.getElementById("section-popular").style.display = "block";
+          document.getElementById("section-toprated").style.display = "block";
+          heroBanner.style.display = "flex";
+        } else if (cat === "tv") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
+          document.getElementById("section-tv").style.display = "block";
+          heroBanner.style.display = "none";
+        } else if (cat === "anime") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
+          document.getElementById("section-anime").style.display = "block";
+          heroBanner.style.display = "none";
+        } else if (cat === "bollywood") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
+          document.getElementById("section-bollywood").style.display = "block";
+          heroBanner.style.display = "none";
+          loadIndianMovies(activeIndianLanguage);
+        } else if (cat === "watchlist") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
+          document.getElementById("section-watchlist").style.display = "block";
+          heroBanner.style.display = "none";
+        } else if (cat === "custom") {
+          document.getElementById("custom-stream-section").scrollIntoView({ behavior: "smooth" });
+        }
+        document.getElementById("sidebar").classList.remove("open");
+      });
+    });
+
+    document.getElementById("menu-toggle").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    document.getElementById("link-about").addEventListener("click", (e) => {
+      e.preventDefault();
+      alert(translateUiText("ScreenScape+ is an open-source, ad-free streaming aggregator unifying TheMovieDB (TMDB) metadata with 40+ content providers."));
+    });
+
+    document.getElementById("link-servers").addEventListener("click", (e) => {
+      e.preventDefault();
+      alert(translateUiText("Supported Stream Engines:\n• Vidlink Pro (Flix)\n• VidSrc v2 / CC\n• VidSrc XYZ\n• Scape / Nxsha Embed\n• AutoEmbed\n• MultiEmbed\n• Embed.su\n• Direct HLS/MP4"));
+    });
+
+    tmdbStatusPill.addEventListener("click", openSettings);
+
+    function initializePartyInvite() {
+      const params = new URLSearchParams(window.location.search);
+      const roomId = params.get("party");
+      const mediaId = params.get("movie");
+      const title = params.get("title");
+      if (!roomId || !/^[a-f0-9]{32}$/.test(roomId) || !mediaId || !title) return;
+
+      const serverParam = params.get("server");
+      const server = Array.from(serverPills).some(button => button.dataset.server === serverParam)
+        ? serverParam
+        : "vidlink";
+      const media = {
+        id: mediaId,
+        title: title.slice(0, 120),
+        type: params.get("type") === "tv" ? "tv" : "movie"
+      };
+      const streamUrl = params.get("streamUrl");
+      if (streamUrl && streamUrl.length <= 2048) {
+        try {
+          const parsedStreamUrl = new URL(streamUrl);
+          if (parsedStreamUrl.protocol === "https:" || parsedStreamUrl.protocol === "http:") {
+            media.streamUrl = parsedStreamUrl.toString();
+          }
+        } catch (error) {
+          console.warn("Ignoring invalid direct stream URL in party invite:", error);
+        }
+      }
+
+      openPlayer(media, server).then(() => {
+        if (media.type === "tv") {
+          selectSeason.value = params.get("season") || "1";
+          setupEpisodeSelect(Number(selectSeason.value) || 1);
+          selectEpisode.value = params.get("episode") || "1";
+        }
+        const language = params.get("language") || "auto";
+        if (Array.from(selectPlaybackLanguage.options).some(option => option.value === language)) {
+          selectPlaybackLanguage.value = language;
+        }
+        renderActiveStream(server);
+        startParty(roomId);
+      }).catch(error => {
+        console.error("Could not open watch-party invite:", error);
+        partyStatus.textContent = `Could not open invite: ${error.message}`;
+      });
+    }
+
+    // Run
+    applyLanguage();
+    bootApp();
+    initializePartyInvite();
+  </script>
+</body>
+</html>
