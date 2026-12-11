@@ -1,0 +1,2 @@
+# This project uses only the Python standard library (Python 3.7+ required; tested on Python 3.14).
+# No third-party PyPI packages are required by server.py, test_watch_party.py, or test_servers.py.
