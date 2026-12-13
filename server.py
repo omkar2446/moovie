@@ -110,6 +110,55 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
         path = parsed.path
 
         # Handle API routes
+        if path == '/api/image-proxy':
+            raw_url = urllib.parse.parse_qs(parsed.query).get('url', [None])[0]
+            if not raw_url:
+                self._send_json({'error': 'Missing image URL'}, status=400)
+                return
+            try:
+                parsed_url = urllib.parse.urlparse(raw_url)
+                if parsed_url.scheme not in ('http', 'https') or parsed_url.hostname not in ('image.tmdb.org', 'www.themoviedb.org'):
+                    self._send_json({'error': 'Invalid image URL'}, status=400)
+                    return
+                req = urllib.request.Request(raw_url, headers={
+                    'User-Agent': 'Mozilla/5.0',
+                    'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
+                })
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    image_data = resp.read()
+                    content_type = resp.headers.get('Content-Type', 'application/octet-stream')
+                    if not content_type.startswith('image/'):
+                        self._send_json({'error': 'Upstream did not return an image'}, status=502)
+                        return
+                    self.send_response(200)
+                    self.send_header('Content-Type', content_type)
+                    self.send_header('Cache-Control', 'public, max-age=86400')
+                    self.send_header('Content-Length', str(len(image_data)))
+                    self.end_headers()
+                    self.wfile.write(image_data)
+                    return
+            except urllib.error.HTTPError as error:
+                self._send_json({'error': f'Upstream image HTTP {error.code}'}, status=error.code)
+                return
+            except Exception as error:
+                self._send_json({'error': str(error)}, status=502)
+                return
+
+        if path == '/favicon.ico':
+            favicon_path = os.path.join(BASE_DIR, 'icons', 'shro-192.png')
+            if os.path.exists(favicon_path):
+                with open(favicon_path, 'rb') as f:
+                    data = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'image/png')
+                self.send_header('Cache-Control', 'public, max-age=86400')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            else:
+                self._send_json({'error': 'Favicon not found'}, status=404)
+            return
+
         if path == '/api/cinepro-status':
             ready = _is_port_open('127.0.0.1', CINEPRO_PORT, timeout=0.25)
             with _cinepro_lock:
@@ -145,6 +194,17 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
             self._serve_json_file(cookie_path)
             return
 
+        # Embed guard reverse-proxy & HLS/MP4 media proxy
+        if path == '/api/embed-proxy':
+            from proxy_guard import handle_embed_proxy
+            handle_embed_proxy(self, parsed.query)
+            return
+
+        if path == '/api/media-proxy':
+            from proxy_guard import handle_media_proxy
+            handle_media_proxy(self, parsed.query)
+            return
+
         # Simple proxy for CORS-blocked endpoints if needed
         if path.startswith('/api/proxy'):
             query = urllib.parse.parse_qs(parsed.query)
@@ -169,6 +229,35 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
                 self._send_json({'error': str(e)}, status=502)
                 return
 
+        if path.startswith('/api/'):
+            referer = self.headers.get('Referer', '')
+            if '/api/embed-proxy?' in referer:
+                try:
+                    upstream_url = 'https://vidlink.pro' + self.path
+                    req = urllib.request.Request(
+                        upstream_url,
+                        headers={
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                            'Referer': 'https://vidlink.pro/',
+                            'Accept': '*/*'
+                        }
+                    )
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        data = resp.read()
+                        content_type = resp.headers.get('Content-Type', 'application/json')
+                        self.send_response(getattr(resp, 'status', 200))
+                        self.send_header('Content-Type', content_type)
+                        self.send_header('Access-Control-Allow-Origin', '*')
+                        self.end_headers()
+                        self.wfile.write(data)
+                        return
+                except urllib.error.HTTPError as e:
+                    self._send_json({'error': f'Upstream HTTP {e.code}'}, status=e.code)
+                    return
+                except Exception as e:
+                    self._send_json({'error': str(e)}, status=502)
+                    return
+
         # Root defaults to index.html
         if path == '/' or path == '':
             self.path = '/index.html'
@@ -180,6 +269,37 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
         if parsed.path == '/api/party/events':
             self._post_party_event()
             return
+        referer = self.headers.get('Referer', '')
+        if parsed.path.startswith('/api/') and '/api/embed-proxy?' in referer:
+            try:
+                content_length = int(self.headers.get('Content-Length', '0'))
+                payload = self.rfile.read(content_length) if content_length > 0 else b''
+                upstream_url = 'https://vidlink.pro' + self.path
+                req = urllib.request.Request(
+                    upstream_url,
+                    data=payload,
+                    method='POST',
+                    headers={
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                        'Referer': 'https://vidlink.pro/',
+                        'Content-Type': self.headers.get('Content-Type', 'application/json'),
+                        'Accept': '*/*'
+                    }
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    data = resp.read()
+                    content_type = resp.headers.get('Content-Type', 'application/json')
+                    self.send_response(getattr(resp, 'status', 200))
+                    self.send_header('Content-Type', content_type)
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+            except urllib.error.HTTPError as e:
+                self._send_json({'error': f'Upstream HTTP {e.code}'}, status=e.code)
+                return
+            except Exception as e:
+                self._send_json({'error': str(e)}, status=502)
+                return
         self._send_json({'error': 'Not found'}, status=404)
 
     def _get_party_events(self, query_string):

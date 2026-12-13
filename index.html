@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icons/shro-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/shro-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -830,9 +831,13 @@
     }
 
     .media-poster {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+      background: #17171d;
       transition: transform 0.4s ease, filter 0.3s ease;
     }
 
@@ -1191,6 +1196,10 @@
       display: block;
     }
 
+    .player-screen iframe.vidlink-touch-locked {
+      pointer-events: none;
+    }
+
     .player-controls-dock {
       display: flex;
       flex-direction: column;
@@ -1400,10 +1409,15 @@
       display: none !important;
     }
 
-    .btn-action:hover {
+    .btn-action:not(:disabled):hover {
       background: rgba(229, 9, 20, 0.16);
       border-color: var(--primary);
       color: #fff;
+    }
+
+    .btn-action:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
     }
 
     .party-panel {
@@ -1856,6 +1870,42 @@
       color: var(--text-dim);
     }
 
+    .stream-server-visibility-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .stream-server-visibility-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .stream-server-visibility-option input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--primary);
+      flex: 0 0 auto;
+    }
+
+    .stream-server-visibility-option span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
     .input-text {
       height: 42px;
       background: rgba(255, 255, 255, 0.05);
@@ -2158,6 +2208,10 @@
       object-fit: contain;
     }
 
+    .player-screen video.vidlink-controlled-video {
+      pointer-events: none;
+    }
+
     .player-screen iframe:fullscreen,
     .player-screen video:fullscreen {
       width: 100vw;
@@ -2224,6 +2278,38 @@
         max-height: 56vh;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
+        contain: layout paint;
+        touch-action: pan-y;
+      }
+
+      .player-controls-dock,
+      .player-details-row,
+      .party-panel,
+      .player-hint {
+        touch-action: pan-y;
+      }
+
+      .vidrift-source-panel,
+      .server-selector-bar,
+      .tv-controls,
+      .player-language-controls {
+        padding: 8px 12px;
+      }
+
+      .vidrift-row {
+        gap: 6px;
+      }
+
+      .vidrift-pills {
+        gap: 6px;
+      }
+
+      .vidrift-pill,
+      .server-pill {
+        min-height: 36px;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
 
       .vidrift-source-panel,
@@ -2294,6 +2380,25 @@
 
       .hero-dots { right: 20px; bottom: 18px; }
       .player-title-box p { max-width: 68vw; font-size: 10px; }
+      .player-header,
+      .player-details-row,
+      .vidrift-source-panel,
+      .server-selector-bar,
+      .tv-controls,
+      .player-language-controls {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .player-actions-group {
+        gap: 6px;
+      }
+      .player-actions-group .btn-action {
+        min-height: 38px;
+      }
+      .vidrift-state-note,
+      .player-hint {
+        line-height: 1.35;
+      }
     }
 
     @media (max-width: 900px) and (orientation: landscape) {
@@ -3876,6 +3981,10 @@
       <!-- Player Controls Footer -->
       <div class="player-details-row">
         <div class="player-actions-group">
+          <button class="btn-action" id="btn-toggle-playback" type="button" hidden aria-pressed="false">
+            <span id="playback-toggle-icon" aria-hidden="true">▶</span>
+            <span id="playback-toggle-label">Play</span>
+          </button>
           <button class="btn-action" id="btn-seek-backward" type="button" hidden title="Back 10 seconds">
             <span aria-hidden="true">⏪</span>
             <span>-10s</span>
@@ -3972,12 +4081,12 @@
     </div>
   </div>
 
-  <!-- Settings & TMDB Modal -->
+  <!-- Settings Modal -->
   <div class="settings-modal" id="settings-modal">
     <div class="settings-card" style="max-width: 580px;">
       <div class="settings-header">
         <h2>
-          <span>⚙️</span> Settings & TMDB Configuration
+          <span>⚙️</span> Settings
         </h2>
         <button class="player-close" id="settings-close">
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -3990,11 +4099,6 @@
             <option value="en">English</option>
             <option value="hi">हिन्दी</option>
           </select>
-        </div>
-        <div class="setting-group">
-          <label for="input-tmdb-key">Custom TheMovieDB (TMDB) API Key (v3):</label>
-          <input type="text" class="input-text" id="input-tmdb-key" placeholder="Enter your TMDB API Key (or leave blank for built-in key)">
-          <p>You can get a free API key at <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color: var(--tmdb-color); text-decoration: underline;">themoviedb.org</a>. The app includes active default keys.</p>
         </div>
         <div class="setting-group">
           <label for="input-cinepro-url">CinePro Core (OMSS) API URL:</label>
@@ -4014,6 +4118,13 @@
             <option value="multiembed">MultiEmbed</option>
             <option value="embedsu">Embed.su</option>
           </select>
+        </div>
+        <div class="setting-group">
+          <div>
+            <label>Visible streaming servers:</label>
+            <p>Turn servers on to show them in the player. VidRift and Vidlink Pro start enabled.</p>
+          </div>
+          <div class="stream-server-visibility-list" id="stream-server-visibility-list"></div>
         </div>
         <button class="btn-watch" id="btn-save-settings" style="justify-content: center;">
           Save Settings
@@ -4047,6 +4158,9 @@
       },
 
       async fetchEndpoint(endpoint, params = {}) {
+        if (navigator.onLine === false) {
+          throw new TypeError("The browser is offline");
+        }
         const customKey = localStorage.getItem("screenscape_tmdb_key");
         const keysToTry = customKey ? [customKey] : this.apiKeys;
         let lastError = null;
@@ -4069,16 +4183,75 @@
 
       posterUrl(path, size = "w500") {
         if (!path) return "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80";
-        if (path.startsWith("http")) return path;
-        return `${this.imgBase}/${size}${path}`;
+        const tmdbUrl = path.startsWith("http")
+          ? path
+          : `${this.imgBase}/${size}${path}`;
+        return `/api/image-proxy?url=${encodeURIComponent(tmdbUrl)}`;
       },
 
       backdropUrl(path, size = "original") {
         if (!path) return "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80";
-        if (path.startsWith("http")) return path;
-        return `${this.imgBase}/${size}${path}`;
+        const tmdbUrl = path.startsWith("http")
+          ? path
+          : `${this.imgBase}/${size}${path}`;
+        return `/api/image-proxy?url=${encodeURIComponent(tmdbUrl)}`;
       }
     };
+
+    function getTmdbImageFallback(isBackdrop = false) {
+      const width = isBackdrop ? 1600 : 500;
+      const height = isBackdrop ? 900 : 750;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+        <rect width="100%" height="100%" fill="#17171d"/>
+        <circle cx="${width / 2}" cy="${height * 0.38}" r="${Math.min(width, height) * 0.11}" fill="#292932"/>
+        <path d="M${width * 0.24} ${height * 0.82}c${width * 0.04}-${height * 0.14} ${width * 0.14}-${height * 0.22} ${width * 0.26}-${height * 0.22}s${width * 0.22}${height * 0.08}${width * 0.26}${height * 0.22}H${width * 0.24}z" fill="#292932"/>
+        <text x="50%" y="${height * 0.92}" fill="#9496ad" font-family="Arial,sans-serif" font-size="24" text-anchor="middle">Image unavailable</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function setImageWithFallback(image, src, isBackdrop = false) {
+      if (!image) return;
+      const fallback = getTmdbImageFallback(isBackdrop);
+      const posterWrap = image.closest?.(".media-poster-wrap");
+      image.src = fallback;
+      if (posterWrap) {
+        posterWrap.style.backgroundImage = `url("${fallback}")`;
+      }
+      if (!src) return;
+
+      const probe = new Image();
+      probe.decoding = "async";
+      probe.onload = () => {
+        if (image.src !== src) image.src = src;
+        if (posterWrap) {
+          posterWrap.style.backgroundImage = `url("${src}")`;
+          posterWrap.style.backgroundSize = "cover";
+          posterWrap.style.backgroundPosition = "center";
+        }
+      };
+      probe.onerror = () => {
+        if (!image.dataset.fallbackActive) {
+          image.dataset.fallbackActive = "true";
+          image.src = fallback;
+          if (posterWrap) posterWrap.style.backgroundImage = `url("${fallback}")`;
+        }
+      };
+      probe.src = src;
+    }
+
+    function setCssBackgroundWithFallback(element, src, isBackdrop = true) {
+      if (!element) return;
+      element.style.backgroundImage = "none";
+      if (!src) {
+        element.style.backgroundImage = `url("${getTmdbImageFallback(isBackdrop)}")`;
+        return;
+      }
+      const probe = new Image();
+      probe.onload = () => { element.style.backgroundImage = `url("${src}")`; };
+      probe.onerror = () => { element.style.backgroundImage = `url("${getTmdbImageFallback(isBackdrop)}")`; };
+      probe.src = src;
+    }
 
     // --- Master Providers Dictionary (syncs with json/providers.json) ---
     const masterProviders = {
@@ -4906,6 +5079,8 @@
     let hlsInstance = null;
     let playerSubtitleBlobs = [];
     let currentDirectStreamUrl = "";
+    let embedPlaybackIntended = false;
+    let mediaSessionControlsActive = false;
     let expectedIframeUrl = "";
     let expectedIframeServer = "";
     let iframeLoadCount = 0;
@@ -5191,6 +5366,9 @@
     const playerScreen = document.getElementById("player-screen");
     const streamIframe = document.getElementById("stream-iframe");
     const streamVideo = document.getElementById("stream-video");
+    const btnTogglePlayback = document.getElementById("btn-toggle-playback");
+    const playbackToggleIcon = document.getElementById("playback-toggle-icon");
+    const playbackToggleLabel = document.getElementById("playback-toggle-label");
     const btnSeekBackward = document.getElementById("btn-seek-backward");
     const btnSeekForward = document.getElementById("btn-seek-forward");
     const btnToggleFullscreen = document.getElementById("btn-toggle-fullscreen");
@@ -5244,13 +5422,105 @@
     const settingsModal = document.getElementById("settings-modal");
     const settingsClose = document.getElementById("settings-close");
     const topSettingsBtn = document.getElementById("top-settings-btn");
-    const inputTmdbKey = document.getElementById("input-tmdb-key");
     const inputCineproUrl = document.getElementById("input-cinepro-url");
     const selectDefaultServer = document.getElementById("select-default-server");
     const selectUiLanguage = document.getElementById("select-ui-language");
+    const streamServerVisibilityList = document.getElementById("stream-server-visibility-list");
     const selectPlaybackLanguage = document.getElementById("select-playback-language");
     const btnSaveSettings = document.getElementById("btn-save-settings");
     const tmdbStatusPill = document.getElementById("tmdb-status-pill");
+
+    const STREAM_SERVER_VISIBILITY_KEY = "screenscape_stream_server_visibility";
+
+    function defaultStreamServerVisibility() {
+      return new Map(Array.from(serverPills, button => [
+        button.dataset.server,
+        button.dataset.server === "vidlink" || button.dataset.server === "vidrift"
+      ]));
+    }
+
+    function loadStreamServerVisibility() {
+      const defaults = defaultStreamServerVisibility();
+      const saved = localStorage.getItem(STREAM_SERVER_VISIBILITY_KEY);
+      if (!saved) return defaults;
+      try {
+        const parsed = JSON.parse(saved);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new TypeError("Stream server visibility must be an object.");
+        }
+        const matchesPreviousDefaults = Array.from(defaults.keys()).every(server =>
+          typeof parsed[server] === "boolean"
+          && parsed[server] === (server !== "vidlink" && server !== "vidrift")
+        );
+        if (matchesPreviousDefaults) return defaults;
+        defaults.forEach((value, server) => {
+          if (typeof parsed[server] === "boolean") defaults.set(server, parsed[server]);
+        });
+      } catch (error) {
+        console.warn("Ignoring invalid stream server visibility settings:", error);
+      }
+      if (!Array.from(defaults.values()).some(Boolean)) defaults.set("vidrift", true);
+      return defaults;
+    }
+
+    const streamServerVisibility = loadStreamServerVisibility();
+
+    function getFirstEnabledStreamServer() {
+      if (streamServerVisibility.get("vidrift")) return "vidrift";
+      if (streamServerVisibility.get("vidlink")) return "vidlink";
+      const enabled = Array.from(serverPills).find(button => streamServerVisibility.get(button.dataset.server));
+      return enabled ? enabled.dataset.server : "cinepro";
+    }
+
+    function refreshDefaultServerOptions() {
+      if (!selectDefaultServer) return;
+      const previous = selectDefaultServer.value;
+      const options = Array.from(serverPills)
+        .filter(button => streamServerVisibility.get(button.dataset.server))
+        .map(button => {
+          const option = document.createElement("option");
+          option.value = button.dataset.server;
+          option.textContent = button.textContent.trim();
+          return option;
+        });
+      selectDefaultServer.replaceChildren(...options);
+      const validValues = options.map(option => option.value);
+      selectDefaultServer.value = validValues.includes(previous)
+        ? previous
+        : (validValues.includes(activeServer) ? activeServer : validValues[0] || "");
+    }
+
+    function renderStreamServerVisibilitySettings() {
+      if (!streamServerVisibilityList) return;
+      const options = Array.from(serverPills).map(button => {
+        const label = document.createElement("label");
+        label.className = "stream-server-visibility-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.dataset.streamServer = button.dataset.server;
+        checkbox.checked = Boolean(streamServerVisibility.get(button.dataset.server));
+        const name = document.createElement("span");
+        name.textContent = button.textContent.trim();
+        label.append(checkbox, name);
+        return label;
+      });
+      streamServerVisibilityList.replaceChildren(...options);
+    }
+
+    function applyStreamServerVisibility() {
+      serverPills.forEach(button => {
+        button.hidden = !streamServerVisibility.get(button.dataset.server);
+      });
+      refreshDefaultServerOptions();
+      if (!streamServerVisibility.get(activeServer)) {
+        activeServer = getFirstEnabledStreamServer();
+        localStorage.setItem("screenscape_default_server", activeServer);
+        if (activeMedia) switchServer(activeServer);
+      }
+    }
+
+    renderStreamServerVisibilitySettings();
+    applyStreamServerVisibility();
 
     const globalSearch = document.getElementById("global-search");
     const searchClear = document.getElementById("search-clear");
@@ -5490,12 +5760,7 @@
       "💡 Redirect & popup protection is active. If an external embed (such as 2Embed) refuses sandboxed playback or buffers, toggle to VidRift, Vidlink Pro, or CinePro Core above.": "💡 रीडायरेक्ट और पॉपअप सुरक्षा सक्रिय है। अगर कोई बाहरी एम्बेड (जैसे 2Embed) सैंडबॉक्स में न चले या बफ़र करे, तो ऊपर VidRift, Vidlink Pro या CinePro Core चुनें।",
       "Shro Content Providers (45+)": "Shro कंटेंट प्रदाता (45+)",
       "Search provider (Moviesmod, Vega, UhdMovies, KissKh, AnimeSalt)...": "प्रदाता खोजें (Moviesmod, Vega, UhdMovies...)",
-      "Settings & TMDB Configuration": "सेटिंग्स और TMDB कॉन्फ़िगरेशन",
       "Interface language:": "इंटरफ़ेस भाषा:",
-      "Custom TheMovieDB (TMDB) API Key (v3):": "कस्टम TheMovieDB (TMDB) API कुंजी (v3):",
-      "Enter your TMDB API Key (or leave blank for built-in key)": "अपनी TMDB API कुंजी दर्ज करें (या खाली छोड़ें)",
-      "You can get a free API key at": "आप मुफ़्त API कुंजी यहाँ से पा सकते हैं",
-      ". The app includes active default keys.": "। ऐप में डिफ़ॉल्ट कुंजियाँ शामिल हैं।",
       "Default Streaming Server:": "डिफ़ॉल्ट स्ट्रीमिंग सर्वर:",
       "Save Settings": "सेटिंग्स सहेजें",
       "CinePro Core (Direct Ad-Free - Recommended)": "CinePro Core (डायरेक्ट विज्ञापन-मुक्त - अनुशंसित)",
@@ -5520,7 +5785,7 @@
       "Now Streaming in High Definition": "अब हाई डेफ़िनिशन में उपलब्ध",
       "No overview available for this title.": "इस शीर्षक का विवरण उपलब्ध नहीं है।",
       "Active": "सक्रिय",
-      "Settings saved successfully! Refreshing data from TMDB...": "सेटिंग्स सहेजी गईं! TMDB से डेटा रीफ़्रेश हो रहा है...",
+      "Settings saved successfully!": "सेटिंग्स सफलतापूर्वक सहेजी गईं!",
       "TMDB Live Connected": "TMDB लाइव कनेक्टेड",
       "TMDB Active (Cached)": "TMDB सक्रिय (कैश्ड)",
       "Episode {number}": "एपिसोड {number}",
@@ -5679,7 +5944,7 @@
       card.dataset.mediaType = item.type || "movie";
       card.innerHTML = `
         <div class="media-poster-wrap">
-          <img class="media-poster" loading="lazy">
+          <img class="media-poster" loading="eager" decoding="async" width="500" height="750">
           <div class="media-rating-tag"></div>
           <div class="media-quality-tag">4K UHD</div>
           <div class="media-play-hover">
@@ -5708,7 +5973,8 @@
       `;
       const poster = card.querySelector(".media-poster");
       const title = card.querySelector(".media-title");
-      poster.src = item.poster || TMDB.posterUrl(null);
+      poster.style.background = "#17171d";
+      setImageWithFallback(poster, item.poster || TMDB.posterUrl(null));
       poster.alt = "";
       title.textContent = item.title || "Untitled";
       title.title = item.title || "Untitled";
@@ -5816,6 +6082,13 @@
       const requestId = ++indianMoviesRequestId;
       setLocalizedText(indianMoviesStatus, "indianMoviesLoading");
 
+      if (navigator.onLine === false) {
+        const fallback = curatedBollywood.filter(movie => !language || movie.original_language === language);
+        indianMoviesGrid.replaceChildren(...fallback.map(createMediaCard));
+        setLocalizedText(indianMoviesStatus, "indianMoviesFallback");
+        return;
+      }
+
       try {
         const params = {
           with_origin_country: "IN",
@@ -5838,7 +6111,9 @@
         setLocalizedText(indianMoviesStatus, failedPages ? "indianMoviesPartialCount" : "indianMoviesCount", { count: movies.length });
       } catch (error) {
         if (requestId !== indianMoviesRequestId) return;
-        console.warn("Could not load Indian movies:", error);
+        if (navigator.onLine !== false) {
+          console.warn("Could not load Indian movies:", error);
+        }
         const fallback = curatedBollywood.filter(movie => !language || movie.original_language === language);
         indianMoviesGrid.replaceChildren(...fallback.map(createMediaCard));
         setLocalizedText(indianMoviesStatus, "indianMoviesFallback");
@@ -5849,6 +6124,13 @@
       if (kidsMoviesLoaded || kidsMoviesLoading) return;
       kidsMoviesLoading = true;
       setLocalizedText(kidsMoviesStatus, "kidsMoviesLoading");
+      if (navigator.onLine === false) {
+        kidsMoviesGrid.replaceChildren(...curatedTrending.filter(movie => ["movie", "tv"].includes(movie.type)).map(createMediaCard));
+        setLocalizedText(kidsMoviesStatus, "kidsMoviesFallback");
+        kidsMoviesLoading = false;
+        kidsMoviesLoaded = true;
+        return;
+      }
       try {
         const { movies, failedPages } = await fetchDiscoverMovies({
           with_genres: "10751,16",
@@ -6021,8 +6303,8 @@
 
     function renderDetailsMetadata(media) {
       setPlainText(detailsTitle, media.title || "Untitled");
-      detailsPoster.src = media.poster || TMDB.posterUrl(null);
-      detailsHero.style.backgroundImage = `url('${media.backdrop || TMDB.backdropUrl(null)}')`;
+      setImageWithFallback(detailsPoster, media.poster || TMDB.posterUrl(null));
+      setCssBackgroundWithFallback(detailsHero, media.backdrop || TMDB.backdropUrl(null));
       if (media.tagline) {
         setPlainText(detailsTagline, media.tagline);
       } else if (media.genres) {
@@ -6240,11 +6522,14 @@
     }
 
     async function openPlayer(media, initialServer = activeServer) {
+      if (!streamServerVisibility.get(initialServer)) {
+        initialServer = getFirstEnabledStreamServer();
+      }
       const requestId = ++playerRequestId;
       activeMedia = media;
       const backdropUrl = media.backdrop || media.poster;
       if (backdropUrl) {
-        playerBackdrop.src = backdropUrl;
+        setImageWithFallback(playerBackdrop, backdropUrl, true);
         playerBackdrop.hidden = false;
       } else {
         playerBackdrop.removeAttribute("src");
@@ -6317,6 +6602,7 @@
       renderActiveStream(initialServer);
       playerModal.classList.add("active");
       document.body.style.overflow = "hidden";
+      syncDirectPlaybackControls();
     }
 
     function setupEpisodeSelect(season) {
@@ -6670,19 +6956,279 @@
 
     function syncDirectPlaybackControls() {
       const isDirectVideo = Boolean(streamVideo && streamVideo.style.display !== "none");
-      if (btnSeekBackward) btnSeekBackward.hidden = !isDirectVideo;
-      if (btnSeekForward) btnSeekForward.hidden = !isDirectVideo;
+      const isVidlinkDirectVideo = isDirectVideo && activeServer === "vidlink" && Boolean(currentDirectStreamUrl);
+      const isVidlink = activeServer === "vidlink";
+      const isIframePlayback = Boolean(streamIframe && streamIframe.style.display !== "none");
+      const controlsAvailable = isDirectVideo || isIframePlayback;
+      if (btnTogglePlayback) {
+        btnTogglePlayback.hidden = !controlsAvailable;
+        btnTogglePlayback.disabled = !controlsAvailable;
+        btnTogglePlayback.title = isDirectVideo ? "" : "Play or pause the embedded player";
+      }
+      if (btnSeekBackward) {
+        btnSeekBackward.hidden = !controlsAvailable;
+        btnSeekBackward.disabled = !controlsAvailable;
+        btnSeekBackward.title = "Back 10 seconds";
+      }
+      if (btnSeekForward) {
+        btnSeekForward.hidden = !controlsAvailable;
+        btnSeekForward.disabled = !controlsAvailable;
+        btnSeekForward.title = "Forward 10 seconds";
+      }
+      streamVideo.controls = !isVidlinkDirectVideo;
+      streamVideo.classList.toggle("vidlink-controlled-video", isVidlinkDirectVideo);
+      updatePlaybackToggleButton();
+      syncMediaSessionPlayback();
     }
 
-    function setEmbedIframeSrc(url, server = activeServer) {
+    function updatePlaybackToggleButton() {
+      if (!btnTogglePlayback || !streamVideo) return;
+      const isDirectVideo = streamVideo && streamVideo.style.display !== "none";
+      const isPlaying = isDirectVideo ? !streamVideo.paused : embedPlaybackIntended;
+      if (playbackToggleIcon) playbackToggleIcon.textContent = isPlaying ? "⏸" : "▶";
+      if (playbackToggleLabel) playbackToggleLabel.textContent = isPlaying ? "Pause" : "Play";
+      btnTogglePlayback.setAttribute("aria-pressed", String(isPlaying));
+      btnTogglePlayback.setAttribute("aria-label", isPlaying ? "Pause playback" : "Play playback");
+    }
+
+    function postEmbedPlayerCommand(command, seconds = 10) {
+      if (!streamIframe || streamIframe.style.display === "none" || !streamIframe.contentWindow) return false;
+
+      if (activeServer === "vidrift") {
+        if (command === "play") return postVidriftCommand({ type: "vidrift:play" });
+        if (command === "pause") return postVidriftCommand({ type: "vidrift:pause" });
+        return postVidriftCommand({
+          type: "vidrift:skip",
+          seconds: command === "seek-backward" ? -seconds : seconds
+        });
+      }
+      if (activeServer === "vidlink") {
+        try {
+          streamIframe.focus();
+          const key = command === "play" || command === "pause"
+            ? "k"
+            : command === "seek-backward"
+              ? "j"
+              : "l";
+          const keyCode = key === "k" ? 75 : key === "j" ? 74 : 76;
+          const event = new KeyboardEvent("keydown", {
+            key,
+            code: key === "k" ? "KeyK" : key === "j" ? "KeyJ" : "KeyL",
+            keyCode,
+            which: keyCode,
+            bubbles: true,
+            cancelable: true
+          });
+          streamIframe.contentWindow.dispatchEvent(event);
+        } catch (error) {
+          console.warn("Could not dispatch a keyboard command to Vidlink:", error);
+        }
+        return true;
+      }
+
+      try {
+        const iframeDocument = streamIframe.contentDocument;
+        if (iframeDocument) {
+          const video = iframeDocument.querySelector("video");
+          if (video) {
+            if (command === "play") {
+              video.play().catch(() => {});
+            } else if (command === "pause") {
+              video.pause();
+            } else {
+              const max = Number.isFinite(video.duration) ? video.duration : Infinity;
+              video.currentTime = Math.max(0, Math.min(max, video.currentTime + (command === "seek-backward" ? -seconds : seconds)));
+            }
+            return true;
+          }
+
+          if (command === "play" || command === "pause") {
+            const button = Array.from(iframeDocument.querySelectorAll("button")).find(button =>
+              /play|pause/i.test(button.getAttribute("aria-label") || button.textContent || "")
+            );
+            if (button) {
+              button.click();
+              return true;
+            }
+          }
+        }
+      } catch (error) {
+        console.warn("Could not directly control embedded player:", error);
+      }
+
+      const payloads = command === "play"
+        ? [
+            { type: "play" },
+            { event: "play" },
+            { method: "play" },
+            { type: "command", action: "play" }
+          ]
+        : command === "pause"
+          ? [
+              { type: "pause" },
+              { event: "pause" },
+              { method: "pause" },
+              { type: "command", action: "pause" }
+            ]
+          : [
+              { type: "seek", seconds: command === "seek-backward" ? -seconds : seconds },
+              { event: "seek", seconds: command === "seek-backward" ? -seconds : seconds },
+              { method: "seek", seconds: command === "seek-backward" ? -seconds : seconds },
+              { type: "command", action: command, seconds }
+            ];
+
+      payloads.forEach(payload => {
+        try {
+          streamIframe.contentWindow.postMessage(payload, "*");
+        } catch {}
+      });
+      return true;
+    }
+
+    function toggleDirectPlayback() {
+      const isDirectVideo = streamVideo && streamVideo.style.display !== "none";
+      if (isDirectVideo) {
+        if (streamVideo.paused) {
+          streamVideo.play().catch(error => console.warn("Could not resume playback:", error));
+        } else {
+          streamVideo.pause();
+        }
+        updatePlaybackToggleButton();
+        return;
+      }
+
+      embedPlaybackIntended = !embedPlaybackIntended;
+      postEmbedPlayerCommand(embedPlaybackIntended ? "play" : "pause");
+      updatePlaybackToggleButton();
+    }
+
+    function syncMediaSessionPlayback() {
+      const session = navigator.mediaSession;
+      if (!session) return;
+
+      const isDirectVideoActive = Boolean(
+        playerModal.classList.contains("active")
+        && activeServer === "vidlink"
+        && streamVideo
+        && streamVideo.style.display !== "none"
+        && currentDirectStreamUrl
+      );
+
+      if (!isDirectVideoActive) {
+        session.metadata = null;
+        session.playbackState = "none";
+        if (mediaSessionControlsActive) {
+          ["play", "pause", "seekbackward", "seekforward"].forEach(action => {
+            try {
+              session.setActionHandler(action, null);
+            } catch (error) {
+              console.info(`Media Session action "${action}" could not be cleared:`, error);
+            }
+          });
+          mediaSessionControlsActive = false;
+        }
+        return;
+      }
+
+      const episodeInfo = activeMedia.type === "tv"
+        ? `Season ${selectSeason.value || 1}, Episode ${selectEpisode.value || 1}`
+        : "";
+      if (typeof MediaMetadata === "function") {
+        session.metadata = new MediaMetadata({
+          title: activeMedia.title || "Now playing",
+          artist: episodeInfo || "Shro",
+          album: "Shro",
+          artwork: activeMedia.poster
+            ? [{ src: activeMedia.poster, sizes: "512x512", type: "image/jpeg" }]
+            : []
+        });
+      }
+
+      const handlers = {
+        play: () => streamVideo.play().catch(error => console.warn("Could not resume Vidlink direct playback:", error)),
+        pause: () => streamVideo.pause(),
+        seekbackward: details => seekDirectVideo(-(details.seekOffset || 10)),
+        seekforward: details => seekDirectVideo(details.seekOffset || 10)
+      };
+      Object.entries(handlers).forEach(([action, handler]) => {
+        try {
+          session.setActionHandler(action, handler);
+        } catch (error) {
+          console.info(`Media Session action "${action}" is not supported:`, error);
+        }
+      });
+      mediaSessionControlsActive = true;
+      session.playbackState = streamVideo.paused ? "paused" : "playing";
+
+      if (typeof session.setPositionState === "function" && Number.isFinite(streamVideo.duration) && streamVideo.duration > 0) {
+        session.setPositionState({
+          duration: streamVideo.duration,
+          playbackRate: streamVideo.playbackRate || 1,
+          position: Math.min(streamVideo.currentTime || 0, streamVideo.duration)
+        });
+      }
+    }
+
+    // Hosts that actively detect window.frameElement.sandbox and refuse to play
+    const TRUSTED_DIRECT_HOSTS = new Set(["vidlink.pro"]);
+    const SANDBOX_FLAGS = "allow-scripts allow-same-origin allow-forms allow-presentation";
+
+    async function setEmbedIframeSrc(url, server = activeServer) {
+      embedPlaybackIntended = false;
       expectedIframeUrl = url || "";
       expectedIframeServer = server || "";
       iframeLoadCount = 0;
       iframeLoadedAt = 0;
       iframeRestoreCount = 0;
       vidriftHasCommunicated = false;
+      if (server === "vidlink") streamIframe.classList.add("vidlink-touch-locked");
+      else streamIframe.classList.remove("vidlink-touch-locked");
+
+      if (!url || url === "about:blank") {
+        streamIframe.removeAttribute("sandbox");
+        streamIframe.src = url || "about:blank";
+        return;
+      }
+
+      let hostname = "";
+      try { hostname = new URL(url).hostname.toLowerCase(); } catch {}
+      const isTrustedDirect = Array.from(TRUSTED_DIRECT_HOSTS).some(
+        h => hostname === h || hostname.endsWith("." + h)
+      );
+
+      if (hostname === "vidlink.pro" || hostname.endsWith(".vidlink.pro")) {
+        // Vidlink is cross-origin and is not controlled by parent postMessage.
+        // Keep its native player controls instead of installing fake app controls.
+        streamIframe.removeAttribute("sandbox");
+        streamIframe.referrerPolicy = "no-referrer";
+        streamIframe.src = url;
+        return;
+      }
+
+      // Tier 1: Proxied + Sandbox (unless host is known to block sandbox)
+      if (!isTrustedDirect) {
+        const proxiedUrl = `/api/embed-proxy?url=${encodeURIComponent(url)}`;
+        try {
+          const probe = await fetch(proxiedUrl, { method: "GET" });
+          if (expectedIframeUrl !== url) return;
+          if (probe.ok) {
+            streamIframe.setAttribute("sandbox", SANDBOX_FLAGS);
+            streamIframe.src = proxiedUrl;
+            return;
+          }
+          // Tier 2: CF-Direct (403 Cloudflare challenge -> direct URL with sandbox)
+          if (probe.status === 403) {
+            streamIframe.setAttribute("sandbox", SANDBOX_FLAGS);
+            streamIframe.src = url;
+            return;
+          }
+        } catch {}
+      }
+
+      // Tier 3: Trusted-Direct (or fallback if proxy unavailable)
+      if (expectedIframeUrl !== url) return;
       if (expectedIframeServer === "vidrift") {
-        streamIframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+        streamIframe.setAttribute("sandbox", SANDBOX_FLAGS);
       } else {
         streamIframe.removeAttribute("sandbox");
       }
@@ -6696,12 +7242,17 @@
       iframeLoadedAt = 0;
       iframeRestoreCount = 0;
       vidriftHasCommunicated = false;
+      streamIframe.classList.remove("vidlink-touch-locked");
       streamIframe.removeAttribute("sandbox");
       streamIframe.src = "about:blank";
     }
 
     function seekDirectVideo(deltaSeconds) {
-      if (!streamVideo || streamVideo.style.display === "none") return false;
+      const isDirectVideo = streamVideo && streamVideo.style.display !== "none";
+      if (!isDirectVideo) {
+        postEmbedPlayerCommand(deltaSeconds < 0 ? "seek-backward" : "seek-forward", Math.abs(deltaSeconds));
+        return true;
+      }
       const baseTime = Number.isFinite(streamVideo.currentTime) ? streamVideo.currentTime : 0;
       const maxTime = Number.isFinite(streamVideo.duration) ? streamVideo.duration : Infinity;
       streamVideo.currentTime = Math.min(maxTime, Math.max(0, baseTime + deltaSeconds));
@@ -6756,6 +7307,8 @@
         clearVidriftTimers();
         vidriftOrigin = event.origin;
         vidriftState = data;
+        embedPlaybackIntended = data.paused === false;
+        updatePlaybackToggleButton();
         syncSelectOptionsFromVidrift(data);
         applyVidriftIntents(data);
         renderVidriftControls();
@@ -6941,9 +7494,35 @@
       });
     }
 
+    function attemptVidlinkAutoplay(server = activeServer) {
+      if (!streamVideo || streamVideo.style.display === "none") return;
+
+      if (server === "vidlink" && streamVideo.muted !== true) {
+        streamVideo.muted = true;
+      }
+
+      const playPromise = streamVideo.play();
+      if (!playPromise || typeof playPromise.catch !== "function") return;
+
+      playPromise
+        .then(() => {
+          if (server === "vidlink") {
+            streamVideo.muted = false;
+          }
+        })
+        .catch(error => {
+          if (server === "vidlink") {
+            streamVideo.muted = true;
+            streamVideo.play().catch(() => {});
+          }
+          console.log("Autoplay blocked:", error);
+        });
+    }
+
     function playDirectVideoStream(streamUrl, streamType = "", subtitles = [], apiBase = "", server = activeServer, attemptId = playbackAttemptId) {
       const playbackLanguage = selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto";
       currentDirectStreamUrl = streamUrl || "";
+      streamIframe.classList.remove("vidlink-touch-locked");
       streamIframe.style.display = "none";
       streamIframe.onerror = null;
       clearEmbedIframeSrc();
@@ -6977,14 +7556,15 @@
         hlsInstance.on(Hls.Events.AUDIO_TRACKS_UPDATED, syncHlsAudio);
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
           syncHlsAudio();
-          streamVideo.play().catch(e => console.log("Autoplay blocked:", e));
+          attemptVidlinkAutoplay(server);
         });
       } else {
         streamVideo.src = streamUrl;
         streamVideo.onloadedmetadata = () => {
           applyNativeVideoAudioTrack(selectPlaybackLanguage ? selectPlaybackLanguage.value : playbackLanguage);
+          attemptVidlinkAutoplay(server);
         };
-        streamVideo.play().catch(e => console.log("Autoplay blocked:", e));
+        attemptVidlinkAutoplay(server);
       }
       if (subtitles && subtitles.length) {
         attachSubtitlesToPlayer(subtitles, apiBase);
@@ -7019,15 +7599,17 @@
 
       console.warn(`Playback failed on ${failedServer}: ${reason}`);
       if (
-        failedServer === "cinepro" &&
         cineproPlaybackState &&
+        cineproPlaybackState.server === failedServer &&
         cineproPlaybackState.attemptId === attemptId &&
         cineproPlaybackState.index + 1 < cineproPlaybackState.sources.length
       ) {
         const failedPill = cineproSourcePillsEl && cineproSourcePillsEl.children[cineproPlaybackState.index];
         if (failedPill) failedPill.classList.add("is-error");
         const nextIndex = cineproPlaybackState.index + 1;
-        document.getElementById("player-status-info").textContent = "Trying next direct CinePro stream…";
+        document.getElementById("player-status-info").textContent = failedServer === "vidlink"
+          ? "Trying next direct Vidlink source…"
+          : "Trying next direct CinePro stream…";
         cineproPlaybackState.selectSource(nextIndex);
         return true;
       }
@@ -7037,7 +7619,7 @@
       for (let step = 1; step <= playbackFallbackOrder.length; step++) {
         const index = (currentIndex + step + playbackFallbackOrder.length) % playbackFallbackOrder.length;
         const candidate = playbackFallbackOrder[index];
-        if (!attemptedPlaybackServers.has(candidate)) {
+        if (streamServerVisibility.get(candidate) && !attemptedPlaybackServers.has(candidate)) {
           nextServer = candidate;
           break;
         }
@@ -7100,18 +7682,52 @@
       } catch {}
     }
 
-    async function loadCineProSourcesForPlayer(media, season, episode, attemptId) {
+    function playVidlinkEmbedFallback(reason, attemptId) {
+      if (activeServer !== "vidlink" || attemptId !== playbackAttemptId) return;
+      cineproPlaybackState = null;
+      currentDirectStreamUrl = "";
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      streamVideo.pause();
+      streamVideo.onerror = null;
+      streamVideo.removeAttribute("src");
+      streamVideo.load();
+      streamVideo.style.display = "none";
+      streamIframe.style.display = "block";
+      streamIframe.classList.remove("vidlink-touch-locked");
+      streamIframe.onerror = () => attemptPlaybackFallback("vidlink", attemptId, "Embedded stream failed to load");
+      syncDirectPlaybackControls();
+      const embedUrl = getStreamUrl(
+        "vidlink",
+        activeMedia,
+        Number(selectSeason.value) || 1,
+        Number(selectEpisode.value) || 1,
+        selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto"
+      );
+      if (expectedIframeServer !== "vidlink" || expectedIframeUrl !== embedUrl) {
+        setEmbedIframeSrc(embedUrl, "vidlink");
+      }
+      cineproStateNote.textContent = `Direct playback unavailable (${reason}). Using Vidlink Pro embed player.`;
+      document.getElementById("player-status-info").textContent = "Using Vidlink Pro embed player. Use the controls inside the video.";
+    }
+
+    async function loadCineProSourcesForPlayer(media, season, episode, attemptId, server = "cinepro") {
       cancelCineProRequest();
       const requestId = cineproRequestId;
       if (!cineproSourcePanel || !cineproSourcePillsEl || !cineproStateNote) return;
 
       cineproSourcePanel.classList.remove("hidden");
       cineproSourcePillsEl.replaceChildren();
+      const sourceLabel = cineproSourcePanel.querySelector(".server-label");
+      if (sourceLabel) sourceLabel.textContent = server === "vidlink" ? "Vidlink direct" : "CinePro";
 
       const tmdbId = String(media.id || "").trim();
       if (!/^\d{1,20}$/.test(tmdbId)) {
         const reason = "This option requires a numeric media ID.";
-        if (!attemptPlaybackFallback("cinepro", attemptId, reason)) renderCineProFallbackButtons(reason);
+        if (server === "vidlink") playVidlinkEmbedFallback(reason, attemptId);
+        else if (!attemptPlaybackFallback(server, attemptId, reason)) renderCineProFallbackButtons(reason);
         return;
       }
 
@@ -7122,32 +7738,43 @@
 
       const controller = new AbortController();
       cineproAbortController = controller;
+      const requestTimeout = server === "vidlink" ? window.setTimeout(() => controller.abort(), 8000) : 0;
       const started = performance.now();
       const updateElapsed = () => {
         const secs = Math.floor((performance.now() - started) / 1000);
-        cineproStateNote.textContent = `Fetching CinePro Core streams from ${apiBase}… (${secs}s)`;
+        const sourceName = server === "vidlink" ? "direct Vidlink" : "CinePro Core";
+        cineproStateNote.textContent = `Fetching ${sourceName} streams from ${apiBase}… (${secs}s)`;
       };
       updateElapsed();
       cineproTimer = window.setInterval(updateElapsed, 1000);
 
       try {
-        await waitForCineProIfStarting(apiBase, controller.signal);
-        if (requestId !== cineproRequestId || activeServer !== "cinepro") return;
+        if (server === "cinepro") {
+          await waitForCineProIfStarting(apiBase, controller.signal);
+        }
+        if (requestId !== cineproRequestId || activeServer !== server) return;
 
         const res = await fetch(endpoint, {
           headers: { Accept: "application/json" },
           signal: controller.signal
         });
         const payload = await res.json().catch(() => ({}));
-        if (requestId !== cineproRequestId || activeServer !== "cinepro") return;
+        if (requestId !== cineproRequestId || activeServer !== server) return;
 
         if (!res.ok || !Array.isArray(payload.sources) || !payload.sources.length) {
           const msg = payload?.error?.message || `No CinePro sources returned (HTTP ${res.status})`;
-          if (!attemptPlaybackFallback("cinepro", attemptId, msg)) renderCineProFallbackButtons(msg);
+          if (server === "vidlink") playVidlinkEmbedFallback(msg, attemptId);
+          else if (!attemptPlaybackFallback(server, attemptId, msg)) renderCineProFallbackButtons(msg);
           return;
         }
 
-        const sources = payload.sources;
+        const sources = server === "vidlink"
+          ? payload.sources.filter(src => String(src.type || "").toLowerCase() !== "embed")
+          : payload.sources;
+        if (!sources.length) {
+          playVidlinkEmbedFallback("only embedded sources are available", attemptId);
+          return;
+        }
         const subtitles = Array.isArray(payload.subtitles) ? payload.subtitles : [];
         cineproStateNote.textContent = `${sources.length} stream(s) · ${subtitles.length} subtitle(s)`;
         cineproSourcePillsEl.replaceChildren();
@@ -7162,7 +7789,7 @@
           buttons.forEach((b, idx) => b.classList.toggle("active", idx === index));
           const playUrl = normalizeCineProUrl(src.url, apiBase);
           if (!playUrl) {
-            if (!attemptPlaybackFallback("cinepro", attemptId, "No valid stream URL was returned")) {
+            if (!attemptPlaybackFallback(server, attemptId, "No valid stream URL was returned")) {
               cineproStateNote.textContent = "No playable stream was returned.";
             }
             return;
@@ -7175,16 +7802,16 @@
             streamVideo.style.display = "none";
             streamIframe.style.display = "block";
             syncDirectPlaybackControls();
-            streamIframe.onerror = () => attemptPlaybackFallback("cinepro", attemptId, "Embedded stream failed to load");
-            setEmbedIframeSrc(playUrl, "cinepro");
+            streamIframe.onerror = () => attemptPlaybackFallback(server, attemptId, "Embedded stream failed to load");
+            setEmbedIframeSrc(playUrl, server);
           } else {
-            playDirectVideoStream(playUrl, src.type || "hls", subtitles, apiBase, "cinepro", attemptId);
+            playDirectVideoStream(playUrl, src.type || "hls", subtitles, apiBase, server, attemptId);
           }
           document.getElementById("player-status-info").textContent =
-            `CinePro: ${src.provider?.name || "Source"} · ${src.quality || "Auto"} · ${String(src.type || "hls").toUpperCase()}`;
+            `${server === "vidlink" ? "Vidlink direct" : "CinePro"}: ${src.provider?.name || "Source"} · ${src.quality || "Auto"} · ${String(src.type || "hls").toUpperCase()}`;
         };
 
-        cineproPlaybackState = { sources, subtitles, apiBase, index: 0, attemptId, selectSource: selectCineProSourceByIndex };
+        cineproPlaybackState = { sources, subtitles, apiBase, index: 0, attemptId, server, selectSource: selectCineProSourceByIndex };
 
         sources.forEach((src, idx) => {
           const btn = document.createElement("button");
@@ -7203,10 +7830,18 @@
 
         selectCineProSourceByIndex(0);
       } catch (err) {
-        if (requestId !== cineproRequestId || (err && err.name === "AbortError")) return;
+        if (requestId !== cineproRequestId || activeServer !== server) return;
+        if (err && err.name === "AbortError") {
+          if (server === "vidlink" && controller.signal.aborted) {
+            playVidlinkEmbedFallback("direct source lookup timed out", attemptId);
+          }
+          return;
+        }
         const reason = `Stream service request failed: ${err.message || err}`;
-        if (!attemptPlaybackFallback("cinepro", attemptId, reason)) renderCineProFallbackButtons(reason);
+        if (server === "vidlink") playVidlinkEmbedFallback(reason, attemptId);
+        else if (!attemptPlaybackFallback(server, attemptId, reason)) renderCineProFallbackButtons(reason);
       } finally {
+        if (requestTimeout) window.clearTimeout(requestTimeout);
         if (requestId === cineproRequestId) {
           if (cineproTimer) {
             window.clearInterval(cineproTimer);
@@ -7230,7 +7865,7 @@
       const episode = selectEpisode.value ? Number(selectEpisode.value) : 1;
       const playbackLanguage = selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto";
 
-      // Handle CinePro Core (OMSS API)
+      // Use direct playback sources for CinePro Core.
       if (server === "cinepro") {
         clearVidriftTimers();
         vidriftState = null;
@@ -7243,7 +7878,29 @@
         clearEmbedIframeSrc();
         syncDirectPlaybackControls();
         document.getElementById("player-status-info").textContent = "Fetching stream from CinePro Core…";
-        loadCineProSourcesForPlayer(activeMedia, season, episode, attemptId);
+        loadCineProSourcesForPlayer(activeMedia, season, episode, attemptId, server);
+        publishPartySelection();
+        return;
+      }
+
+      if (server === "vidlink") {
+        clearVidriftTimers();
+        vidriftState = null;
+        renderVidriftControls();
+        if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        currentDirectStreamUrl = "";
+        streamVideo.pause();
+        streamVideo.removeAttribute("src");
+        streamVideo.load();
+        streamVideo.style.display = "none";
+        syncDirectPlaybackControls();
+        streamIframe.style.display = "block";
+        streamIframe.onerror = () => attemptPlaybackFallback("vidlink", attemptId, "Embedded stream failed to load");
+        clearEmbedIframeSrc();
+        streamIframe.classList.add("vidlink-touch-locked");
+        setEmbedIframeSrc(getStreamUrl("vidlink", activeMedia, season, episode, playbackLanguage), "vidlink");
+        document.getElementById("player-status-info").textContent = "Vidlink screen is touch-locked while checking for a direct stream…";
+        loadCineProSourcesForPlayer(activeMedia, season, episode, attemptId, server);
         publishPartySelection();
         return;
       }
@@ -7315,6 +7972,7 @@
       }
     }
 
+    if (btnTogglePlayback) btnTogglePlayback.addEventListener("click", toggleDirectPlayback);
     if (btnSeekBackward) btnSeekBackward.addEventListener("click", () => seekDirectVideo(-10));
     if (btnSeekForward) btnSeekForward.addEventListener("click", () => seekDirectVideo(10));
     if (btnToggleFullscreen) btnToggleFullscreen.addEventListener("click", () => { togglePlayerFullscreen(); });
@@ -7375,7 +8033,9 @@
 
     function applyPartySelection(event) {
       if (!activeMedia || partyApplyingRemote) return;
-      const serverExists = Array.from(serverPills).some(button => button.dataset.server === event.server);
+      const serverExists = Array.from(serverPills).some(button =>
+        button.dataset.server === event.server && streamServerVisibility.get(event.server)
+      );
       if (!serverExists) return;
       partyApplyingRemote = true;
       if (activeMedia.type === "tv") {
@@ -7508,9 +8168,19 @@
       });
     }
 
-    streamVideo.addEventListener("play", () => publishPartyPlayback("play"));
-    streamVideo.addEventListener("pause", () => publishPartyPlayback("pause"));
-    streamVideo.addEventListener("seeked", () => publishPartyPlayback("seek"));
+    streamVideo.addEventListener("play", () => {
+      updatePlaybackToggleButton();
+      syncMediaSessionPlayback();
+      publishPartyPlayback("play");
+    });
+    streamVideo.addEventListener("pause", () => {
+      updatePlaybackToggleButton();
+      syncMediaSessionPlayback();
+      publishPartyPlayback("pause");
+    });
+    ["loadedmetadata", "durationchange", "timeupdate", "seeked", "ratechange"].forEach(eventName => {
+      streamVideo.addEventListener(eventName, syncMediaSessionPlayback);
+    });
 
     modalClose.addEventListener("click", closePlayer);
     playerModal.addEventListener("click", (e) => {
@@ -7772,7 +8442,7 @@
       heroIndex = index;
       const slide = heroItems[index];
       if (!slide) return;
-      heroBackdrop.style.backgroundImage = slide.backdrop ? `url("${slide.backdrop}")` : "none";
+      setCssBackgroundWithFallback(heroBackdrop, slide.backdrop);
       heroTitle.textContent = slide.title;
       heroTmdb.textContent = `★ TMDB ${slide.rating || "8.5"}`;
       heroRating.textContent = `IMDb ${slide.imdbRating || slide.rating || "8.0"}`;
@@ -8050,8 +8720,9 @@
 
     // --- Settings Modal ---
     function openSettings() {
-      inputTmdbKey.value = localStorage.getItem("screenscape_tmdb_key") || "";
       if (inputCineproUrl) inputCineproUrl.value = getCineProApiBase();
+      renderStreamServerVisibilitySettings();
+      refreshDefaultServerOptions();
       selectDefaultServer.value = activeServer;
       selectUiLanguage.value = uiLanguage;
       settingsModal.classList.add("active");
@@ -8069,7 +8740,15 @@
     selectUiLanguage.addEventListener("change", () => changeLanguage(selectUiLanguage.value));
 
     btnSaveSettings.addEventListener("click", () => {
-      TMDB.setKey(inputTmdbKey.value);
+      const selectedVisibility = new Map(Array.from(streamServerVisibility.keys(), server => [server, false]));
+      streamServerVisibilityList.querySelectorAll("[data-stream-server]").forEach(checkbox => {
+        selectedVisibility.set(checkbox.dataset.streamServer, checkbox.checked);
+      });
+      if (!Array.from(selectedVisibility.values()).some(Boolean)) {
+        alert("Enable at least one streaming server.");
+        return;
+      }
+
       if (inputCineproUrl) {
         const rawUrl = inputCineproUrl.value.trim();
         if (rawUrl) {
@@ -8083,9 +8762,16 @@
           localStorage.removeItem("screenscape_cinepro_api_base");
         }
       }
-      activeServer = selectDefaultServer.value;
+      selectedVisibility.forEach((enabled, server) => streamServerVisibility.set(server, enabled));
+      const savedVisibility = {};
+      streamServerVisibility.forEach((enabled, server) => { savedVisibility[server] = enabled; });
+      localStorage.setItem(STREAM_SERVER_VISIBILITY_KEY, JSON.stringify(savedVisibility));
+      applyStreamServerVisibility();
+      activeServer = streamServerVisibility.get(selectDefaultServer.value)
+        ? selectDefaultServer.value
+        : getFirstEnabledStreamServer();
       localStorage.setItem("screenscape_default_server", activeServer);
-      alert(translateUiText("Settings saved successfully! Refreshing data from TMDB..."));
+      alert(translateUiText("Settings saved successfully!"));
       closeSettings();
       bootApp();
     });
@@ -8108,6 +8794,12 @@
       loadIndianMovies();
 
       // 2. Fetch live data from TMDB API in the browser
+      if (navigator.onLine === false) {
+        catalogNotice.hidden = false;
+        tmdbStatusPill.hidden = false;
+        setLocalizedText(document.getElementById("tmdb-status-text"), "TMDB Active (Cached)");
+        return;
+      }
       try {
         const trendingRes = await TMDB.fetchEndpoint("/trending/all/day");
         if (trendingRes && trendingRes.results && trendingRes.results.length) {
@@ -8187,6 +8879,15 @@
     }
 
     catalogRetry.addEventListener("click", bootApp);
+    window.addEventListener("offline", () => {
+      catalogNotice.hidden = false;
+      tmdbStatusPill.hidden = false;
+      setLocalizedText(document.getElementById("tmdb-status-text"), "TMDB Active (Cached)");
+    });
+    window.addEventListener("online", () => {
+      catalogNotice.hidden = true;
+      bootApp();
+    });
 
     // --- Live Search ---
     let searchDebounce = null;
