@@ -321,10 +321,12 @@
       position: absolute;
       right: 12px;
       top: 50%;
+      display: none;
+      width: 44px;
+      height: 44px;
       transform: translateY(-50%);
       background: none;
       color: var(--text-dim);
-      display: none;
       font-size: 16px;
     }
 
@@ -2351,8 +2353,8 @@
     }
 
     .btn-icon-setting {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
     }
 
@@ -2409,6 +2411,7 @@
       font-size: 14px;
       line-height: 1.7;
       text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+      -webkit-line-clamp: 1;
     }
 
     .btn-watch,
@@ -2424,10 +2427,48 @@
 
     .hero-dots { bottom: 30px; }
 
+    .hero-controls {
+      position: absolute;
+      right: 28px;
+      bottom: 22px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100% - 32px);
+    }
+
+    .hero-controls .hero-dots {
+      position: static;
+      right: auto;
+      bottom: auto;
+      max-width: calc(100vw - 112px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hero-controls .hero-dots::-webkit-scrollbar { display: none; }
+
+    .hero-pause {
+      display: grid;
+      flex: 0 0 44px;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      background: rgba(8, 8, 12, 0.58);
+      color: #fff;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-pause:hover { background: rgba(255, 255, 255, 0.16); }
+    .hero-pause svg { width: 17px; height: 17px; }
+
     .hero-dot {
       position: relative;
-      width: 40px;
-      min-height: 28px;
+      width: 44px;
+      min-height: 44px;
       background: transparent;
     }
 
@@ -2471,15 +2512,15 @@
     }
 
     .btn-scroll {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 11px;
       background: rgba(255, 255, 255, 0.055);
       border-color: rgba(255, 255, 255, 0.12);
     }
 
     .btn-view-all {
-      min-height: 40px;
+      min-height: 44px;
       padding: 9px 14px;
       color: #b5b5c0;
       border-color: rgba(255, 255, 255, 0.12);
@@ -2510,8 +2551,108 @@
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34);
     }
 
+    .media-card-open {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+    }
+
+    .media-card-open:focus-visible {
+      outline: 3px solid #ff737a;
+      outline-offset: -3px;
+      box-shadow: inset 0 0 0 5px rgba(9, 9, 13, 0.8);
+    }
+
+    .media-preview {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 13px 13px;
+      background: linear-gradient(180deg, rgba(7, 7, 11, 0.82), rgba(7, 7, 11, 0.97));
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(7px);
+      transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+      pointer-events: none;
+    }
+
+    .media-card:hover .media-preview,
+    .media-card:focus-within .media-preview {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .media-preview-copy { min-height: 0; overflow: hidden; }
+    .media-preview-title {
+      margin: 0 0 8px;
+      color: #fff;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+    .media-preview-overview,
+    .media-preview-facts,
+    .media-preview-cast {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 0 0 7px;
+      color: #e0e0e7;
+      font-size: 11px;
+      line-height: 1.45;
+      -webkit-box-orient: vertical;
+    }
+    .media-preview-overview { -webkit-line-clamp: 4; }
+    .media-preview-facts,
+    .media-preview-cast { color: #bcbcc7; -webkit-line-clamp: 2; }
+
+    .media-preview-save {
+      position: relative;
+      z-index: 7;
+      flex: 0 0 44px;
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 750;
+      pointer-events: auto;
+    }
+
+    .media-preview-save[aria-pressed="true"] {
+      border-color: rgba(255, 115, 122, 0.55);
+      background: rgba(229, 9, 20, 0.28);
+    }
+
     .media-poster-wrap {
       background: linear-gradient(155deg, #20202a, #111116);
+    }
+
+    .media-rank-tag {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      z-index: 3;
+      color: #fff;
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.08em;
+      font-style: italic;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
     }
 
     .media-poster-wrap::after {
@@ -2530,7 +2671,7 @@
     .media-meta-row { color: #a4a4b2; }
 
     .search-type-filter {
-      min-height: 40px;
+      min-height: 44px;
       padding: 8px 15px;
       color: #b4b4bf;
       border-color: rgba(255, 255, 255, 0.12);
@@ -2547,6 +2688,138 @@
     .search-results-status,
     .indian-movies-intro { color: #a4a4b2; }
 
+    .search-recent {
+      display: grid;
+      gap: 12px;
+      margin: 0 0 18px;
+    }
+
+    .search-recent[hidden],
+    .hero-pause[hidden] { display: none !important; }
+
+    .search-recent h3 {
+      margin: 0;
+      color: #d8d8e0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .search-recent-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .search-recent-item {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      color: #d3d3dc;
+      font-size: 13px;
+    }
+
+    .search-recent-item:hover { border-color: rgba(255, 115, 122, 0.55); }
+
+    .search-filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      margin: 4px 0 8px;
+    }
+
+    .search-filter {
+      display: grid;
+      flex: 1 1 150px;
+      gap: 6px;
+      color: #b7b7c2;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .search-filter select,
+    .search-filter input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 10px;
+      background: #17171e;
+      color: #f5f5f7;
+    }
+
+    .search-filter-reset {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e2e8;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .search-filter-reset:hover { border-color: rgba(255, 115, 122, 0.55); }
+
+    .search-skeleton {
+      overflow: hidden;
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      background: #17171e;
+    }
+
+    .search-skeleton-poster {
+      aspect-ratio: 2 / 3;
+      background: linear-gradient(110deg, #1d1d25 8%, #292933 18%, #1d1d25 33%);
+      background-size: 200% 100%;
+      animation: search-skeleton-shimmer 1.4s linear infinite;
+    }
+
+    .search-skeleton-line {
+      height: 10px;
+      margin: 12px;
+      border-radius: 8px;
+      background: linear-gradient(110deg, #22222b 8%, #30303a 18%, #22222b 33%);
+      background-size: 200% 100%;
+      animation: search-skeleton-shimmer 1.4s linear infinite;
+    }
+
+    .search-skeleton-line.short { width: 48%; margin-top: 8px; }
+
+    @keyframes search-skeleton-shimmer {
+      to { background-position-x: -200%; }
+    }
+
+    .search-retry-button {
+      min-height: 44px;
+      margin-top: 14px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 115, 122, 0.45);
+      border-radius: 10px;
+      background: rgba(229, 9, 20, 0.16);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .catalog-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 190, 90, 0.3);
+      border-radius: 12px;
+      background: rgba(255, 190, 90, 0.07);
+      color: #f0d7ae;
+    }
+
+    .catalog-notice p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .catalog-notice .search-retry-button { flex: 0 0 auto; margin: 0; }
+    .catalog-notice[hidden] { display: none !important; }
+
     .spotlight-stage {
       display: flex;
       gap: 15px;
@@ -2557,7 +2830,11 @@
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
       scroll-snap-type: x mandatory;
+      cursor: grab;
+      touch-action: pan-y;
     }
+
+    .spotlight-stage.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 
     .spotlight-track {
       display: flex;
@@ -2576,6 +2853,10 @@
       -webkit-box-reflect: none;
     }
 
+    .spotlight-track .media-card:hover {
+      transform: perspective(900px) rotateY(-2deg) translateY(-4px);
+    }
+
     .custom-stream-card {
       background: linear-gradient(135deg, rgba(25, 25, 33, 0.94), rgba(16, 16, 22, 0.96));
       border-color: rgba(255, 255, 255, 0.1);
@@ -2587,8 +2868,8 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      min-width: 42px;
-      min-height: 42px;
+      min-width: 44px;
+      min-height: 44px;
       padding: 0 12px;
       border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 12px;
@@ -2602,6 +2883,57 @@
 
     .btn-install-app:hover { background: linear-gradient(135deg, #f01b26, #c90a15); }
     .btn-install-app[hidden] { display: none !important; }
+
+    .primary-navigation {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+      gap: 3px;
+    }
+
+    .primary-nav-link.nav-link {
+      width: auto;
+      min-height: 44px;
+      padding: 9px 11px;
+      border-left: 0;
+      border-radius: 9px;
+      color: #b7b7c2;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .primary-nav-link.nav-link:hover {
+      transform: none;
+      color: #fff;
+    }
+
+    .primary-nav-link.nav-link.active {
+      padding-left: 11px;
+      border-left: 0;
+      color: #fff;
+      background: rgba(229, 9, 20, 0.16);
+      box-shadow: inset 0 0 0 1px rgba(255, 115, 122, 0.18);
+    }
+
+    .my-shro-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .my-shro-row .section-header { margin-bottom: 0; }
+    .my-shro-row .section-title { font-size: clamp(17px, 1.8vw, 20px); }
+    #scroller-continue .empty-state,
+    #scroller-home-continue .empty-state {
+      grid-column: 1 / -1;
+      flex: 0 0 min(100%, 360px);
+      width: min(100%, 360px);
+      max-width: 360px;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .mobile-tab-bar { display: none; }
 
     .install-help-dialog {
       width: min(420px, calc(100% - 32px));
@@ -2625,8 +2957,8 @@
       position: absolute;
       top: 14px;
       right: 14px;
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 11px;
       background: rgba(255, 255, 255, 0.06);
@@ -2698,15 +3030,19 @@
       .search-results-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 158px), 1fr)); }
     }
 
+    @media (max-width: 1100px) {
+      .primary-navigation { display: none; }
+    }
+
     @media (max-width: 640px) {
       .content-body { padding: 16px 16px 42px; gap: 34px; }
       .topbar { min-height: 68px; padding: 10px 16px; gap: 10px; }
       .menu-toggle {
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         display: grid;
         place-items: center;
-        flex: 0 0 42px;
+        flex: 0 0 44px;
         border-radius: 11px;
         background: rgba(255, 255, 255, 0.055);
       }
@@ -2714,7 +3050,7 @@
       .search-input { height: 44px; padding-left: 39px; font-size: 13px; }
       .search-icon { left: 13px; }
       .topbar-actions { gap: 7px; }
-      .btn-icon-setting { width: 42px; height: 42px; }
+      .btn-icon-setting { width: 44px; height: 44px; }
       .btn-provider-hub { padding: 8px 10px; font-size: 11px; }
       .btn-install-app { padding: 0 10px; }
       .hero-banner {
@@ -2732,16 +3068,20 @@
       }
       .hero-title { max-width: 12ch; font-size: clamp(44px, 11.5vw, 68px); }
       .hero-meta { flex-basis: 100%; font-size: 12px; }
-      .hero-desc { margin-bottom: 20px; font-size: 13px; -webkit-line-clamp: 3; }
+      .hero-desc { margin-bottom: 20px; font-size: 13px; -webkit-line-clamp: 2; }
       .hero-actions { gap: 9px; }
       .btn-watch,
       .btn-details { min-height: 46px; padding: 10px 16px; font-size: 13px; }
       .hero-dots { right: 20px; bottom: 25px; }
+      .hero-controls { right: 12px; bottom: 14px; }
+      .hero-controls .hero-dots { max-width: calc(100vw - 86px); }
+      .hero-controls .hero-dot { width: 44px; min-height: 44px; }
+      .hero-controls .hero-dot.active { width: 50px; }
       .section-header { gap: 10px; align-items: flex-start; }
       .section-title { font-size: 19px; }
       .section-controls { gap: 6px; }
-      .btn-scroll { width: 36px; height: 36px; }
-      .btn-view-all { min-height: 36px; padding: 7px 10px; }
+      .btn-scroll { width: 44px; height: 44px; }
+      .btn-view-all { min-height: 44px; padding: 7px 10px; }
       .media-card { flex-basis: 152px; }
       .media-scroller { gap: 12px; }
       .media-grid-mode,
@@ -2750,10 +3090,55 @@
       .spotlight-stage,
       .spotlight-track { gap: 12px; }
       .spotlight-track .media-card { width: 158px; flex-basis: 158px; }
+      .mobile-tab-bar {
+        position: fixed;
+        z-index: 45;
+        inset: auto 0 0;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-around;
+        gap: 4px;
+        padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(13, 13, 18, 0.96);
+        box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
+      .mobile-tab.nav-link {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: auto;
+        min-width: 0;
+        min-height: 54px;
+        padding: 5px 4px;
+        border: 0;
+        border-radius: 11px;
+        color: #a4a4b2;
+        font-size: 10px;
+        font-weight: 650;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .mobile-tab.nav-link:hover { transform: none; }
+      .mobile-tab.nav-link.active {
+        padding-left: 4px;
+        border: 0;
+        color: #fff;
+        background: rgba(229, 9, 20, 0.16);
+        box-shadow: inset 0 0 0 1px rgba(255, 115, 122, 0.18);
+      }
+      .mobile-tab svg { width: 19px; height: 19px; }
+      .content-body { padding-bottom: 100px; }
+      .my-shro-row { margin-top: 24px; }
     }
 
     @media (max-width: 380px) {
-      .btn-install-app { width: 42px; padding: 0; }
+      .btn-install-app { width: 44px; padding: 0; }
       .btn-install-label { display: none; }
     }
 
@@ -2761,6 +3146,8 @@
       .media-card:hover { transform: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
       .media-card:hover .media-poster { transform: none; filter: none; }
       .media-card:hover .media-play-hover { opacity: 0; }
+      .media-card:hover .media-preview { opacity: 0; visibility: hidden; transform: translateY(7px); }
+      .media-card:focus-within .media-preview { opacity: 1; visibility: visible; transform: translateY(0); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2872,6 +3259,14 @@
           <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
         </button>
 
+        <nav class="primary-navigation" aria-label="Primary navigation">
+          <button type="button" class="nav-link primary-nav-link active" data-category="home">Home</button>
+          <button type="button" class="nav-link primary-nav-link" data-category="tv">TV Shows</button>
+          <button type="button" class="nav-link primary-nav-link" data-category="movies">Movies</button>
+          <button type="button" class="nav-link primary-nav-link" data-open-search>Search</button>
+          <button type="button" class="nav-link primary-nav-link" data-category="watchlist">My Shro</button>
+        </nav>
+
         <div class="search-box">
           <svg class="search-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
           <input type="search" class="search-input" id="global-search" placeholder="Search movies, TV shows, anime..." aria-label="Search movies and TV shows" aria-keyshortcuts="/">
@@ -2904,6 +3299,10 @@
           <div class="section-header">
             <h2 class="section-title" id="search-results-title">Search results</h2>
           </div>
+          <div class="search-recent" id="search-recent" hidden>
+            <h3>Recent searches</h3>
+            <div class="search-recent-list" id="search-recent-list"></div>
+          </div>
           <div class="search-results-tools">
             <div class="search-type-filters" role="group" aria-label="Filter search results by type">
               <button type="button" class="search-type-filter active" data-search-type="movie" aria-pressed="true">Movies</button>
@@ -2912,8 +3311,56 @@
             </div>
             <p class="search-results-status" id="search-results-status" role="status"></p>
           </div>
+          <div class="search-filter-controls" role="group" aria-label="Filter search results">
+            <label class="search-filter">
+              <span>Language</span>
+              <select id="search-filter-language">
+                <option value="">All languages</option>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+                <option value="te">Telugu</option>
+                <option value="ml">Malayalam</option>
+                <option value="ja">Japanese</option>
+                <option value="ko">Korean</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+              </select>
+            </label>
+            <label class="search-filter">
+              <span>Genre</span>
+              <select id="search-filter-genre">
+                <option value="">All genres</option>
+                <option value="28">Action</option>
+                <option value="10759">Action &amp; Adventure</option>
+                <option value="12">Adventure</option>
+                <option value="16">Animation</option>
+                <option value="35">Comedy</option>
+                <option value="80">Crime</option>
+                <option value="99">Documentary</option>
+                <option value="18">Drama</option>
+                <option value="14">Fantasy</option>
+                <option value="27">Horror</option>
+                <option value="9648">Mystery</option>
+                <option value="10749">Romance</option>
+                <option value="878">Science Fiction</option>
+                <option value="10765">Sci-Fi &amp; Fantasy</option>
+                <option value="53">Thriller</option>
+              </select>
+            </label>
+            <label class="search-filter search-year-filter">
+              <span>Year</span>
+              <input id="search-filter-year" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Any year">
+            </label>
+            <button type="button" class="search-filter-reset" id="search-filter-reset">Clear filters</button>
+          </div>
           <div class="search-results-grid" id="search-results-grid"></div>
         </section>
+
+        <div class="catalog-notice" id="catalog-notice" role="status" hidden>
+          <p>TMDB is unavailable. Showing saved titles.</p>
+          <button type="button" class="search-retry-button" id="catalog-retry">Retry</button>
+        </div>
 
         <!-- Hero Featured Banner (Matches WEB.png APEX) -->
         <section class="hero-banner" id="hero-banner">
@@ -2936,11 +3383,46 @@
               </button>
               <button class="btn-details" id="hero-details-btn">
                 <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                More Details
+                More Info
               </button>
             </div>
           </div>
-          <div class="hero-dots" id="hero-dots"></div>
+          <div class="hero-controls">
+            <button type="button" class="hero-pause" id="hero-pause" aria-label="Pause featured banner" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+            </button>
+            <div class="hero-dots" id="hero-dots"></div>
+          </div>
+        </section>
+
+        <section class="content-section" id="section-home-continue">
+          <div class="section-header">
+            <h2 class="section-title">Continue Watching</h2>
+          </div>
+          <div class="media-scroller" id="scroller-home-continue">
+            <div class="empty-state"><h3>Nothing to continue yet</h3><p>Embedded players do not report viewing progress.</p></div>
+          </div>
+        </section>
+
+        <section class="content-section" id="section-home-top10">
+          <div class="section-header">
+            <h2 class="section-title">Top 10 Today</h2>
+          </div>
+          <div class="media-scroller" id="scroller-top10"></div>
+        </section>
+
+        <section class="content-section" id="section-home-mylist" style="display: none;">
+          <div class="section-header">
+            <h2 class="section-title">From My List</h2>
+          </div>
+          <div class="media-scroller" id="scroller-home-mylist"></div>
+        </section>
+
+        <section class="content-section" id="section-home-history" style="display: none;">
+          <div class="section-header">
+            <h2 class="section-title">Recently Viewed</h2>
+          </div>
+          <div class="media-scroller" id="scroller-home-history"></div>
         </section>
 
         <section class="content-section" id="section-spotlight">
@@ -2949,7 +3431,7 @@
               <h2 class="section-title">Featured picks</h2>
             </div>
           </div>
-          <div class="media-scroller spotlight-stage" id="spotlight-stage" aria-label="Featured movies">
+          <div class="media-scroller spotlight-stage" id="spotlight-stage" role="region" aria-label="Featured movies" tabindex="0">
             <div class="spotlight-track" id="spotlight-track"></div>
           </div>
         </section>
@@ -3112,14 +3594,54 @@
         <!-- Watchlist Section -->
         <section class="content-section" id="section-watchlist" style="display: none;">
           <div class="section-header">
-            <h2 class="section-title">Your Watchlist</h2>
+            <h2 class="section-title">My Shro</h2>
             <span class="section-count" id="count-watchlist-header">0 saved</span>
           </div>
-          <div class="media-scroller media-grid-mode" id="scroller-watchlist"></div>
+          <section class="my-shro-row" aria-labelledby="continue-watching-title">
+            <div class="section-header">
+              <h3 class="section-title" id="continue-watching-title">Continue Watching</h3>
+            </div>
+            <div class="media-scroller media-grid-mode" id="scroller-continue">
+              <div class="empty-state"><h3>Nothing to continue yet</h3><p>Playback progress is not available for embedded players.</p></div>
+            </div>
+          </section>
+          <section class="my-shro-row" aria-labelledby="my-list-title">
+            <div class="section-header">
+              <h3 class="section-title" id="my-list-title">My List</h3>
+            </div>
+            <div class="media-scroller media-grid-mode" id="scroller-watchlist"></div>
+          </section>
+          <section class="my-shro-row" aria-labelledby="recently-viewed-title">
+            <div class="section-header">
+              <h3 class="section-title" id="recently-viewed-title">Recently Viewed</h3>
+            </div>
+            <div class="media-scroller media-grid-mode" id="scroller-recent">
+              <div class="empty-state"><h3>No recently viewed titles</h3><p>Titles you open will appear here.</p></div>
+            </div>
+          </section>
         </section>
       </main>
     </div>
   </div>
+
+  <nav class="mobile-tab-bar" aria-label="Mobile navigation">
+    <button type="button" class="mobile-tab nav-link active" data-category="home" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="mobile-tab nav-link" data-open-search aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+      <span>Search</span>
+    </button>
+    <button type="button" class="mobile-tab nav-link" data-category="watchlist" aria-label="My Shro">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+      <span>My Shro</span>
+    </button>
+    <button type="button" class="mobile-tab nav-link" id="mobile-settings-tab" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.48-.41h-3.84a.5.5 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32a.5.5 0 0 0 .59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54a.5.5 0 0 0 .48.41h3.84a.5.5 0 0 0 .47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96a.5.5 0 0 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
 
   <dialog class="install-help-dialog" id="install-help-dialog" aria-labelledby="install-help-title" aria-describedby="install-help-description">
     <div class="install-help-content">
@@ -4290,13 +4812,27 @@
     ];
 
     // --- State ---
+    function loadStoredMediaList(key) {
+      const saved = localStorage.getItem(key);
+      if (!saved) return [];
+      try {
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed)) throw new TypeError("Saved media list must be an array.");
+        return parsed;
+      } catch (error) {
+        console.warn(`Ignoring invalid saved media list "${key}":`, error);
+        return [];
+      }
+    }
+
     let activeServer = localStorage.getItem("screenscape_default_server") || "vidrift";
     let activeMedia = null;
     const playbackFallbackOrder = ["vidrift", "2embed", "moviesapi", "cinepro", "vidlink"];
     let attemptedPlaybackServers = new Set();
     let playbackAttemptId = 0;
     let detailsRequestId = 0;
-    let watchlist = JSON.parse(localStorage.getItem("screenscape_watchlist") || "[]");
+    let watchlist = loadStoredMediaList("screenscape_watchlist");
+    let recentlyViewed = loadStoredMediaList("screenscape_recently_viewed");
     let hlsInstance = null;
     let playerSubtitleBlobs = [];
     let currentDirectStreamUrl = "";
@@ -4572,6 +5108,10 @@
     const adultContent = document.getElementById("adult-content");
     const adultConfirmButton = document.getElementById("adult-confirm-btn");
     const scrollerWatchlist = document.getElementById("scroller-watchlist");
+    const scrollerRecent = document.getElementById("scroller-recent");
+    const scrollerHomeMyList = document.getElementById("scroller-home-mylist");
+    const scrollerHomeHistory = document.getElementById("scroller-home-history");
+    const scrollerTop10 = document.getElementById("scroller-top10");
 
     const playerModal = document.getElementById("player-modal");
     const modalClose = document.getElementById("modal-close");
@@ -4649,6 +5189,14 @@
     const searchResultsStatus = document.getElementById("search-results-status");
     const searchResultsGrid = document.getElementById("search-results-grid");
     const searchTypeFilters = document.querySelectorAll("#section-search .search-type-filter");
+    const searchRecent = document.getElementById("search-recent");
+    const searchRecentList = document.getElementById("search-recent-list");
+    const searchFilterLanguage = document.getElementById("search-filter-language");
+    const searchFilterGenre = document.getElementById("search-filter-genre");
+    const searchFilterYear = document.getElementById("search-filter-year");
+    const searchFilterReset = document.getElementById("search-filter-reset");
+    const catalogNotice = document.getElementById("catalog-notice");
+    const catalogRetry = document.getElementById("catalog-retry");
     const customIdInput = document.getElementById("custom-id-input");
     const customTypeSelect = document.getElementById("custom-type-select");
     const customPlayBtn = document.getElementById("custom-play-btn");
@@ -4661,9 +5209,11 @@
     const heroDesc = document.getElementById("hero-desc");
     const heroWatchBtn = document.getElementById("hero-watch-btn");
     const heroDetailsBtn = document.getElementById("hero-details-btn");
+    const heroPauseButton = document.getElementById("hero-pause");
     const heroDots = document.getElementById("hero-dots");
     const heroBackdrop = document.getElementById("hero-backdrop");
     const spotlightSection = document.getElementById("section-spotlight");
+    const spotlightStage = document.getElementById("spotlight-stage");
     const spotlightTrack = document.getElementById("spotlight-track");
     const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -4701,6 +5251,32 @@
       "Shro — Movies & TV": "Shro — फ़िल्में और टीवी",
       "Navigation": "नेविगेशन",
       "Home": "होम",
+      "TV Shows": "टीवी शो",
+      "My Shro": "माय श्रो",
+      "Continue Watching": "देखना जारी रखें",
+      "Top 10 Today": "आज के शीर्ष 10",
+      "From My List": "मेरी सूची से",
+      "Recently Viewed": "हाल ही में देखा गया",
+      "My List": "मेरी सूची",
+      "Nothing to continue yet": "अभी जारी रखने के लिए कुछ नहीं",
+      "Embedded players do not report viewing progress.": "एम्बेडेड प्लेयर देखने की प्रगति साझा नहीं करते।",
+      "No recently viewed titles": "हाल ही में देखे गए शीर्षक नहीं हैं",
+      "Titles you open will appear here.": "आपके खोले गए शीर्षक यहाँ दिखेंगे।",
+      "Recent searches": "हाल की खोजें",
+      "Language": "भाषा",
+      "All languages": "सभी भाषाएँ",
+      "Genre": "शैली",
+      "All genres": "सभी शैलियाँ",
+      "Year": "वर्ष",
+      "Any year": "कोई भी वर्ष",
+      "Clear filters": "फ़िल्टर साफ़ करें",
+      "Retry": "फिर कोशिश करें",
+      "Choose a recent search or type a title.": "हाल की खोज चुनें या शीर्षक लिखें।",
+      "Search for a title to get started.": "शुरू करने के लिए कोई शीर्षक खोजें।",
+      "No titles match these filters": "इन फ़िल्टर से कोई शीर्षक मेल नहीं खाता",
+      "Clear one or more filters to see matching titles.": "मिलते-जुलते शीर्षक देखने के लिए एक या अधिक फ़िल्टर हटाएँ।",
+      "Filter search results": "खोज परिणाम फ़िल्टर करें",
+      "TMDB is unavailable. Showing saved titles.": "TMDB उपलब्ध नहीं है। सहेजे गए शीर्षक दिखाए जा रहे हैं।",
       "Kids": "बच्चे",
       "Adults 18+": "वयस्क 18+",
       "Indian Movies": "भारतीय फ़िल्में",
@@ -4759,6 +5335,19 @@
       "Sci-Fi": "विज्ञान-कथा",
       "Mystery": "रहस्य",
       "More": "और",
+      "More Info": "और जानकारी",
+      "Cast": "कलाकार",
+      "Cast details in More Info": "कलाकारों का विवरण और जानकारी में",
+      "Open More Info for the story and cast.": "कहानी और कलाकारों के लिए और जानकारी खोलें।",
+      "View details for {title}": "{title} का विवरण देखें",
+      "Add to My List": "मेरी सूची में जोड़ें",
+      "In My List": "मेरी सूची में है",
+      "Genre details in More Info": "शैली का विवरण और जानकारी में",
+      "Pause featured banner": "फ़ीचर्ड बैनर रोकें",
+      "Resume featured banner": "फ़ीचर्ड बैनर फिर चलाएँ",
+      "Action & Adventure": "एक्शन और एडवेंचर",
+      "Science Fiction": "विज्ञान-कथा",
+      "Sci-Fi & Fantasy": "विज्ञान-कथा और फ़ैंटेसी",
       "Providers Hub": "प्रदाता केंद्र",
       "Providers (": "प्रदाता (",
       "Watch Later": "बाद में देखें",
@@ -4945,10 +5534,79 @@
       applyLanguage();
     }
 
+    const cardGenreNames = {
+      12: "Adventure", 14: "Fantasy", 16: "Animation", 18: "Drama", 27: "Horror",
+      28: "Action", 35: "Comedy", 36: "History", 37: "Western", 53: "Thriller",
+      80: "Crime", 99: "Documentary", 878: "Science Fiction", 9648: "Mystery",
+      10749: "Romance", 10751: "Family", 10759: "Action & Adventure", 10765: "Sci-Fi & Fantasy"
+    };
+
+    function getCardGenreText(item) {
+      if (typeof item.genres === "string" && item.genres.trim()) return item.genres;
+      return (item.genreIds || []).map(id => cardGenreNames[id]).filter(Boolean).slice(0, 3).join(", ")
+        || "Genre details in More Info";
+    }
+
+    function syncPreviewSaveButton(button, item) {
+      const saved = watchlist.some(entry => String(entry.id) === String(item.id) && entry.type === item.type);
+      setLocalizedText(button, saved ? "In My List" : "Add to My List");
+      button.setAttribute("aria-pressed", String(saved));
+    }
+
+    const mediaPreviewRequests = new Map();
+
+    function renderMediaCardPreview(card, item) {
+      card.querySelector(".media-preview-title").textContent = item.title || "Untitled";
+      card.querySelector(".media-preview-overview").textContent = item.overview || "Open More Info for the story and cast.";
+      card.querySelector(".media-preview-facts").textContent = [
+        item.year,
+        item.duration || (item.seasons ? `${item.seasons} Seasons` : ""),
+        getCardGenreText(item)
+      ].filter(Boolean).join(" • ");
+      const cast = Array.isArray(item.cast)
+        ? item.cast.map(person => typeof person === "string" ? person : person.name).filter(Boolean).slice(0, 3).join(", ")
+        : "";
+      card.querySelector(".media-preview-cast").textContent = `${translateUiText("Cast")}: ${cast || translateUiText("Cast details in More Info")}`;
+    }
+
+    function loadMediaCardPreviewDetails(item, card) {
+      if (!item.id || item._previewDetailsLoaded) return;
+      const mediaType = item.type === "tv" ? "tv" : "movie";
+      const key = `${mediaType}:${item.id}`;
+      if (!mediaPreviewRequests.has(key)) {
+        mediaPreviewRequests.set(key, TMDB.fetchEndpoint(
+          `/${mediaType}/${encodeURIComponent(item.id)}`,
+          { append_to_response: "credits" }
+        ));
+      }
+
+      mediaPreviewRequests.get(key).then(details => {
+        if (!details) {
+          mediaPreviewRequests.delete(key);
+          console.warn(`Quick-preview metadata is unavailable for ${mediaType} ${item.id}.`);
+          return;
+        }
+        Object.assign(item, {
+          genres: details.genres?.map(genre => genre.name).join(", ") || item.genres,
+          duration: details.runtime ? `${details.runtime} min` : item.duration,
+          seasons: details.number_of_seasons || item.seasons,
+          year: (details.release_date || details.first_air_date || item.year || "").slice(0, 4),
+          cast: details.credits?.cast?.slice(0, 3).map(person => person.name).filter(Boolean) || [],
+          _previewDetailsLoaded: true
+        });
+        if (card.isConnected) renderMediaCardPreview(card, item);
+      }).catch(error => {
+        mediaPreviewRequests.delete(key);
+        console.warn("Could not load quick-preview metadata:", error);
+      });
+    }
+
     // --- Render Card Function ---
     function createMediaCard(item) {
-      const card = document.createElement("div");
+      const card = document.createElement("article");
       card.className = "media-card";
+      card.dataset.mediaId = String(item.id);
+      card.dataset.mediaType = item.type || "movie";
       card.innerHTML = `
         <div class="media-poster-wrap">
           <img class="media-poster" loading="lazy">
@@ -4967,19 +5625,60 @@
             <span class="media-type"></span>
           </div>
         </div>
+        <button type="button" class="media-card-open" aria-label="View details for title"></button>
+        <div class="media-preview">
+          <div class="media-preview-copy">
+            <h3 class="media-preview-title"></h3>
+            <p class="media-preview-overview"></p>
+            <p class="media-preview-facts"></p>
+            <p class="media-preview-cast"></p>
+          </div>
+          <button type="button" class="media-preview-save" aria-pressed="false"></button>
+        </div>
       `;
       const poster = card.querySelector(".media-poster");
       const title = card.querySelector(".media-title");
       poster.src = item.poster || TMDB.posterUrl(null);
-      poster.alt = item.title || "Untitled";
+      poster.alt = "";
       title.textContent = item.title || "Untitled";
       title.title = item.title || "Untitled";
+      const titleText = item.title || "Untitled";
+      const openButton = card.querySelector(".media-card-open");
+      openButton.setAttribute("aria-label", translateUiText("View details for {title}", { title: titleText }));
+      let previewLoadTimer = null;
+      openButton.addEventListener("click", () => {
+        clearTimeout(previewLoadTimer);
+        openDetails(item);
+      });
+      renderMediaCardPreview(card, item);
+      card.addEventListener("pointerenter", event => {
+        if (event.pointerType !== "mouse") return;
+        clearTimeout(previewLoadTimer);
+        previewLoadTimer = window.setTimeout(() => loadMediaCardPreviewDetails(item, card), 280);
+      });
+      card.addEventListener("pointerleave", event => {
+        if (event.pointerType !== "mouse" || card.contains(document.activeElement)) return;
+        clearTimeout(previewLoadTimer);
+      });
+      card.addEventListener("focusin", () => {
+        clearTimeout(previewLoadTimer);
+        previewLoadTimer = window.setTimeout(() => loadMediaCardPreviewDetails(item, card), 280);
+      });
+      const saveButton = card.querySelector(".media-preview-save");
+      saveButton.dataset.mediaId = String(item.id);
+      saveButton.dataset.mediaType = item.type || "movie";
+      syncPreviewSaveButton(saveButton, item);
+      saveButton.addEventListener("click", () => toggleMediaInWatchlist(item));
+      if (item.rank) {
+        const rank = document.createElement("span");
+        rank.className = "media-rank-tag";
+        rank.setAttribute("aria-hidden", "true");
+        rank.textContent = String(item.rank);
+        card.querySelector(".media-poster-wrap").appendChild(rank);
+      }
       card.querySelector(".media-rating-tag").textContent = `★ ${item.rating || "8.0"}`;
       card.querySelector(".media-year").textContent = item.year || "2024";
       setLocalizedText(card.querySelector(".media-type"), item.type === "tv" ? "Series" : "Movie");
-      card.addEventListener("click", () => {
-        openDetails(item);
-      });
       applyLanguage(card);
       return card;
     }
@@ -4994,6 +5693,14 @@
 
       spotlightSection.style.display = "block";
       spotlightTrack.replaceChildren(...spotlightItems.map(createMediaCard));
+    }
+
+    function renderTopTen(items) {
+      const rankedItems = items
+        .filter(item => item && item.id && item.title && ["movie", "tv"].includes(item.type))
+        .slice(0, 10)
+        .map((item, index) => ({ ...item, rank: index + 1 }));
+      scrollerTop10.replaceChildren(...rankedItems.map(createMediaCard));
     }
 
     function mapDiscoveredMovie(movie) {
@@ -5300,6 +6007,7 @@
     async function openDetails(media) {
       const requestId = ++detailsRequestId;
       activeMedia = media;
+      recordRecentlyViewed(media);
       renderDetailsMetadata(media);
       detailsTrailerSection.style.display = "block";
       detailsTrailerContent.replaceChildren();
@@ -5370,6 +6078,8 @@
           renderDetailsMetadata(media);
           renderDetailsTrailer(fullDetails.videos?.results, media.original_language);
           if (fullDetails.credits && fullDetails.credits.cast) {
+            media.cast = fullDetails.credits.cast.slice(0, 3).map(person => person.name).filter(Boolean);
+            recordRecentlyViewed(media);
             detailsCast.replaceChildren();
             fullDetails.credits.cast.slice(0, 8).forEach(c => {
               const chip = document.createElement("div");
@@ -6786,17 +7496,23 @@
     // Watchlist Management
     btnToggleWatchlist.addEventListener("click", () => {
       if (!activeMedia) return;
-      const idx = watchlist.findIndex(w => w.id === activeMedia.id);
-      if (idx >= 0) {
-        watchlist.splice(idx, 1);
-        setLocalizedText(watchlistBtnText, "Save to Watchlist");
+      const saved = toggleMediaInWatchlist(activeMedia);
+      setLocalizedText(watchlistBtnText, saved ? "In Watchlist" : "Save to Watchlist");
+    });
+
+    function toggleMediaInWatchlist(media) {
+      const index = watchlist.findIndex(item =>
+        String(item.id) === String(media.id) && item.type === media.type
+      );
+      if (index >= 0) {
+        watchlist.splice(index, 1);
       } else {
-        watchlist.push(activeMedia);
-        setLocalizedText(watchlistBtnText, "In Watchlist");
+        watchlist.push(media);
       }
       localStorage.setItem("screenscape_watchlist", JSON.stringify(watchlist));
       updateWatchlistDisplay();
-    });
+      return index < 0;
+    }
 
     function updateWatchlistDisplay() {
       watchlistCountBadge.textContent = watchlist.length;
@@ -6813,6 +7529,63 @@
       } else {
         scrollerWatchlist.replaceChildren(...watchlist.map(createMediaCard));
       }
+      renderPersonalizedRows();
+      document.querySelectorAll(".media-preview-save").forEach(button => {
+        const saved = watchlist.some(item =>
+          String(item.id) === button.dataset.mediaId && item.type === button.dataset.mediaType
+        );
+        setLocalizedText(button, saved ? "In My List" : "Add to My List");
+        button.setAttribute("aria-pressed", String(saved));
+      });
+    }
+
+    function createEmptyState(headingText, descriptionText) {
+      const state = document.createElement("div");
+      state.className = "empty-state";
+      const heading = document.createElement("h3");
+      const description = document.createElement("p");
+      setLocalizedText(heading, headingText);
+      setLocalizedText(description, descriptionText);
+      state.append(heading, description);
+      return state;
+    }
+
+    function renderPersonalizedRows() {
+      const homeMyListSection = document.getElementById("section-home-mylist");
+      const homeHistorySection = document.getElementById("section-home-history");
+      homeMyListSection.style.display = watchlist.length ? "block" : "none";
+      scrollerHomeMyList.replaceChildren(...watchlist.slice(0, 10).map(createMediaCard));
+
+      const recentItems = recentlyViewed.slice(0, 10);
+      homeHistorySection.style.display = recentItems.length ? "block" : "none";
+      scrollerHomeHistory.replaceChildren(...recentItems.map(createMediaCard));
+      scrollerRecent.replaceChildren(
+        ...(recentItems.length ? recentItems : [createEmptyState("No recently viewed titles", "Titles you open will appear here.")])
+          .map(item => item instanceof HTMLElement ? item : createMediaCard(item))
+      );
+    }
+
+    function recordRecentlyViewed(media) {
+      if (!media || !media.id || !media.title) return;
+      const snapshot = {
+        id: media.id,
+        type: media.type || "movie",
+        title: media.title,
+        rating: media.rating,
+        year: media.year,
+        overview: media.overview,
+        poster: media.poster,
+        backdrop: media.backdrop,
+        original_language: media.original_language,
+        genres: media.genres,
+        duration: media.duration
+      };
+      recentlyViewed = [
+        snapshot,
+        ...recentlyViewed.filter(item => String(item.id) !== String(snapshot.id) || item.type !== snapshot.type)
+      ].slice(0, 20);
+      localStorage.setItem("screenscape_recently_viewed", JSON.stringify(recentlyViewed));
+      renderPersonalizedRows();
     }
 
     document.getElementById("btn-copy-embed").addEventListener("click", () => {
@@ -6857,6 +7630,7 @@
     let heroItems = [];
     let heroCarouselTimer = null;
     let heroTransitionTimer = null;
+    let heroRotationPaused = false;
 
     function heroIsVisible() {
       return heroBanner.isConnected && window.getComputedStyle(heroBanner).display !== "none";
@@ -6879,12 +7653,27 @@
     function updateHeroCarouselTimer() {
       clearInterval(heroCarouselTimer);
       heroCarouselTimer = null;
-      if (heroItems.length < 2 || reducedMotionPreference.matches) return;
+      if (heroItems.length < 2 || reducedMotionPreference.matches || heroRotationPaused) return;
       heroCarouselTimer = window.setInterval(() => {
         if (document.hidden || !heroIsVisible() || playerModal.classList.contains("active")) return;
         showHeroSlide((heroIndex + 1) % heroItems.length);
       }, 8000);
     }
+
+    function syncHeroPauseButton() {
+      heroPauseButton.hidden = heroItems.length < 2;
+      heroPauseButton.setAttribute("aria-pressed", String(heroRotationPaused));
+      heroPauseButton.setAttribute("aria-label", heroRotationPaused ? "Resume featured banner" : "Pause featured banner");
+      heroPauseButton.innerHTML = heroRotationPaused
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>';
+    }
+
+    heroPauseButton.addEventListener("click", () => {
+      heroRotationPaused = !heroRotationPaused;
+      updateHeroCarouselTimer();
+      syncHeroPauseButton();
+    });
 
     reducedMotionPreference.addEventListener("change", () => {
       updateHeroCarouselTimer();
@@ -6892,6 +7681,7 @@
 
     function setupHeroCarousel(items) {
       heroItems = Array.isArray(items) ? items.filter(item => item && item.title) : [];
+      syncHeroPauseButton();
       updateHeroCarouselTimer();
       heroDots.replaceChildren();
       if (!heroItems.length) return;
@@ -6933,6 +7723,52 @@
       heroWatchBtn.onclick = () => openPlayer(slide);
       heroDetailsBtn.onclick = () => openDetails(slide);
     }
+
+    let spotlightPointerStartX = 0;
+    let spotlightStartScrollLeft = 0;
+    let spotlightPointerId = null;
+    let spotlightDidDrag = false;
+    let suppressSpotlightCardClick = false;
+
+    spotlightStage.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || event.target.closest("button, a")) return;
+      spotlightPointerId = event.pointerId;
+      spotlightPointerStartX = event.clientX;
+      spotlightStartScrollLeft = spotlightStage.scrollLeft;
+      spotlightDidDrag = false;
+      spotlightStage.setPointerCapture(event.pointerId);
+    });
+
+    spotlightStage.addEventListener("pointermove", event => {
+      if (spotlightPointerId !== event.pointerId) return;
+      const deltaX = event.clientX - spotlightPointerStartX;
+      if (Math.abs(deltaX) > 5) {
+        spotlightDidDrag = true;
+        spotlightStage.classList.add("is-dragging");
+      }
+      if (spotlightDidDrag) spotlightStage.scrollLeft = spotlightStartScrollLeft - deltaX;
+    });
+
+    function finishSpotlightDrag(event) {
+      if (spotlightPointerId !== event.pointerId) return;
+      if (spotlightStage.hasPointerCapture(event.pointerId)) spotlightStage.releasePointerCapture(event.pointerId);
+      spotlightPointerId = null;
+      spotlightStage.classList.remove("is-dragging");
+      if (spotlightDidDrag) {
+        suppressSpotlightCardClick = true;
+        window.setTimeout(() => { suppressSpotlightCardClick = false; }, 0);
+      }
+    }
+
+    spotlightStage.addEventListener("pointerup", finishSpotlightDrag);
+    spotlightStage.addEventListener("pointercancel", finishSpotlightDrag);
+    spotlightStage.addEventListener("dragstart", event => event.preventDefault());
+    spotlightStage.addEventListener("click", event => {
+      if (!suppressSpotlightCardClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suppressSpotlightCardClick = false;
+    }, true);
 
     // --- Provider Hub Modal (Interactive 45+ Sources Hub) ---
     let hubActiveCategory = "all";
@@ -7186,6 +8022,7 @@
 
     // --- Live TMDB Fetch & Bootstrapping ---
     async function bootApp() {
+      catalogNotice.hidden = true;
       // 1. Initial render with instant curated high-quality TMDB data
       scrollerTrending.replaceChildren(...curatedTrending.map(createMediaCard));
       scrollerPopular.replaceChildren(...curatedPopularMovies.map(createMediaCard));
@@ -7194,6 +8031,7 @@
       scrollerAnime.replaceChildren(...curatedAnime.map(createMediaCard));
       indianMoviesGrid.replaceChildren(...curatedBollywood.map(createMediaCard));
       setupHeroCarousel(curatedTrending);
+      renderTopTen(curatedTrending);
       renderSpotlight(curatedTrending);
       updateWatchlistDisplay();
       renderProvidersGrid("");
@@ -7218,6 +8056,7 @@
 
           scrollerTrending.replaceChildren(...liveTrending.map(createMediaCard));
           setupHeroCarousel(liveTrending.slice(0, 5));
+          renderTopTen(liveTrending);
           renderSpotlight(liveTrending);
           setLocalizedText(document.getElementById("tmdb-status-text"), "TMDB Live Connected");
         }
@@ -7258,7 +8097,9 @@
           scrollerTv.replaceChildren(...liveTV.map(createMediaCard));
         }
       } catch (err) {
-        console.log("TMDB API fallback in effect:", err.message);
+        console.error("TMDB catalog refresh failed; showing cached titles:", err);
+        catalogNotice.hidden = false;
+        tmdbStatusPill.hidden = false;
         setLocalizedText(document.getElementById("tmdb-status-text"), "TMDB Active (Cached)");
       }
 
@@ -7275,10 +8116,25 @@
       } catch (e) {}
     }
 
+    catalogRetry.addEventListener("click", bootApp);
+
     // --- Live Search ---
     let searchDebounce = null;
     let searchRequestId = 0;
     let activeSearchType = "movie";
+    let searchResultsItems = [];
+    let currentSearchQuery = "";
+    let currentSearchUsesFallback = false;
+    let recentSearches = [];
+
+    try {
+      const savedSearches = JSON.parse(localStorage.getItem("screenscape_recent_searches") || "[]");
+      if (Array.isArray(savedSearches)) {
+        recentSearches = savedSearches.filter(value => typeof value === "string" && value.trim()).slice(0, 8);
+      }
+    } catch (error) {
+      console.warn("Ignoring invalid recent search history:", error);
+    }
 
     function showSearchView() {
       document.querySelectorAll(".content-section").forEach(section => { section.style.display = "none"; });
@@ -7287,7 +8143,49 @@
       searchSection.style.display = "block";
     }
 
-    function showSearchEmpty(title, message) {
+    function renderSearchRecentItems() {
+      searchRecentList.replaceChildren();
+      searchRecent.hidden = recentSearches.length === 0;
+      recentSearches.forEach(query => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "search-recent-item";
+        button.textContent = query;
+        button.addEventListener("click", () => {
+          globalSearch.value = query;
+          searchClear.style.display = "block";
+          document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
+          document.querySelectorAll(".nav-link[data-open-search]").forEach(link => link.classList.add("active"));
+          showSearchView();
+          performSearch(query);
+        });
+        searchRecentList.appendChild(button);
+      });
+    }
+
+    function recordSearchQuery(query) {
+      const normalizedQuery = query.trim().replace(/\s+/g, " ");
+      if (normalizedQuery.length < 2) return;
+      recentSearches = [
+        normalizedQuery,
+        ...recentSearches.filter(value => value.toLocaleLowerCase() !== normalizedQuery.toLocaleLowerCase())
+      ].slice(0, 8);
+      localStorage.setItem("screenscape_recent_searches", JSON.stringify(recentSearches));
+      renderSearchRecentItems();
+    }
+
+    function renderSearchSkeletons(count = 6) {
+      const skeletons = Array.from({ length: count }, () => {
+        const skeleton = document.createElement("div");
+        skeleton.className = "search-skeleton";
+        skeleton.setAttribute("aria-hidden", "true");
+        skeleton.innerHTML = '<div class="search-skeleton-poster"></div><div class="search-skeleton-line"></div><div class="search-skeleton-line short"></div>';
+        return skeleton;
+      });
+      searchResultsGrid.replaceChildren(...skeletons);
+    }
+
+    function showSearchEmpty(title, message, retryQuery = "") {
       const emptyState = document.createElement("div");
       emptyState.className = "empty-state";
       emptyState.style.gridColumn = "1 / -1";
@@ -7296,16 +8194,67 @@
       const description = document.createElement("p");
       setLocalizedText(description, message);
       emptyState.append(heading, description);
+      if (retryQuery) {
+        const retryButton = document.createElement("button");
+        retryButton.type = "button";
+        retryButton.className = "search-retry-button";
+        setLocalizedText(retryButton, "Retry");
+        retryButton.addEventListener("click", () => performSearch(retryQuery));
+        emptyState.appendChild(retryButton);
+      }
       searchResultsGrid.replaceChildren(emptyState);
     }
 
+    function filterSearchResults(items) {
+      const language = searchFilterLanguage.value;
+      const genreId = Number(searchFilterGenre.value);
+      const genreLabel = searchFilterGenre.selectedOptions[0]?.textContent.toLocaleLowerCase() || "";
+      const year = searchFilterYear.value.trim();
+      return items.filter(item => {
+        if (language && item.original_language !== language) return false;
+        if (year && String(item.year || "") !== year) return false;
+        if (genreId) {
+          const genreIds = Array.isArray(item.genreIds) ? item.genreIds : [];
+          const genreText = String(item.genres || "").toLocaleLowerCase();
+          if (!genreIds.includes(genreId) && !genreText.includes(genreLabel)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSearchResults(type) {
+      const filteredItems = filterSearchResults(searchResultsItems);
+      searchResultsGrid.replaceChildren();
+      if (filteredItems.length) {
+        searchResultsGrid.replaceChildren(...filteredItems.map(createMediaCard));
+        setLocalizedText(searchResultsStatus, currentSearchUsesFallback ? "searchFallbackCount" : "searchCount", {
+          count: filteredItems.length,
+          label: filteredItems.length === 1 ? "title" : "titles"
+        });
+      } else if (searchResultsItems.length) {
+        setLocalizedText(searchResultsStatus, "No titles match these filters");
+        showSearchEmpty("No titles match these filters", "Clear one or more filters to see matching titles.");
+      } else if (currentSearchUsesFallback) {
+        setLocalizedText(searchResultsStatus, "TMDB search unavailable");
+        showSearchEmpty("Couldn't reach TMDB", "Check your connection or API key, then try your search again.", currentSearchQuery);
+      } else {
+        setLocalizedText(searchResultsStatus, "No results");
+        showSearchEmpty(type === "movie" ? "No movies found" : type === "tv" ? "No TV shows found" : "No titles found", "Try another title or switch the result filter.");
+      }
+    }
+
     async function performSearch(query) {
+      query = query.trim();
+      if (!query) return;
       const requestId = ++searchRequestId;
+      currentSearchQuery = query;
       const type = activeSearchType;
       const endpoint = type === "all" ? "/search/multi" : `/search/${type}`;
+      recordSearchQuery(query);
+      searchRecent.hidden = true;
       setLocalizedText(searchResultsTitle, 'Results for "{query}"', { query });
       setLocalizedText(searchResultsStatus, "Searching TMDB…");
-      searchResultsGrid.replaceChildren();
+      renderSearchSkeletons();
 
       let items = [];
       let usingLocalFallback = false;
@@ -7325,6 +8274,7 @@
             poster: TMDB.posterUrl(result.poster_path),
             backdrop: TMDB.backdropUrl(result.backdrop_path),
             original_language: result.original_language,
+            genreIds: Array.isArray(result.genre_ids) ? result.genre_ids : [],
             languageOptions: resolveMediaLanguageOptions(result)
           }));
       } catch (error) {
@@ -7339,19 +8289,9 @@
       }
 
       if (requestId !== searchRequestId) return;
-      searchResultsGrid.replaceChildren(...items.map(createMediaCard));
-      if (items.length) {
-        setLocalizedText(searchResultsStatus, usingLocalFallback ? "searchFallbackCount" : "searchCount", {
-          count: items.length,
-          label: items.length === 1 ? "title" : "titles"
-        });
-      } else if (usingLocalFallback) {
-        setLocalizedText(searchResultsStatus, "TMDB search unavailable");
-        showSearchEmpty("Couldn't reach TMDB", "Check your connection or API key, then try your search again.");
-      } else {
-        setLocalizedText(searchResultsStatus, "No results");
-        showSearchEmpty(type === "movie" ? "No movies found" : type === "tv" ? "No TV shows found" : "No titles found", "Try another title or switch the result filter.");
-      }
+      searchResultsItems = items;
+      currentSearchUsesFallback = usingLocalFallback;
+      renderSearchResults(type);
     }
 
     function resetSearch() {
@@ -7359,6 +8299,8 @@
       searchRequestId += 1;
       globalSearch.value = "";
       searchClear.style.display = "none";
+      currentSearchQuery = "";
+      searchRecent.hidden = true;
       document.querySelectorAll(".content-section").forEach(section => { section.style.display = "block"; });
       searchSection.style.display = "none";
       document.getElementById("section-watchlist").style.display = "none";
@@ -7367,7 +8309,7 @@
       heroBanner.style.display = "flex";
       document.getElementById("custom-stream-section").style.display = "flex";
       document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
-      document.querySelector('.nav-link[data-category="home"]').classList.add("active");
+      document.querySelectorAll('.nav-link[data-category="home"]').forEach(link => link.classList.add("active"));
     }
 
     globalSearch.addEventListener("input", () => {
@@ -7382,9 +8324,12 @@
       }
 
       showSearchView();
+      document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
+      document.querySelectorAll(".nav-link[data-open-search]").forEach(link => link.classList.add("active"));
       setLocalizedText(searchResultsTitle, 'Results for "{query}"', { query });
       setLocalizedText(searchResultsStatus, "Searching TMDB…");
-      searchResultsGrid.replaceChildren();
+      searchRecent.hidden = true;
+      renderSearchSkeletons();
       searchDebounce = setTimeout(() => performSearch(query), 350);
     });
 
@@ -7411,6 +8356,19 @@
           performSearch(query);
         }
       });
+    });
+
+    [searchFilterLanguage, searchFilterGenre, searchFilterYear].forEach(filter => {
+      filter.addEventListener(filter === searchFilterYear ? "input" : "change", () => {
+        if (currentSearchQuery && searchResultsItems.length) renderSearchResults(activeSearchType);
+      });
+    });
+
+    searchFilterReset.addEventListener("click", () => {
+      searchFilterLanguage.value = "";
+      searchFilterGenre.value = "";
+      searchFilterYear.value = "";
+      if (currentSearchQuery && searchResultsItems.length) renderSearchResults(activeSearchType);
     });
 
     indianMovieFilters.forEach(button => {
@@ -7505,8 +8463,8 @@
     document.querySelectorAll(".nav-link[data-category]").forEach(link => {
       link.addEventListener("click", () => {
         document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
-        link.classList.add("active");
         const cat = link.dataset.category;
+        document.querySelectorAll(`.nav-link[data-category="${cat}"]`).forEach(navLink => navLink.classList.add("active"));
 
         searchRequestId += 1;
         clearTimeout(searchDebounce);
@@ -7522,6 +8480,7 @@
 
         if (cat === "home") {
           document.querySelectorAll(".content-section").forEach(s => s.style.display = "block");
+          searchSection.style.display = "none";
           document.getElementById("section-watchlist").style.display = "none";
           document.getElementById("section-kids").style.display = "none";
           document.getElementById("section-adult").style.display = "none";
@@ -7566,7 +8525,33 @@
           document.getElementById("custom-stream-section").scrollIntoView({ behavior: "smooth" });
         }
         document.getElementById("sidebar").classList.remove("open");
+        window.scrollTo(0, 0);
       });
+    });
+
+    document.querySelectorAll(".nav-link[data-open-search]").forEach(link => {
+      link.addEventListener("click", () => {
+        clearTimeout(searchDebounce);
+        searchRequestId += 1;
+        globalSearch.value = "";
+        searchClear.style.display = "none";
+        currentSearchQuery = "";
+        searchResultsItems = [];
+        document.querySelectorAll(".nav-link").forEach(navLink => navLink.classList.remove("active"));
+        document.querySelectorAll(".nav-link[data-open-search]").forEach(navLink => navLink.classList.add("active"));
+        showSearchView();
+        setLocalizedText(searchResultsTitle, "Search results");
+        setLocalizedText(searchResultsStatus, recentSearches.length ? "Choose a recent search or type a title." : "Search for a title to get started.");
+        searchResultsGrid.replaceChildren();
+        renderSearchRecentItems();
+        globalSearch.focus();
+        document.getElementById("sidebar").classList.remove("open");
+        window.scrollTo(0, 0);
+      });
+    });
+
+    document.getElementById("mobile-settings-tab").addEventListener("click", () => {
+      document.getElementById("top-settings-btn").click();
     });
 
     document.getElementById("menu-toggle").addEventListener("click", () => {
