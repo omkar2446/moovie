@@ -4034,7 +4034,7 @@
           <p class="party-note">Third-party embedded players do not allow remote play/pause or seeking. Playback sync works only for direct video streams.</p>
       </section>
       <div class="player-hint">
-        💡 Redirect & popup protection is active. If an external embed (such as 2Embed) refuses sandboxed playback or buffers, toggle to VidRift, Vidlink Pro, or CinePro Core above.
+        💡 Redirect & popup protection is active. If an external embed buffers or fails, toggle to VidRift, Vidlink Pro, or CinePro Core above.
       </div>
       </div>
     </div>
@@ -5365,6 +5365,18 @@
     const playerBackdrop = document.getElementById("player-backdrop");
     const playerScreen = document.getElementById("player-screen");
     const streamIframe = document.getElementById("stream-iframe");
+    if (streamIframe) {
+      streamIframe.removeAttribute("sandbox");
+      const iframeSandboxObserver = new MutationObserver(() => {
+        if (streamIframe.hasAttribute("sandbox")) {
+          streamIframe.removeAttribute("sandbox");
+        }
+      });
+      iframeSandboxObserver.observe(streamIframe, {
+        attributes: true,
+        attributeFilter: ["sandbox"]
+      });
+    }
     const streamVideo = document.getElementById("stream-video");
     const btnTogglePlayback = document.getElementById("btn-toggle-playback");
     const playbackToggleIcon = document.getElementById("playback-toggle-icon");
@@ -5757,7 +5769,7 @@
       "Copy Stream URL": "स्ट्रीम URL कॉपी करें",
       "Search on Providers": "प्रदाताओं पर खोजें",
       "Playing via Online Embed Engine": "ऑनलाइन एम्बेड प्लेयर से चल रहा है",
-      "💡 Redirect & popup protection is active. If an external embed (such as 2Embed) refuses sandboxed playback or buffers, toggle to VidRift, Vidlink Pro, or CinePro Core above.": "💡 रीडायरेक्ट और पॉपअप सुरक्षा सक्रिय है। अगर कोई बाहरी एम्बेड (जैसे 2Embed) सैंडबॉक्स में न चले या बफ़र करे, तो ऊपर VidRift, Vidlink Pro या CinePro Core चुनें।",
+      "💡 Redirect & popup protection is active. If an external embed buffers or fails, toggle to VidRift, Vidlink Pro, or CinePro Core above.": "💡 रीडायरेक्ट और पॉपअप सुरक्षा सक्रिय है। अगर कोई बाहरी एम्बेड बफ़र करे या न चले, तो ऊपर VidRift, Vidlink Pro या CinePro Core चुनें।",
       "Shro Content Providers (45+)": "Shro कंटेंट प्रदाता (45+)",
       "Search provider (Moviesmod, Vega, UhdMovies, KissKh, AnimeSalt)...": "प्रदाता खोजें (Moviesmod, Vega, UhdMovies...)",
       "Interface language:": "इंटरफ़ेस भाषा:",
@@ -7169,10 +7181,6 @@
       }
     }
 
-    // Hosts that actively detect window.frameElement.sandbox and refuse to play
-    const TRUSTED_DIRECT_HOSTS = new Set(["vidlink.pro"]);
-    const SANDBOX_FLAGS = "allow-scripts allow-same-origin allow-forms allow-presentation";
-
     async function setEmbedIframeSrc(url, server = activeServer) {
       embedPlaybackIntended = false;
       expectedIframeUrl = url || "";
@@ -7190,48 +7198,10 @@
         return;
       }
 
-      let hostname = "";
-      try { hostname = new URL(url).hostname.toLowerCase(); } catch {}
-      const isTrustedDirect = Array.from(TRUSTED_DIRECT_HOSTS).some(
-        h => hostname === h || hostname.endsWith("." + h)
-      );
-
-      if (hostname === "vidlink.pro" || hostname.endsWith(".vidlink.pro")) {
-        // Vidlink is cross-origin and is not controlled by parent postMessage.
-        // Keep its native player controls instead of installing fake app controls.
-        streamIframe.removeAttribute("sandbox");
-        streamIframe.referrerPolicy = "no-referrer";
-        streamIframe.src = url;
-        return;
-      }
-
-      // Tier 1: Proxied + Sandbox (unless host is known to block sandbox)
-      if (!isTrustedDirect) {
-        const proxiedUrl = `/api/embed-proxy?url=${encodeURIComponent(url)}`;
-        try {
-          const probe = await fetch(proxiedUrl, { method: "GET" });
-          if (expectedIframeUrl !== url) return;
-          if (probe.ok) {
-            streamIframe.setAttribute("sandbox", SANDBOX_FLAGS);
-            streamIframe.src = proxiedUrl;
-            return;
-          }
-          // Tier 2: CF-Direct (403 Cloudflare challenge -> direct URL with sandbox)
-          if (probe.status === 403) {
-            streamIframe.setAttribute("sandbox", SANDBOX_FLAGS);
-            streamIframe.src = url;
-            return;
-          }
-        } catch {}
-      }
-
-      // Tier 3: Trusted-Direct (or fallback if proxy unavailable)
+      // Load embeds directly without iframe sandbox restrictions.
       if (expectedIframeUrl !== url) return;
-      if (expectedIframeServer === "vidrift") {
-        streamIframe.setAttribute("sandbox", SANDBOX_FLAGS);
-      } else {
-        streamIframe.removeAttribute("sandbox");
-      }
+      streamIframe.removeAttribute("sandbox");
+      streamIframe.referrerPolicy = "no-referrer";
       streamIframe.src = url;
     }
 
