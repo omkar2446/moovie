@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse movie and TV metadata, ratings, artwork and episodes with the keyless StreamX API.">
+  <title>StreamX Catalogue | OxidelicStream</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f4f4f8;
+      background: #090a10;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 82% -10%, #282044 0, transparent 42%), #090a10; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .shell { max-width: 1440px; margin: auto; padding: 28px clamp(16px, 4vw, 56px) 60px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 48px; }
+    .brand { color: #fff; font-weight: 850; letter-spacing: .12em; text-decoration: none; }
+    .brand span { color: #a78bfa; }
+    .back-link { color: #c4b5fd; text-decoration: none; font-size: .94rem; }
+    .back-link:hover { color: #fff; }
+    .eyebrow { color: #a78bfa; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 9px 0 12px; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.045em; }
+    .intro { max-width: 720px; margin: 0; color: #a5a6b5; line-height: 1.65; }
+    .intro strong { color: #ddd6fe; }
+    .config { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 28px 0 30px; padding: 16px; border: 1px solid #252536; border-radius: 14px; background: #11111bd9; }
+    .config label { display: grid; flex: 1 1 360px; gap: 7px; color: #b6b6c4; font-size: .8rem; }
+    input, select { min-width: 0; padding: 12px 13px; border: 1px solid #303044; border-radius: 9px; color: #f7f7fb; background: #0c0c14; outline: none; }
+    input:focus, select:focus { border-color: #9b7afa; box-shadow: 0 0 0 3px #8b5cf633; }
+    .api-save, .primary, .secondary, .tab, .card-button { border: 0; cursor: pointer; }
+    .api-save, .primary { padding: 12px 17px; border-radius: 9px; color: #fff; background: #7c3aed; font-weight: 750; }
+    .api-save:hover, .primary:hover { background: #8b5cf6; }
+    .config-note { flex-basis: 100%; margin: 0; color: #777888; font-size: .78rem; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin: 26px 0 18px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab, .secondary { padding: 10px 15px; border: 1px solid #2b2b3d; border-radius: 999px; color: #c1c1cf; background: #12121b; font-weight: 700; }
+    .tab[aria-pressed="true"] { border-color: #8b5cf6; color: white; background: #6d28d9; }
+    .search { display: flex; flex: 1 1 360px; gap: 8px; max-width: 620px; }
+    .search input { flex: 1; }
+    .status { min-height: 24px; margin: 14px 0; color: #9c9cac; font-size: .9rem; }
+    .status.error { color: #fca5a5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 20px 15px; }
+    .card { min-width: 0; }
+    .card-button { display: block; width: 100%; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; color: inherit; background: #171722; }
+    .card-button:hover { box-shadow: 0 8px 26px #0009, 0 0 0 1px #8b5cf6; transform: translateY(-2px); }
+    .poster { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: #1b1b28; }
+    .card-copy { padding: 11px 11px 13px; }
+    .card-title { display: block; overflow: hidden; font-size: .92rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .card-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: #9c9cac; font-size: .78rem; }
+    .load-row { display: flex; justify-content: center; margin: 28px 0; }
+    .secondary:hover { border-color: #8b5cf6; color: white; }
+    [hidden] { display: none !important; }
+    .detail { margin-top: 28px; }
+    .detail-back { margin-bottom: 15px; border: 0; padding: 8px 0; color: #c4b5fd; background: none; cursor: pointer; }
+    .detail-hero { position: relative; display: grid; grid-template-columns: minmax(170px, 260px) 1fr; gap: clamp(20px, 4vw, 46px); min-height: 320px; padding: clamp(18px, 4vw, 38px); overflow: hidden; border: 1px solid #29293a; border-radius: 18px; background: linear-gradient(90deg, #12121deF, #12121dcc), #151521; }
+    .detail-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .14; }
+    .detail-poster, .detail-copy { position: relative; z-index: 1; }
+    .detail-poster { width: 100%; align-self: start; border-radius: 11px; box-shadow: 0 14px 35px #0008; }
+    .detail-copy { align-self: center; }
+    .detail-copy h2 { margin: 7px 0; font-size: clamp(1.7rem, 4vw, 3rem); }
+    .facts { display: flex; flex-wrap: wrap; gap: 8px 15px; color: #d3d3df; font-size: .9rem; }
+    .description { max-width: 800px; color: #c0c0ce; line-height: 1.7; }
+    .detail-block { margin-top: 28px; }
+    .detail-block h3 { margin: 0 0 13px; font-size: 1.2rem; }
+    .detail-line { color: #b6b6c5; line-height: 1.7; }
+    .ratings, .providers { display: flex; flex-wrap: wrap; gap: 10px; }
+    .rating, .provider { padding: 10px 13px; border: 1px solid #29293a; border-radius: 10px; color: #dbdbea; background: #11111b; }
+    .provider a, .rating a { color: #c4b5fd; }
+    .episodes-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .episodes { display: grid; gap: 12px; }
+    .episode { display: grid; grid-template-columns: minmax(120px, 230px) 1fr; gap: 15px; padding: 12px; border: 1px solid #29293a; border-radius: 12px; background: #11111b; }
+    .episode img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #1b1b28; }
+    .episode h4 { margin: 3px 0 7px; }
+    .episode p { margin: 0; color: #a5a5b5; font-size: .88rem; line-height: 1.5; }
+    .metadata-note { margin-top: 26px; color: #777888; font-size: .8rem; }
+    @media (max-width: 640px) {
+      .shell { padding-top: 18px; }
+      .topline { margin-bottom: 34px; }
+      .detail-hero { grid-template-columns: 105px 1fr; gap: 15px; padding: 15px; }
+      .episode { grid-template-columns: 112px 1fr; gap: 10px; padding: 9px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 14px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <a class="brand" href="/">OXIDELIC<span>STREAM</span></a>
+      <a class="back-link" href="/">Back to main catalogue</a>
+    </div>
+    <header>
+      <div class="eyebrow">Keyless metadata explorer</div>
+      <h1>StreamX Catalogue</h1>
+      <p class="intro">Discover movies and series with posters, ratings, credits, and episode listings. This page uses the <strong>StreamX metadata API</strong>; it does not host or play movie files.</p>
+    </header>
+
+    <form class="config" id="api-config">
+      <label for="api-base">StreamX API base URL
+        <input id="api-base" type="url" autocomplete="url" value="https://api.streamx.qzz.io" placeholder="https://your-streamx-deployment.example">
+      </label>
+      <button class="api-save" type="submit">Save API URL</button>
+      <p class="config-note">No API key is required. Use the default endpoint or enter your own self-hosted StreamX URL.</p>
+    </form>
+
+    <section id="browse-view">
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Choose catalogue type">
+          <button class="tab" type="button" data-type="movie" aria-pressed="true">Movies</button>
+          <button class="tab" type="button" data-type="series" aria-pressed="false">TV Series</button>
+        </div>
+        <form class="search" id="search-form" role="search">
+          <input id="search-query" type="search" placeholder="Search movies or series..." aria-label="Search titles">
+          <button class="primary" type="submit">Search</button>
+        </form>
+      </div>
+      <div class="toolbar">
+        <h2 id="list-title" style="margin:0;font-size:1.15rem">Top Movies</h2>
+        <button class="secondary" type="button" id="reset-catalog">Browse top titles</button>
+      </div>
+      <p class="status" id="browse-status" role="status" aria-live="polite"></p>
+      <div class="grid" id="results"></div>
+      <div class="load-row"><button class="secondary" type="button" id="load-more" hidden>Load more</button></div>
+    </section>
+
+    <section class="detail" id="detail-view" hidden aria-live="polite">
+      <button class="detail-back" type="button" id="detail-back">← Back to results</button>
+      <p class="status" id="detail-status" role="status"></p>
+      <div id="detail-content"></div>
+    </section>
+    <p class="metadata-note">Artwork and metadata are provided by StreamX and its upstream sources. Availability links, when returned, go to the listed provider.</p>
+  </main>
+
+  <script>
+    (() => {
+      const defaultBase = "https://api.streamx.qzz.io";
+      const storageKey = "screenscape_streamx_api_base";
+      const apiBaseInput = document.getElementById("api-base");
+      const browseView = document.getElementById("browse-view");
+      const detailView = document.getElementById("detail-view");
+      const results = document.getElementById("results");
+      const browseStatus = document.getElementById("browse-status");
+      const detailStatus = document.getElementById("detail-status");
+      const detailContent = document.getElementById("detail-content");
+      const loadMore = document.getElementById("load-more");
+      const listTitle = document.getElementById("list-title");
+      const searchQuery = document.getElementById("search-query");
+      let activeType = "movie";
+      let activeQuery = "";
+      let skip = 0;
+      let currentRequest = 0;
+      let visibleMetas = [];
+
+      try {
+        apiBaseInput.value = localStorage.getItem(storageKey) || defaultBase;
+      } catch (error) {
+        apiBaseInput.value = defaultBase;
+      }
+
+      function getBaseUrl() {
+        const parsed = new URL(apiBaseInput.value.trim());
+        if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
+          throw new Error("Enter a valid HTTP(S) API base URL without credentials, query, or fragment.");
+        }
+        return parsed.href.replace(/\/+$/, "");
+      }
+
+      async function request(path) {
+        const response = await fetch(`${getBaseUrl()}/${path.replace(/^\/+/, "")}`, {
+          headers: { Accept: "application/json" }
+        });
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          throw new Error(`The API returned an unreadable response (HTTP ${response.status}).`);
+        }
+        if (!response.ok || (payload && payload.ok === false)) {
+          throw new Error(payload.error || `StreamX request failed (HTTP ${response.status}).`);
+        }
+        return payload;
+      }
+
+      function setStatus(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle("error", isError);
+      }
+
+      function safeImageUrl(value) {
+        if (typeof value !== "string") return "";
+        try {
+          const parsed = new URL(value, getBaseUrl());
+          return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
+        } catch (error) {
+          return "";
+        }
+      }
+
+      function addText(parent, tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        element.textContent = text || "";
+        parent.append(element);
+        return element;
+      }
+
+      function makeCard(item) {
+        const id = item.imdb_id || item.id;
+        const card = document.createElement("article");
+        card.className = "card";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "card-button";
+        button.setAttribute("aria-label", `View details for ${item.name || "Untitled"}`);
+        const poster = document.createElement("img");
+        poster.className = "poster";
+        poster.loading = "lazy";
+        poster.alt = `${item.name || "Title"} poster`;
+        poster.src = safeImageUrl(item.poster) || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Crect width='200' height='300' fill='%231b1b28'/%3E%3Ctext x='100' y='155' fill='%23888899' text-anchor='middle' font-size='16'%3ENo poster%3C/text%3E%3C/svg%3E";
+        poster.onerror = () => { poster.removeAttribute("src"); };
+        const copy = document.createElement("span");
+        copy.className = "card-copy";
+        addText(copy, "span", "card-title", item.name || "Untitled");
+        const meta = document.createElement("span");
+        meta.className = "card-meta";
+        addText(meta, "span", "", String(item.year || item.releaseInfo || ""));
+        addText(meta, "span", "", item.imdbRating ? `★ ${item.imdbRating}` : "");
+        copy.append(meta);
+        button.append(poster, copy);
+        button.addEventListener("click", () => id && openDetails(id));
+        card.append(button);
+        return card;
+      }
+
+      function renderCards(items, append) {
+        if (!append) {
+          results.replaceChildren();
+          visibleMetas = [];
+        }
+        const validItems = Array.isArray(items) ? items.filter(item => item && (item.imdb_id || item.id)) : [];
+        visibleMetas.push(...validItems);
+        results.append(...validItems.map(makeCard));
+      }
+
+      async function loadCatalog(append = false) {
+        const requestId = ++currentRequest;
+        if (!append) {
+          skip = 0;
+          activeQuery = "";
+          listTitle.textContent = `Top ${activeType === "movie" ? "Movies" : "TV Series"}`;
+          setStatus(browseStatus, "Loading catalogue...");
+        } else {
+          loadMore.disabled = true;
+          loadMore.textContent = "Loading...";
+        }
+        try {
+          const payload = await request(`catalog/${activeType}/top?skip=${skip}`);
+          if (requestId !== currentRequest) return;
+          const items = payload.metas || [];
+          renderCards(items, append);
+          skip += items.length;
+          setStatus(browseStatus, items.length ? `${visibleMetas.length} titles shown` : "No titles found.");
+          loadMore.hidden = items.length < 20;
+        } catch (error) {
+          if (requestId === currentRequest) setStatus(browseStatus, error.message, true);
+        } finally {
+          loadMore.disabled = false;
+          loadMore.textContent = "Load more";
+        }
+      }
+
+      async function searchTitles(query) {
+        const requestId = ++currentRequest;
+        activeQuery = query;
+        skip = 0;
+        listTitle.textContent = `Search results for "${query}"`;
+        setStatus(browseStatus, "Searching...");
+        loadMore.hidden = true;
+        try {
+          const params = new URLSearchParams({ q: query, type: activeType, skip: "0" });
+          const payload = await request(`search?${params}`);
+          if (requestId !== currentRequest) return;
+          const items = payload.metas || [];
+          renderCards(items, false);
+          skip = items.length;
+          setStatus(browseStatus, items.length ? `${items.length} titles found` : "No titles found. Try a different search.");
+          loadMore.hidden = items.length < 20;
+        } catch (error) {
+          if (requestId === currentRequest) {
+            results.replaceChildren();
+            setStatus(browseStatus, error.message, true);
+          }
+        }
+      }
+
+      function appendLine(parent, label, value) {
+        if (value == null || value === "") return;
+        const line = document.createElement("p");
+        line.className = "detail-line";
+        const strong = document.createElement("strong");
+        strong.textContent = `${label}: `;
+        line.append(strong, document.createTextNode(Array.isArray(value) ? value.join(", ") : String(value)));
+        parent.append(line);
+      }
+
+      function appendRating(parent, label, score, url) {
+        if (score == null || score === "") return;
+        const card = document.createElement("div");
+        card.className = "rating";
+        const text = `${label}: ${score}`;
+        if (url && safeImageUrl(url)) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = text;
+          card.append(link);
+        } else {
+          card.textContent = text;
+        }
+        parent.append(card);
+      }
+
+      function renderEpisodes(parent, meta) {
+        const videos = Array.isArray(meta.videos) ? meta.videos.slice() : [];
+        if (!videos.length) {
+          addText(parent, "p", "detail-line", "No episode listings are available for this series.");
+          return;
+        }
+        videos.sort((a, b) => (Number(a.season) - Number(b.season)) || (Number(a.number || a.episode) - Number(b.number || b.episode)));
+        const toolbar = document.createElement("div");
+        toolbar.className = "episodes-toolbar";
+        const label = document.createElement("label");
+        label.htmlFor = "season-filter";
+        label.textContent = "Season";
+        const select = document.createElement("select");
+        select.id = "season-filter";
+        const seasons = [...new Set(videos.map(video => Number(video.season || 0)))].sort((a, b) => a - b);
+        for (const season of seasons) {
+          const option = document.createElement("option");
+          option.value = String(season);
+          option.textContent = season === 0 ? "Specials" : String(season);
+          select.append(option);
+        }
+        toolbar.append(label, select);
+        const episodeList = document.createElement("div");
+        episodeList.className = "episodes";
+        parent.append(toolbar, episodeList);
+        const renderSeason = () => {
+          episodeList.replaceChildren();
+          const seasonVideos = videos.filter(video => Number(video.season || 0) === Number(select.value));
+          for (const video of seasonVideos) {
+            const article = document.createElement("article");
+            article.className = "episode";
+            const imageUrl = safeImageUrl(video.still || video.thumbnail);
+            if (imageUrl) {
+              const image = document.createElement("img");
+              image.loading = "lazy";
+              image.alt = `Still from ${video.name || "episode"}`;
+              image.src = imageUrl;
+              image.onerror = () => image.remove();
+              article.append(image);
+            }
+            const copy = document.createElement("div");
+            addText(copy, "h4", "", `Episode ${video.number || video.episode || "?"}: ${video.name || "Untitled"}`);
+            if (video.firstAired || video.released) addText(copy, "p", "", new Date(video.firstAired || video.released).toLocaleDateString());
+            addText(copy, "p", "", video.overview || video.description || "No episode summary available.");
+            article.append(copy);
+            episodeList.append(article);
+          }
+        };
+        select.addEventListener("change", renderSeason);
+        renderSeason();
+      }
+
+      async function openDetails(id) {
+        const requestId = ++currentRequest;
+        browseView.hidden = true;
+        detailView.hidden = false;
+        detailContent.replaceChildren();
+        setStatus(detailStatus, "Loading title details...");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        const type = activeType;
+        try {
+          const encodedId = encodeURIComponent(id);
+          const [detailResult, scoresResult, streamingResult] = await Promise.allSettled([
+            request(`meta/${type}/${encodedId}`),
+            request(`scores/${type}/${encodedId}`),
+            request(`streaming/${type}/${encodedId}?country=US`)
+          ]);
+          if (requestId !== currentRequest) return;
+          if (detailResult.status !== "fulfilled" || !detailResult.value.meta) {
+            throw detailResult.status === "rejected" ? detailResult.reason : new Error("StreamX did not return title details.");
+          }
+          const meta = detailResult.value.meta;
+          setStatus(detailStatus, "");
+          const hero = document.createElement("header");
+          hero.className = "detail-hero";
+          const backdropUrl = safeImageUrl(meta.background || meta.images?.background?.large);
+          if (backdropUrl) {
+            const backdrop = document.createElement("img");
+            backdrop.className = "detail-backdrop";
+            backdrop.alt = "";
+            backdrop.src = backdropUrl;
+            hero.append(backdrop);
+          }
+          const posterUrl = safeImageUrl(meta.images?.poster?.large || meta.poster);
+          if (posterUrl) {
+            const poster = document.createElement("img");
+            poster.className = "detail-poster";
+            poster.alt = `${meta.name || "Title"} poster`;
+            poster.src = posterUrl;
+            poster.onerror = () => poster.remove();
+            hero.append(poster);
+          }
+          const copy = document.createElement("div");
+          copy.className = "detail-copy";
+          addText(copy, "div", "eyebrow", `${type === "movie" ? "Movie" : "TV Series"} · StreamX`);
+          addText(copy, "h2", "", meta.name || "Untitled");
+          const facts = document.createElement("div");
+          facts.className = "facts";
+          [meta.year, meta.runtime, meta.status, meta.imdbRating ? `IMDb ${meta.imdbRating}` : ""].filter(Boolean).forEach(fact => addText(facts, "span", "", String(fact)));
+          copy.append(facts);
+          addText(copy, "p", "description", meta.description || meta.wiki?.extract || "No description available.");
+          appendLine(copy, "Genres", meta.genres || meta.genre);
+          appendLine(copy, "Director", meta.director || meta.directors);
+          appendLine(copy, "Cast", meta.cast);
+          hero.append(copy);
+          detailContent.append(hero);
+
+          const ratingsSection = document.createElement("section");
+          ratingsSection.className = "detail-block";
+          addText(ratingsSection, "h3", "", "Ratings");
+          const ratings = document.createElement("div");
+          ratings.className = "ratings";
+          const scores = scoresResult.status === "fulfilled" ? scoresResult.value : null;
+          appendRating(ratings, "IMDb", scores?.imdb?.rating, scores?.imdb?.url);
+          appendRating(ratings, "Rotten Tomatoes critics", scores?.rottenTomatoes?.critics?.score == null ? null : `${scores.rottenTomatoes.critics.score}%`, scores?.rottenTomatoes?.url);
+          appendRating(ratings, "Rotten Tomatoes audience", scores?.rottenTomatoes?.audience?.score == null ? null : `${scores.rottenTomatoes.audience.score}%`, scores?.rottenTomatoes?.url);
+          appendRating(ratings, "Metacritic", scores?.metacritic?.critics?.score, scores?.metacritic?.url);
+          if (!ratings.childElementCount) addText(ratings, "span", "detail-line", scoresResult.status === "rejected" ? "Ratings are temporarily unavailable." : "No ratings available.");
+          ratingsSection.append(ratings);
+          detailContent.append(ratingsSection);
+
+          const providersSection = document.createElement("section");
+          providersSection.className = "detail-block";
+          addText(providersSection, "h3", "", "Where to watch");
+          const providers = document.createElement("div");
+          providers.className = "providers";
+          const streaming = streamingResult.status === "fulfilled" ? streamingResult.value : null;
+          for (const provider of streaming?.providers || []) {
+            const item = document.createElement("div");
+            item.className = "provider";
+            const providerUrl = provider.webUrl;
+            if (providerUrl && safeImageUrl(providerUrl)) {
+              const link = document.createElement("a");
+              link.href = providerUrl;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = provider.name || "Provider";
+              item.append(link);
+            } else {
+              item.textContent = provider.name || "Provider";
+            }
+            addText(item, "small", "", Array.isArray(provider.types) ? provider.types.join(", ") : "");
+            providers.append(item);
+          }
+          if (!providers.childElementCount) addText(providers, "span", "detail-line", streamingResult.status === "rejected" ? "Availability data is temporarily unavailable." : "No provider listings available.");
+          providersSection.append(providers);
+          detailContent.append(providersSection);
+
+          if (type === "series") {
+            const episodesSection = document.createElement("section");
+            episodesSection.className = "detail-block";
+            addText(episodesSection, "h3", "", `Episodes${Array.isArray(meta.videos) ? ` (${meta.videos.length})` : ""}`);
+            renderEpisodes(episodesSection, meta);
+            detailContent.append(episodesSection);
+          }
+        } catch (error) {
+          if (requestId === currentRequest) setStatus(detailStatus, error.message || "Unable to load title details.", true);
+        }
+      }
+
+      document.querySelectorAll(".tab").forEach(button => {
+        button.addEventListener("click", () => {
+          activeType = button.dataset.type;
+          document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-pressed", String(tab === button)));
+          const query = searchQuery.value.trim();
+          if (query) searchTitles(query);
+          else loadCatalog();
+        });
+      });
+
+      document.getElementById("search-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const query = searchQuery.value.trim();
+        if (!query) {
+          setStatus(browseStatus, "Enter a title to search.", true);
+          searchQuery.focus();
+          return;
+        }
+        detailView.hidden = true;
+        browseView.hidden = false;
+        searchTitles(query);
+      });
+
+      document.getElementById("api-config").addEventListener("submit", event => {
+        event.preventDefault();
+        try {
+          const base = getBaseUrl();
+          localStorage.setItem(storageKey, base);
+          apiBaseInput.value = base;
+          setStatus(browseStatus, "API URL saved. Loading catalogue...");
+          loadCatalog();
+        } catch (error) {
+          setStatus(browseStatus, error.message, true);
+        }
+      });
+
+      document.getElementById("reset-catalog").addEventListener("click", () => {
+        searchQuery.value = "";
+        loadCatalog();
+      });
+      loadMore.addEventListener("click", async () => {
+        const requestId = ++currentRequest;
+        loadMore.disabled = true;
+        loadMore.textContent = "Loading...";
+        try {
+          const path = activeQuery
+            ? `search?${new URLSearchParams({ q: activeQuery, type: activeType, skip: String(skip) })}`
+            : `catalog/${activeType}/top?skip=${skip}`;
+          const payload = await request(path);
+          if (requestId !== currentRequest) return;
+          const items = payload.metas || [];
+          renderCards(items, true);
+          skip += items.length;
+          setStatus(browseStatus, items.length ? `${visibleMetas.length} titles shown` : "No more titles.");
+          loadMore.hidden = items.length < 20;
+        } catch (error) {
+          if (requestId === currentRequest) setStatus(browseStatus, error.message, true);
+        } finally {
+          loadMore.disabled = false;
+          loadMore.textContent = "Load more";
+        }
+      });
+      document.getElementById("detail-back").addEventListener("click", () => {
+        currentRequest += 1;
+        detailView.hidden = true;
+        browseView.hidden = false;
+      });
+
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>

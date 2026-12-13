@@ -67,6 +67,21 @@ class WatchPartyApiTests(unittest.TestCase):
         self.assertEqual(result["playback"]["position"], 42.5)
         self.assertEqual(result["playback"]["sender"], "viewer-1")
 
+    def test_selection_accepts_vidrift_and_hindi_language(self):
+        response = self.post_event({
+            "room": self.room_id,
+            "type": "selection",
+            "server": "vidrift",
+            "season": 1,
+            "episode": 1,
+            "language": "hi",
+            "sender": "viewer-1",
+        })
+        self.assertEqual(response.status, 201)
+        events = self.get_events()["events"]
+        self.assertEqual(events[0]["server"], "vidrift")
+        self.assertEqual(events[0]["language"], "hi")
+
     def test_invalid_room_and_event_are_rejected(self):
         with self.assertRaises(urllib.error.HTTPError) as invalid_room:
             self.post_event({"room": "bad", "type": "chat", "name": "Guest", "text": "Hi"})

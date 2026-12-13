@@ -19,9 +19,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(BASE_DIR, "json")
 PARTY_ROOM_ID = re.compile(r"^[a-f0-9]{32}$")
 PARTY_SERVERS = {
-    'vidlink', 'rive', 'vidsrc-pro', 'vidsrc-icu', 'vidsrc-cc', 'vidsrc-xyz',
+    'vidrift', 'vidlink', 'rive', 'vidsrc-pro', 'vidsrc-icu', 'vidsrc-cc', 'vidsrc-xyz',
     'screenscape', 'smashystream', 'autoembed', 'multiembed', 'embedsu',
-    '2embed', 'moviesapi', 'hls'
+    '2embed', 'moviesapi', 'hls', 'cinepro'
 }
 PARTY_ROOM_TTL = 8 * 60 * 60
 PARTY_MAX_EVENTS = 200

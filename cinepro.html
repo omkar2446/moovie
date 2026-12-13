@@ -1,0 +1,2478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fetch and play movie and TV streaming sources, subtitles, and diagnostics from the CinePro Core OMSS API (core-main).">
+  <title>CinePro Core API | OxidelicStream</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #07080d;
+      --bg-panel: #10111b;
+      --bg-card: #141624;
+      --bg-input: #0b0c14;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --primary: #e63946;
+      --primary-hover: #f04855;
+      --amber: #f4a261;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --blue: #60a5fa;
+      --text-main: #f3f4f8;
+      --text-muted: #9a9db4;
+      --text-dim: #6b6e85;
+      --radius-sm: 9px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(ellipse 75% 42% at 18% -8%, rgba(230, 57, 70, 0.16) 0%, transparent 58%),
+        radial-gradient(ellipse 60% 35% at 88% 0%, rgba(244, 162, 97, 0.11) 0%, transparent 55%),
+        var(--bg-base);
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    [hidden] { display: none !important; }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px clamp(16px, 3.5vw, 48px) 64px;
+    }
+
+    .topline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .brand {
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+    .brand span { color: var(--primary); }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .nav-pill:hover {
+      border-color: var(--primary);
+      color: var(--text-main);
+      background: rgba(230, 57, 70, 0.1);
+    }
+
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--amber);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .intro {
+      max-width: 760px;
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 0.96rem;
+    }
+    .intro code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffd5c2;
+      font-size: 0.88em;
+    }
+
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .health-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+    }
+    .health-pill.is-online .health-dot {
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.6);
+    }
+    .health-pill.is-degraded .health-dot {
+      background: var(--yellow);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+    }
+    .health-pill.is-offline .health-dot {
+      background: var(--primary);
+      box-shadow: 0 0 12px rgba(230, 57, 70, 0.55);
+    }
+
+    .panel {
+      margin-bottom: 20px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(16, 17, 27, 0.92);
+    }
+
+    .panel-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 750;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .field label {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="search"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.22);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #d62839 100%);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #1b1d30;
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .config-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--amber);
+      color: var(--text-main);
+    }
+    .chip.active, .chip[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: rgba(230, 57, 70, 0.16);
+      color: #fff;
+    }
+    .chip.static { cursor: default; }
+    .chip.static:hover { border-color: var(--border); color: var(--text-muted); }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .checkbox-inline input { width: auto; accent-color: var(--primary); }
+
+    .health-details {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .health-details strong { color: var(--text-main); }
+
+    .setup-hint {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(244, 162, 97, 0.32);
+      background: rgba(244, 162, 97, 0.07);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #f5dccb;
+    }
+    .setup-hint pre {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #090a11;
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      overflow-x: auto;
+      font-size: 0.8rem;
+    }
+
+    .direct-fetch-grid {
+      display: grid;
+      grid-template-columns: 150px minmax(170px, 1fr) 110px 110px auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab[aria-pressed="true"], .tab.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .search-form {
+      display: flex;
+      flex: 1 1 320px;
+      max-width: 600px;
+      gap: 8px;
+    }
+
+    .status-line {
+      min-height: 22px;
+      margin: 10px 0 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .status-line.error { color: #fca5a5; }
+    .status-line.success { color: #86efac; }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      gap: 16px 14px;
+    }
+
+    .media-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card);
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .media-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .media-card-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .media-poster {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      background: #1b1d2e;
+    }
+    .media-copy {
+      display: block;
+      padding: 10px 11px 12px;
+    }
+    .media-title {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 750;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .media-sub {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Stream Workbench / Results */
+    .workbench {
+      margin-top: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .media-hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(120deg, rgba(16, 17, 27, 0.96), rgba(16, 17, 27, 0.88)), #121320;
+    }
+    .media-hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+    .media-hero-poster, .media-hero-info {
+      position: relative;
+      z-index: 1;
+    }
+    .media-hero-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #1c1e30;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+    .media-hero-info h2 {
+      margin: 4px 0 8px;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+    }
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      color: var(--amber);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .overview {
+      margin: 0 0 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      font-size: 0.9rem;
+      max-width: 820px;
+    }
+
+    .tv-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .tv-picker .field {
+      min-width: 130px;
+      max-width: 280px;
+    }
+
+    .player-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #0a0b12;
+    }
+    .player-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 70vh;
+      background: #040509;
+    }
+    .player-stage video,
+    .player-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 0.84rem;
+    }
+    .inpage-servers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: #0d0e17;
+    }
+    .inpage-servers-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+    .player-controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .player-controls-inline select {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+    }
+    .summary-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .summary-stats strong { color: var(--text-main); }
+
+    .source-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .source-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+    }
+    .source-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .source-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .source-provider {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+    .badge-quality { background: rgba(244, 162, 97, 0.18); color: var(--amber); }
+    .badge-type { background: rgba(96, 165, 250, 0.16); color: var(--blue); }
+    .badge-ok { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .badge-warn { background: rgba(251, 191, 36, 0.18); color: var(--yellow); }
+    .badge-err { background: rgba(230, 57, 70, 0.2); color: #fca5a5; }
+
+    .source-url {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      word-break: break-all;
+      max-height: 62px;
+      overflow: hidden;
+    }
+
+    .source-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .diag-list {
+      display: grid;
+      gap: 8px;
+    }
+    .diag-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.85rem;
+    }
+
+    .json-box {
+      margin: 0;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #090a11;
+      color: #d7dce8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      max-height: 460px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .provider-table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    td code {
+      font-size: 0.78rem;
+      color: #ffd5c2;
+    }
+
+    @media (max-width: 860px) {
+      .config-grid,
+      .direct-fetch-grid {
+        grid-template-columns: 1fr;
+      }
+      .media-hero {
+        grid-template-columns: 1fr;
+      }
+      .media-hero-poster {
+        max-width: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <a class="brand" href="/">OXIDELIC<span>STREAM</span></a>
+      <nav class="nav-links" aria-label="Page navigation">
+        <a class="nav-pill" href="/">Main Player</a>
+        <a class="nav-pill" href="/streamx.html">StreamX Catalogue</a>
+      </nav>
+    </div>
+
+    <header class="hero-head">
+      <div>
+        <div class="eyebrow">OMSS Backend Explorer · core-main</div>
+        <h1>CinePro Core API &amp; Stream Fetcher</h1>
+        <p class="intro">
+          Connects directly to your <code>core-main</code> (<code>@cinepro/core</code> / <code>@omss/framework</code>) backend to inspect health, fetch proxied <code>HLS</code> &amp; <code>MP4</code> streams, load subtitles, inspect provider diagnostics, and play videos in-browser.
+        </p>
+      </div>
+      <div class="health-pill is-offline" id="health-pill" role="status" aria-live="polite">
+        <span class="health-dot"></span>
+        <span id="health-pill-text">Not connected</span>
+      </div>
+    </header>
+
+    <!-- 1. Backend Connection & Health -->
+    <section class="panel" aria-labelledby="conn-heading">
+      <h2 class="panel-title" id="conn-heading">
+        <span>1. CinePro Core Backend Connection</span>
+        <button class="btn btn-secondary btn-sm" type="button" id="check-stremio-btn">Check Stremio Manifest</button>
+      </h2>
+
+      <form class="config-grid" id="api-config-form">
+        <div class="field">
+          <label for="api-base-url">CinePro Core OMSS Base URL</label>
+          <input id="api-base-url" type="url" autocomplete="url" value="http://localhost:3001" placeholder="http://localhost:3001">
+        </div>
+        <button class="btn btn-primary" type="submit">Save &amp; Check Health</button>
+        <button class="btn btn-secondary" type="button" id="toggle-tmdb-key-btn">TMDB Key</button>
+      </form>
+
+      <div class="config-meta">
+        <div class="chip-row">
+          <span>Presets:</span>
+          <button type="button" class="chip" data-preset-url="http://localhost:3001">localhost:3001 (with server.py)</button>
+          <button type="button" class="chip" data-preset-url="http://localhost:3000">localhost:3000 (standalone)</button>
+        </div>
+        <label class="checkbox-inline" title="Rewrite returned /v1/proxy URLs to use your configured CinePro Core base URL origin">
+          <input type="checkbox" id="rewrite-proxy-origin" checked>
+          Match proxy origin to API Base URL
+        </label>
+      </div>
+
+      <div id="tmdb-key-panel" hidden style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <form id="tmdb-key-form" style="display:flex; flex-wrap:wrap; gap:10px; align-items:end;">
+          <div class="field" style="flex:1 1 280px;">
+            <label for="tmdb-key-input">Optional Custom TMDB v3 API Key or v4 Read Access Token (falls back to built-in OxidelicStream keys)</label>
+            <input id="tmdb-key-input" type="text" placeholder="Paste TMDB v3 key or v4 JWT token (or leave empty)">
+          </div>
+          <button class="btn btn-secondary btn-sm" type="submit">Save TMDB Key</button>
+        </form>
+      </div>
+
+      <div class="health-details" id="health-details" hidden></div>
+      <div class="setup-hint" id="setup-hint" hidden>
+        <strong>CinePro Core is not responding at <span id="setup-hint-url"></span>.</strong>
+        To run <code>core-main</code> locally alongside <code>server.py</code> (which uses port 3000), create <code>core-main/.env</code> with a TMDB API key and run on port <code>3001</code>:
+        <pre>cd core-main
+copy .env.example .env
+# Edit core-main\.env -> set PORT=3001 and TMDB_API_KEY=your_key
+npm run dev</pre>
+      </div>
+    </section>
+
+    <!-- 2. Direct OMSS Fetch Bar -->
+    <section class="panel" aria-labelledby="direct-heading">
+      <h2 class="panel-title" id="direct-heading">
+        <span>2. Direct OMSS API Fire (TMDB ID)</span>
+        <span style="font-size:0.78rem; color:var(--text-muted); font-weight:500;">Hits <code>/v1/movies/{id}</code> or <code>/v1/tv/{id}/seasons/{s}/episodes/{e}</code></span>
+      </h2>
+      <form class="direct-fetch-grid" id="direct-fetch-form">
+        <div class="field">
+          <label for="direct-type">Media Type</label>
+          <select id="direct-type">
+            <option value="movie">Movie</option>
+            <option value="tv">TV Episode</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="direct-tmdb-id">TMDB ID (numeric)</label>
+          <input id="direct-tmdb-id" type="text" inputmode="numeric" pattern="\d+" placeholder="e.g. 155, 693134, 1399" value="155">
+        </div>
+        <div class="field" id="direct-season-wrap" hidden>
+          <label for="direct-season">Season</label>
+          <input id="direct-season" type="number" min="0" max="99" value="1">
+        </div>
+        <div class="field" id="direct-episode-wrap" hidden>
+          <label for="direct-episode">Episode</label>
+          <input id="direct-episode" type="number" min="1" max="9999" value="1">
+        </div>
+        <button class="btn btn-primary" type="submit" id="direct-fire-btn">Fetch Streams</button>
+      </form>
+      <div class="chip-row" style="margin-top:12px;">
+        <span style="font-size:0.78rem; color:var(--text-muted);">Quick test IDs:</span>
+        <button type="button" class="chip" data-sample-type="movie" data-sample-id="155">The Dark Knight (155)</button>
+        <button type="button" class="chip" data-sample-type="movie" data-sample-id="693134">Dune: Part Two (693134)</button>
+        <button type="button" class="chip" data-sample-type="movie" data-sample-id="27205">Inception (27205)</button>
+        <button type="button" class="chip" data-sample-type="tv" data-sample-id="1399" data-sample-s="1" data-sample-e="1">Game of Thrones S1E1 (1399)</button>
+        <button type="button" class="chip" data-sample-type="tv" data-sample-id="1396" data-sample-s="1" data-sample-e="1">Breaking Bad S1E1 (1396)</button>
+      </div>
+    </section>
+
+    <!-- 3. TMDB Search & Browse -->
+    <section class="panel" aria-labelledby="browse-heading">
+      <h2 class="panel-title" id="browse-heading">3. Browse or Search Movies &amp; TV (Pick Title to Fetch Streams)</h2>
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Catalogue media type">
+          <button type="button" class="tab" data-browse-type="movie" aria-pressed="true">Movies</button>
+          <button type="button" class="tab" data-browse-type="tv" aria-pressed="false">TV Series</button>
+        </div>
+        <div class="chip-row" role="group" aria-label="Catalogue feed">
+          <button type="button" class="chip active" data-feed="trending">Trending</button>
+          <button type="button" class="chip" data-feed="popular">Popular</button>
+          <button type="button" class="chip" data-feed="top_rated">Top Rated</button>
+        </div>
+        <form class="search-form" id="tmdb-search-form" role="search">
+          <input id="tmdb-search-input" type="search" placeholder="Search title (or paste numeric TMDB ID)..." aria-label="Search movies or TV series">
+          <button class="btn btn-secondary" type="submit">Search</button>
+        </form>
+      </div>
+      <p class="status-line" id="browse-status" role="status" aria-live="polite"></p>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </section>
+
+    <!-- 4. Active Fetch Workbench -->
+    <section class="workbench" id="workbench" hidden aria-live="polite">
+      <div class="media-hero" id="media-hero"></div>
+
+      <div class="player-card" id="player-card" hidden>
+        <div class="player-stage" id="player-stage">
+          <video id="stream-video" controls playsinline></video>
+          <iframe id="stream-iframe" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="inpage-servers" id="inpage-server-bar">
+          <span class="inpage-servers-label">Play on page:</span>
+          <button type="button" class="chip" data-inpage-server="cinepro">⚡ CinePro API</button>
+          <button type="button" class="chip" data-inpage-server="vidrift">🚀 VidRift</button>
+          <button type="button" class="chip" data-inpage-server="vidlink">🎬 Vidlink Pro</button>
+          <button type="button" class="chip" data-inpage-server="rive">🚀 Rive</button>
+          <button type="button" class="chip" data-inpage-server="vidsrc-cc">🌐 VidSrc v2</button>
+          <button type="button" class="chip" data-inpage-server="vidsrc-xyz">🍿 VidSrc XYZ</button>
+          <button type="button" class="chip" data-inpage-server="multiembed">✨ MultiEmbed</button>
+          <button type="button" class="chip" data-inpage-server="embedsu">💫 Embed.su</button>
+          <button type="button" class="chip" data-inpage-server="2embed">🎥 2Embed</button>
+          <button type="button" class="chip" data-inpage-server="moviesapi">🎬 MoviesAPI</button>
+        </div>
+        <div class="player-bar">
+          <div id="player-now-playing">Select a stream below to play.</div>
+          <div class="player-controls-inline">
+            <label for="hls-quality-select" id="hls-quality-label" hidden>Quality:
+              <select id="hls-quality-select"></select>
+            </label>
+            <label for="hls-audio-select" id="hls-audio-label" hidden>Audio:
+              <select id="hls-audio-select"></select>
+            </label>
+            <label for="subtitle-track-select" id="subtitle-track-label" hidden>Subtitles:
+              <select id="subtitle-track-select"></select>
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="stop-player-btn">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-strip" id="fetch-summary">
+        <div class="summary-stats" id="summary-stats"></div>
+        <div class="chip-row">
+          <a class="btn btn-primary btn-sm" id="stream-in-app-link" href="/" hidden>Stream in Main App</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="cancel-fetch-btn" hidden>Cancel Fetch</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-cache-btn" hidden>Refresh Cache &amp; Re-fetch</button>
+        </div>
+      </div>
+
+      <p class="status-line" id="fetch-status" role="status"></p>
+
+      <div class="panel" id="results-panel" style="margin-bottom:0;">
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="API Result Views">
+            <button type="button" class="tab active" data-result-tab="sources" aria-selected="true">Sources (<span id="count-sources">0</span>)</button>
+            <button type="button" class="tab" data-result-tab="subtitles" aria-selected="false">Subtitles (<span id="count-subtitles">0</span>)</button>
+            <button type="button" class="tab" data-result-tab="diagnostics" aria-selected="false">Diagnostics (<span id="count-diagnostics">0</span>)</button>
+            <button type="button" class="tab" data-result-tab="raw" aria-selected="false">Raw API JSON</button>
+          </div>
+          <div class="chip-row" id="source-filters">
+            <select id="filter-provider" aria-label="Filter by provider" style="width:auto; padding:7px 11px; font-size:0.82rem;">
+              <option value="all">All providers</option>
+            </select>
+            <select id="filter-type" aria-label="Filter by stream type" style="width:auto; padding:7px 11px; font-size:0.82rem;">
+              <option value="all">All formats</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tab-sources">
+          <div class="source-list" id="source-list"></div>
+        </div>
+        <div id="tab-subtitles" hidden>
+          <div class="source-list" id="subtitle-list"></div>
+        </div>
+        <div id="tab-diagnostics" hidden>
+          <div class="diag-list" id="diag-list"></div>
+        </div>
+        <div id="tab-raw" hidden>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <span id="raw-meta" style="font-size:0.82rem; color:var(--text-muted);"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="copy-raw-json-btn">Copy JSON</button>
+          </div>
+          <pre class="json-box" id="raw-json-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference: Providers Inside core-main -->
+    <section class="panel" style="margin-top:24px;" aria-labelledby="inventory-heading">
+      <h2 class="panel-title" id="inventory-heading">
+        <span>4. Discovered Modules Inside <code>core-main/src/providers/</code> (17 Total: 14 Enabled, 3 Disabled)</span>
+      </h2>
+      <div class="provider-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>ID</th>
+              <th>Status</th>
+              <th>Content Types</th>
+              <th>Upstream Base URL</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="provider-inventory-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_API_KEY = "screenscape_cinepro_api_base";
+      const STORAGE_REWRITE_KEY = "screenscape_cinepro_rewrite_proxy";
+      const STORAGE_TMDB_KEY = "screenscape_tmdb_key";
+      const DEFAULT_API_BASE = "http://localhost:3001";
+      const TMDB_BASES = ["https://api.themoviedb.org/3", "https://api.tmdb.org/3"];
+      const TMDB_IMG = "https://image.tmdb.org/t/p";
+      const BUILTIN_TMDB_KEYS = [
+        "4e44d9029b1270a757cddc766a1bcb63",
+        "c1531776412ff4f440026e6440c9d7da",
+        "84a821e25e1d52a7812f866412e8ec50",
+        "1b869b3f577d73775cf9607e1204f5f8"
+      ];
+
+      const CORE_PROVIDERS_INVENTORY = [
+        { name: "CineSu", id: "CineSu", enabled: true, types: "movies, tv", url: "https://cine.su", notes: "Direct HLS master manifest check" },
+        { name: "FshareTV", id: "fsharetv", enabled: true, types: "movies", url: "https://fsharetv.cc", notes: "Uses IMDb ID via TMDB mapping" },
+        { name: "Icefy", id: "Icefy", enabled: true, types: "movies, tv", url: "https://streams.icefy.top", notes: "Direct JSON stream endpoint" },
+        { name: "Peachify", id: "Peachify", enabled: true, types: "movies, tv", url: "https://peachify.top", notes: "6 sub-servers; AES-GCM decrypt" },
+        { name: "Popr", id: "popr", enabled: true, types: "movies, tv", url: "https://popr.ink", notes: "Multi-server MP4/HLS detection" },
+        { name: "MafiaEmbed", id: "streammafia", enabled: true, types: "movies, tv", url: "https://player.nhdapi.com", notes: "Session cookie + AES-256-GCM" },
+        { name: "Tulnex", id: "tulnex", enabled: true, types: "movies, tv", url: "https://api.tulnex.com", notes: "Fans out across 14 sub-servers" },
+        { name: "VidApi", id: "vidapi", enabled: true, types: "movies, tv", url: "https://vaplayer.ru", notes: "Streamdata JSON API" },
+        { name: "Videasy", id: "Videasy", enabled: true, types: "movies, tv", url: "https://api.videasy.net", notes: "6 active sub-servers; decryptor API" },
+        { name: "VidNest", id: "vidnest", enabled: true, types: "movies, tv", url: "https://vidnest.fun", notes: "10 sub-servers; custom base64" },
+        { name: "VidRock", id: "vidrock", enabled: true, types: "movies, tv", url: "https://vidrock.net/", notes: "AES-CBC encrypted IDs + subtitles" },
+        { name: "VidSrc", id: "vidsrc", enabled: true, types: "movies, tv", url: "https://vsembed.ru/", notes: "Multi-step iframe embed scraper" },
+        { name: "VidZee", id: "vidzee", enabled: true, types: "movies, tv", url: "https://core.vidzee.wtf", notes: "14 parallel servers; AES decrypt" },
+        { name: "VixSrc", id: "vixsrc", enabled: true, types: "movies, tv", url: "https://vixsrc.to", notes: "Tokenized HLS playlist parser" },
+        { name: "02MovieDownloader", id: "02moviedownloader", enabled: false, types: "movies, tv", url: "https://02moviedownloader.site", notes: "Disabled (Cloudflare Turnstile)" },
+        { name: "AnyEmbed", id: "anyembed", enabled: false, types: "movies, tv", url: "https://api.anyembed.xyz", notes: "Disabled (unstable upstream 403/500)" },
+        { name: "Fmovies4U", id: "fmovies4u", enabled: false, types: "movies, tv", url: "https://fmovies4u.com", notes: "Disabled (upstream broken)" }
+      ];
+
+      // Elements
+      const apiBaseInput = document.getElementById("api-base-url");
+      const rewriteProxyCheckbox = document.getElementById("rewrite-proxy-origin");
+      const healthPill = document.getElementById("health-pill");
+      const healthPillText = document.getElementById("health-pill-text");
+      const healthDetails = document.getElementById("health-details");
+      const setupHint = document.getElementById("setup-hint");
+      const setupHintUrl = document.getElementById("setup-hint-url");
+      const tmdbKeyPanel = document.getElementById("tmdb-key-panel");
+      const tmdbKeyInput = document.getElementById("tmdb-key-input");
+
+      const directTypeSelect = document.getElementById("direct-type");
+      const directTmdbInput = document.getElementById("direct-tmdb-id");
+      const directSeasonWrap = document.getElementById("direct-season-wrap");
+      const directEpisodeWrap = document.getElementById("direct-episode-wrap");
+      const directSeasonInput = document.getElementById("direct-season");
+      const directEpisodeInput = document.getElementById("direct-episode");
+
+      const browseStatus = document.getElementById("browse-status");
+      const catalogGrid = document.getElementById("catalog-grid");
+      const tmdbSearchInput = document.getElementById("tmdb-search-input");
+
+      const workbench = document.getElementById("workbench");
+      const mediaHero = document.getElementById("media-hero");
+      const playerCard = document.getElementById("player-card");
+      const streamVideo = document.getElementById("stream-video");
+      const streamIframe = document.getElementById("stream-iframe");
+      const playerNowPlaying = document.getElementById("player-now-playing");
+      const hlsQualityLabel = document.getElementById("hls-quality-label");
+      const hlsQualitySelect = document.getElementById("hls-quality-select");
+      const hlsAudioLabel = document.getElementById("hls-audio-label");
+      const hlsAudioSelect = document.getElementById("hls-audio-select");
+      const subtitleTrackLabel = document.getElementById("subtitle-track-label");
+      const subtitleTrackSelect = document.getElementById("subtitle-track-select");
+
+      const summaryStats = document.getElementById("summary-stats");
+      const streamInAppLink = document.getElementById("stream-in-app-link");
+      const cancelFetchBtn = document.getElementById("cancel-fetch-btn");
+      const refreshCacheBtn = document.getElementById("refresh-cache-btn");
+      const fetchStatus = document.getElementById("fetch-status");
+      const filterProvider = document.getElementById("filter-provider");
+      const filterType = document.getElementById("filter-type");
+      const sourceList = document.getElementById("source-list");
+      const subtitleList = document.getElementById("subtitle-list");
+      const diagList = document.getElementById("diag-list");
+      const rawMeta = document.getElementById("raw-meta");
+      const rawJsonBox = document.getElementById("raw-json-box");
+
+      let activeBrowseType = "movie";
+      let activeFeed = "trending";
+      let browseReqId = 0;
+      let fetchReqId = 0;
+      let activeFetchController = null;
+      let fetchElapsedTimer = null;
+      let hlsInstance = null;
+      let activeSubtitleBlobUrls = [];
+      let currentMedia = null;
+      let currentResponse = null;
+      let currentRequestUrl = "";
+      let activeSourceUrl = "";
+      let backendOnline = false;
+      let activeInpageServer = "vidrift";
+      let userPickedInpageServer = false;
+
+      // Load saved settings
+      try {
+        apiBaseInput.value = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_BASE;
+        const savedRewrite = localStorage.getItem(STORAGE_REWRITE_KEY);
+        rewriteProxyCheckbox.checked = savedRewrite === null ? true : savedRewrite === "true";
+        tmdbKeyInput.value = localStorage.getItem(STORAGE_TMDB_KEY) || "";
+      } catch {
+        apiBaseInput.value = DEFAULT_API_BASE;
+      }
+
+      function safeHttpUrl(value, base) {
+        if (typeof value !== "string" || !value.trim()) return "";
+        try {
+          const parsed = base ? new URL(value, base) : new URL(value);
+          return (parsed.protocol === "http:" || parsed.protocol === "https:") ? parsed.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function getApiBase() {
+        const raw = apiBaseInput.value.trim();
+        const parsed = new URL(raw);
+        if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
+          throw new Error("Enter a valid HTTP(S) base URL without query, fragment, or credentials.");
+        }
+        return parsed.href.replace(/\/+$/, "");
+      }
+
+      function normalizeProxyUrl(rawUrl) {
+        const clean = safeHttpUrl(rawUrl, getApiBase());
+        if (!clean) return "";
+        if (!rewriteProxyCheckbox.checked) return clean;
+        try {
+          const apiOrigin = new URL(getApiBase()).origin;
+          const parsed = new URL(clean);
+          if (parsed.pathname.startsWith("/v1/proxy") && parsed.origin !== apiOrigin) {
+            return `${apiOrigin}${parsed.pathname}${parsed.search}`;
+          }
+          return parsed.href;
+        } catch {
+          return clean;
+        }
+      }
+
+      function decodeProxyPayload(urlStr) {
+        try {
+          const parsed = new URL(urlStr);
+          const dataParam = parsed.searchParams.get("data");
+          if (!dataParam) return null;
+          const json = JSON.parse(decodeURIComponent(dataParam));
+          if (json && typeof json.url === "string") return json;
+        } catch {
+          return null;
+        }
+        return null;
+      }
+
+      function setLine(el, text, variant = "") {
+        el.textContent = text;
+        el.className = "status-line" + (variant ? ` ${variant}` : "");
+      }
+
+      function setHealthState(state, text) {
+        healthPill.className = `health-pill is-${state}`;
+        healthPillText.textContent = text;
+      }
+
+      function appendText(parent, tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.textContent = text;
+        parent.append(node);
+        return node;
+      }
+
+      // Render static 17-provider reference from core-main
+      function renderProviderInventory() {
+        const tbody = document.getElementById("provider-inventory-body");
+        tbody.replaceChildren();
+        for (const p of CORE_PROVIDERS_INVENTORY) {
+          const tr = document.createElement("tr");
+          const tdName = document.createElement("td");
+          const strong = document.createElement("strong");
+          strong.textContent = p.name;
+          tdName.append(strong);
+
+          const tdId = document.createElement("td");
+          appendText(tdId, "code", "", p.id);
+
+          const tdStatus = document.createElement("td");
+          appendText(tdStatus, "span", `badge ${p.enabled ? "badge-ok" : "badge-warn"}`, p.enabled ? "Enabled" : "Disabled");
+
+          const tdTypes = document.createElement("td");
+          tdTypes.textContent = p.types;
+
+          const tdUrl = document.createElement("td");
+          appendText(tdUrl, "code", "", p.url);
+
+          const tdNotes = document.createElement("td");
+          tdNotes.style.color = "var(--text-muted)";
+          tdNotes.textContent = p.notes;
+
+          tr.append(tdName, tdId, tdStatus, tdTypes, tdUrl, tdNotes);
+          tbody.append(tr);
+        }
+      }
+
+      async function checkHealth() {
+        let base;
+        try {
+          base = getApiBase();
+        } catch (err) {
+          setHealthState("offline", "Invalid URL");
+          healthDetails.hidden = true;
+          setupHint.hidden = true;
+          return null;
+        }
+
+        setHealthState("degraded", "Checking...");
+        setupHint.hidden = true;
+        try {
+          const started = performance.now();
+          const res = await fetch(`${base}/v1/health`, {
+            headers: { Accept: "application/json" }
+          });
+          const ms = Math.round(performance.now() - started);
+          const payload = await res.json();
+          if (!res.ok) throw new Error(payload?.error?.message || `HTTP ${res.status}`);
+
+          backendOnline = true;
+          const status = payload.status || "operational";
+          setHealthState(status === "operational" ? "online" : "degraded", `${payload.name || "CinePro"} v${payload.version || "1.0.0"} · ${status} (${ms}ms)`);
+
+          healthDetails.replaceChildren();
+          healthDetails.hidden = false;
+          const line1 = document.createElement("div");
+          line1.append(document.createTextNode("Spec: "));
+          appendText(line1, "strong", "", String(payload.spec || "omss").toUpperCase());
+          line1.append(document.createTextNode(" · Endpoints: " + Object.values(payload.endpoints || {}).join("  |  ")));
+          healthDetails.append(line1);
+          if (payload.note) {
+            const line2 = document.createElement("div");
+            line2.style.marginTop = "6px";
+            line2.textContent = payload.note;
+            healthDetails.append(line2);
+          }
+          return payload;
+        } catch (err) {
+          backendOnline = false;
+          setHealthState("offline", "Backend unreachable");
+          healthDetails.hidden = true;
+          setupHint.hidden = false;
+          setupHintUrl.textContent = base;
+          return null;
+        }
+      }
+
+      async function checkStremioManifest() {
+        let base;
+        try {
+          base = getApiBase();
+        } catch (err) {
+          alert(err.message);
+          return;
+        }
+        workbench.hidden = false;
+        setLine(fetchStatus, `Checking ${base}/stremio/manifest.json...`);
+        try {
+          const started = performance.now();
+          const res = await fetch(`${base}/stremio/manifest.json`, {
+            headers: { Accept: "application/json" }
+          });
+          const ms = Math.round(performance.now() - started);
+          const data = await res.json();
+          currentRequestUrl = `${base}/stremio/manifest.json`;
+          rawMeta.textContent = `GET ${currentRequestUrl} · HTTP ${res.status} · ${ms}ms`;
+          rawJsonBox.textContent = JSON.stringify(data, null, 2);
+          switchResultTab("raw");
+          if (!res.ok) {
+            setLine(fetchStatus, `Stremio addon is disabled on the backend (set STREMIO_ADDON=true in core-main/.env to enable).`, "error");
+          } else {
+            setLine(fetchStatus, `Stremio addon is active: ${data.name} (${data.id}). Manifest URL: ${currentRequestUrl}`, "success");
+          }
+        } catch (err) {
+          setLine(fetchStatus, `Could not reach ${base}/stremio/manifest.json: ${err.message}`, "error");
+        }
+      }
+
+      // TMDB Helper
+      async function fetchTmdb(endpoint, params = {}) {
+        let customKey = "";
+        try {
+          customKey = localStorage.getItem(STORAGE_TMDB_KEY) || "";
+        } catch {}
+        const keys = customKey.trim() ? [customKey.trim()] : BUILTIN_TMDB_KEYS;
+        let lastError = null;
+        for (const key of keys) {
+          for (const base of TMDB_BASES) {
+            try {
+              const isBearerToken = key.startsWith("eyJ") && key.split(".").length === 3;
+              const qs = new URLSearchParams(isBearerToken ? params : { api_key: key, ...params });
+              const headers = { Accept: "application/json" };
+              if (isBearerToken) headers.Authorization = `Bearer ${key}`;
+              const queryString = qs.toString();
+              const res = await fetch(`${base}${endpoint}${queryString ? `?${queryString}` : ""}`, { headers });
+              if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
+              return await res.json();
+            } catch (err) {
+              lastError = err;
+            }
+          }
+        }
+        throw lastError || new Error("TMDB request failed");
+      }
+
+      function tmdbImage(path, size) {
+        if (!path) return "";
+        return safeHttpUrl(path.startsWith("http") ? path : `${TMDB_IMG}/${size}${path}`);
+      }
+
+      function renderCatalog(items, type) {
+        catalogGrid.replaceChildren();
+        const valid = (items || []).filter(item => item && item.id && (item.title || item.name));
+        if (!valid.length) {
+          setLine(browseStatus, "No matching titles found.");
+          return;
+        }
+        for (const item of valid) {
+          const title = item.title || item.name || "Untitled";
+          const date = item.release_date || item.first_air_date || "";
+          const year = date ? date.slice(0, 4) : "—";
+          const rating = typeof item.vote_average === "number" && item.vote_average > 0 ? `★ ${item.vote_average.toFixed(1)}` : "";
+          const itemType = item.media_type === "tv" || type === "tv" ? "tv" : "movie";
+
+          const card = document.createElement("article");
+          card.className = "media-card";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "media-card-btn";
+          btn.setAttribute("aria-label", `Load ${title} (${itemType.toUpperCase()} TMDB #${item.id})`);
+
+          const img = document.createElement("img");
+          img.className = "media-poster";
+          img.loading = "lazy";
+          img.alt = `${title} poster`;
+          img.src = tmdbImage(item.poster_path, "w342") || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Crect width='200' height='300' fill='%231b1d2e'/%3E%3Ctext x='100' y='155' fill='%23888899' text-anchor='middle' font-size='15'%3ENo poster%3C/text%3E%3C/svg%3E";
+
+          const copy = document.createElement("span");
+          copy.className = "media-copy";
+          appendText(copy, "span", "media-title", title);
+          const sub = document.createElement("span");
+          sub.className = "media-sub";
+          appendText(sub, "span", "", `${year} · #${item.id}`);
+          appendText(sub, "span", "", rating);
+          copy.append(sub);
+
+          btn.append(img, copy);
+          btn.addEventListener("click", () => selectTitleAndFetch(itemType, String(item.id), item));
+          card.append(btn);
+          catalogGrid.append(card);
+        }
+      }
+
+      async function loadBrowseFeed() {
+        const reqId = ++browseReqId;
+        const type = activeBrowseType;
+        const endpoint = activeFeed === "trending" ? `/trending/${type}/day` : `/${type}/${activeFeed}`;
+        setLine(browseStatus, `Loading ${activeFeed.replace("_", " ")} ${type === "movie" ? "movies" : "TV series"} from TMDB...`);
+        try {
+          const data = await fetchTmdb(endpoint, { language: "en-US", page: "1" });
+          if (reqId !== browseReqId) return;
+          const items = data.results || [];
+          renderCatalog(items, type);
+          setLine(browseStatus, `Showing ${items.length} ${type === "movie" ? "movies" : "TV series"} — click any title to fetch OMSS streams.`);
+        } catch (err) {
+          if (reqId !== browseReqId) return;
+          setLine(browseStatus, `TMDB browse unavailable (${err.message}). You can still use Direct OMSS API Fire above with any numeric TMDB ID.`, "error");
+        }
+      }
+
+      async function searchTmdb(query) {
+        const reqId = ++browseReqId;
+        const trimmed = query.trim();
+        if (/^\d{1,12}$/.test(trimmed)) {
+          selectTitleAndFetch(activeBrowseType, trimmed);
+          return;
+        }
+        setLine(browseStatus, `Searching TMDB for "${trimmed}"...`);
+        try {
+          const data = await fetchTmdb(`/search/${activeBrowseType}`, { query: trimmed, include_adult: "false" });
+          if (reqId !== browseReqId) return;
+          const items = data.results || [];
+          renderCatalog(items, activeBrowseType);
+          setLine(browseStatus, items.length ? `Found ${items.length} results for "${trimmed}".` : `No results found for "${trimmed}".`);
+        } catch (err) {
+          if (reqId !== browseReqId) return;
+          setLine(browseStatus, `TMDB search failed: ${err.message}`, "error");
+        }
+      }
+
+      function buildInpageEmbedUrl(server, media) {
+        const id = encodeURIComponent(media.tmdbId);
+        const imdb = encodeURIComponent(media.imdbId || media.tmdbId);
+        const s = Number(media.season) || 1;
+        const e = Number(media.episode) || 1;
+        const isTv = media.type === "tv";
+        switch (server) {
+          case "vidrift":
+            return isTv
+              ? `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?brand=OxidelicStream&brandColor=e63946&autoplay=1`
+              : `https://embed.vidrift.net/embed/movie/${id}?brand=OxidelicStream&brandColor=e63946&autoplay=1`;
+          case "vidlink":
+            return isTv
+              ? `https://vidlink.pro/tv/${id}/${s}/${e}?primaryColor=e63946&autoplay=true`
+              : `https://vidlink.pro/movie/${id}?primaryColor=e63946&autoplay=true`;
+          case "rive":
+            return isTv
+              ? `https://watch.rivestream.app/embed?tmdb=${id}&season=${s}&episode=${e}`
+              : `https://watch.rivestream.app/embed?tmdb=${id}`;
+          case "vidsrc-cc":
+            return isTv
+              ? `https://vidsrc.cc/v2/embed/tv/${imdb}/${s}/${e}?autoPlay=true`
+              : `https://vidsrc.cc/v2/embed/movie/${imdb}?autoPlay=true`;
+          case "vidsrc-xyz":
+            return isTv
+              ? `https://vidsrc.xyz/embed/tv?imdb=${imdb}&season=${s}&episode=${e}`
+              : `https://vidsrc.xyz/embed/movie?imdb=${imdb}`;
+          case "multiembed":
+            return isTv
+              ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`
+              : `https://multiembed.mov/?video_id=${id}&tmdb=1`;
+          case "embedsu":
+            return isTv
+              ? `https://embed.su/embed/tv/${id}/${s}/${e}`
+              : `https://embed.su/embed/movie/${id}`;
+          case "2embed":
+            return isTv
+              ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
+              : `https://www.2embed.cc/embed/${id}`;
+          case "moviesapi":
+            return isTv
+              ? `https://moviesapi.club/tv/${id}-${s}-${e}`
+              : `https://moviesapi.club/movie/${id}`;
+          default:
+            return `https://vidlink.pro/movie/${id}?primaryColor=e63946&autoplay=true`;
+        }
+      }
+
+      function setInpageServerPill(server) {
+        activeInpageServer = server;
+        document.querySelectorAll("[data-inpage-server]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.inpageServer === server);
+        });
+      }
+
+      function playInpageEmbed(server, media = currentMedia) {
+        if (!media) return;
+        if (hlsInstance) {
+          hlsInstance.destroy();
+          hlsInstance = null;
+        }
+        clearSubtitleTracks();
+        hlsQualityLabel.hidden = true;
+        hlsAudioLabel.hidden = true;
+        activeSourceUrl = "";
+        playerCard.hidden = false;
+        setInpageServerPill(server);
+
+        streamVideo.pause();
+        streamVideo.removeAttribute("src");
+        streamVideo.load();
+        streamVideo.hidden = true;
+        streamIframe.hidden = false;
+        streamIframe.src = buildInpageEmbedUrl(server, media);
+
+        const labelMap = {
+          vidrift: "VidRift (Multi-Audio)",
+          vidlink: "Vidlink Pro",
+          rive: "Rive Stream",
+          "vidsrc-cc": "VidSrc v2",
+          "vidsrc-xyz": "VidSrc XYZ",
+          multiembed: "MultiEmbed",
+          embedsu: "Embed.su",
+          "2embed": "2Embed",
+          moviesapi: "MoviesAPI"
+        };
+        const epText = media.type === "tv" ? ` · S${media.season}E${media.episode}` : "";
+        playerNowPlaying.textContent = `Streaming ${media.title || `TMDB #${media.tmdbId}`}${epText} via ${labelMap[server] || server}`;
+        renderSources();
+      }
+
+      function buildMainAppUrl(media, opts = {}) {
+        const qs = new URLSearchParams();
+        qs.set("play", String(media.tmdbId));
+        qs.set("type", media.type === "tv" ? "tv" : "movie");
+        if (media.title) qs.set("title", media.title.slice(0, 120));
+        if (media.type === "tv") {
+          qs.set("season", String(Number(media.season) || 1));
+          qs.set("episode", String(Number(media.episode) || 1));
+        }
+        if (opts.server) qs.set("server", opts.server);
+        if (opts.streamUrl) qs.set("streamUrl", opts.streamUrl);
+        if (opts.streamType) qs.set("streamType", opts.streamType);
+        return `/?${qs.toString()}`;
+      }
+
+      function renderMediaHero(media) {
+        mediaHero.replaceChildren();
+        const backdropUrl = tmdbImage(media.backdrop_path, "w1280");
+        if (backdropUrl) {
+          const bg = document.createElement("img");
+          bg.className = "media-hero-bg";
+          bg.alt = "";
+          bg.src = backdropUrl;
+          mediaHero.append(bg);
+        }
+
+        const poster = document.createElement("img");
+        poster.className = "media-hero-poster";
+        poster.alt = `${media.title || "Media"} poster`;
+        poster.src = tmdbImage(media.poster_path, "w342") || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Crect width='200' height='300' fill='%231b1d2e'/%3E%3Ctext x='100' y='155' fill='%23888899' text-anchor='middle' font-size='15'%3ETMDB %23" + encodeURIComponent(media.tmdbId) + "%3C/text%3E%3C/svg%3E";
+        mediaHero.append(poster);
+
+        const info = document.createElement("div");
+        info.className = "media-hero-info";
+        appendText(info, "div", "eyebrow", `${media.type === "tv" ? "TV Series" : "Movie"} · TMDB #${media.tmdbId}`);
+        appendText(info, "h2", "", media.title || `TMDB #${media.tmdbId}`);
+
+        const facts = document.createElement("div");
+        facts.className = "facts";
+        const factItems = [
+          media.year,
+          media.runtime ? `${media.runtime} min` : "",
+          media.imdbId ? `IMDb ${media.imdbId}` : "",
+          media.rating ? `★ ${media.rating}` : "",
+          media.type === "tv" ? `S${media.season} E${media.episode}` : ""
+        ].filter(Boolean);
+        for (const f of factItems) appendText(facts, "span", "", f);
+        info.append(facts);
+
+        if (media.overview) {
+          appendText(info, "p", "overview", media.overview);
+        }
+
+        const heroActions = document.createElement("div");
+        heroActions.className = "chip-row";
+        heroActions.style.marginBottom = media.type === "tv" ? "12px" : "0";
+
+        const playHereBtn = document.createElement("button");
+        playHereBtn.type = "button";
+        playHereBtn.className = "btn btn-primary btn-sm";
+        playHereBtn.textContent = "Play on This Page";
+        playHereBtn.addEventListener("click", () => {
+          playerCard.hidden = false;
+          if (currentResponse?.sources?.length) {
+            const first = currentResponse.sources[0];
+            playSource(first, normalizeProxyUrl(first.url));
+          } else {
+            playInpageEmbed(activeInpageServer === "cinepro" ? "vidrift" : activeInpageServer, media);
+          }
+          playerCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        heroActions.append(playHereBtn);
+
+        const openMainBtn = document.createElement("a");
+        openMainBtn.className = "btn btn-secondary btn-sm";
+        openMainBtn.href = buildMainAppUrl(media);
+        openMainBtn.textContent = "Stream in Main App";
+        heroActions.append(openMainBtn);
+
+        const openCineProMainBtn = document.createElement("a");
+        openCineProMainBtn.className = "btn btn-secondary btn-sm";
+        openCineProMainBtn.href = buildMainAppUrl(media, { server: "cinepro" });
+        openCineProMainBtn.textContent = "Open in App (CinePro Server)";
+        heroActions.append(openCineProMainBtn);
+
+        info.append(heroActions);
+        if (streamInAppLink) {
+          streamInAppLink.href = buildMainAppUrl(media);
+          streamInAppLink.hidden = false;
+        }
+
+        if (media.type === "tv") {
+          const picker = document.createElement("div");
+          picker.className = "tv-picker";
+
+          const seasonField = document.createElement("div");
+          seasonField.className = "field";
+          const seasonLbl = document.createElement("label");
+          seasonLbl.htmlFor = "hero-season-select";
+          seasonLbl.textContent = "Season";
+          const seasonSel = document.createElement("select");
+          seasonSel.id = "hero-season-select";
+          const seasonsList = Array.isArray(media.seasonsList) && media.seasonsList.length
+            ? media.seasonsList.filter(s => s.season_number >= 0)
+            : Array.from({ length: Math.max(media.totalSeasons || 5, media.season) }, (_, i) => ({ season_number: i + 1, name: `Season ${i + 1}`, episode_count: 24 }));
+          for (const s of seasonsList) {
+            const opt = document.createElement("option");
+            opt.value = String(s.season_number);
+            opt.textContent = s.season_number === 0 ? "Specials (S0)" : `Season ${s.season_number}${s.episode_count ? ` (${s.episode_count} eps)` : ""}`;
+            if (Number(s.season_number) === Number(media.season)) opt.selected = true;
+            seasonSel.append(opt);
+          }
+          seasonField.append(seasonLbl, seasonSel);
+
+          const epField = document.createElement("div");
+          epField.className = "field";
+          const epLbl = document.createElement("label");
+          epLbl.htmlFor = "hero-episode-select";
+          epLbl.textContent = "Episode";
+          const epSel = document.createElement("select");
+          epSel.id = "hero-episode-select";
+          const selectedSeasonObj = seasonsList.find(s => Number(s.season_number) === Number(media.season));
+          const epCount = Math.max(selectedSeasonObj?.episode_count || 20, media.episode);
+          for (let e = 1; e <= epCount; e++) {
+            const opt = document.createElement("option");
+            opt.value = String(e);
+            const epMeta = media.episodesMap?.[e];
+            opt.textContent = epMeta ? `E${e}: ${epMeta.name}` : `Episode ${e}`;
+            if (e === Number(media.episode)) opt.selected = true;
+            epSel.append(opt);
+          }
+          epField.append(epLbl, epSel);
+
+          const goBtn = document.createElement("button");
+          goBtn.type = "button";
+          goBtn.className = "btn btn-primary";
+          goBtn.textContent = "Fetch Episode Streams";
+          goBtn.addEventListener("click", () => {
+            currentMedia.season = Number(seasonSel.value);
+            currentMedia.episode = Number(epSel.value);
+            directSeasonInput.value = String(currentMedia.season);
+            directEpisodeInput.value = String(currentMedia.episode);
+            userPickedInpageServer = false;
+            renderMediaHero(currentMedia);
+            playInpageEmbed(activeInpageServer === "cinepro" ? "vidrift" : activeInpageServer, currentMedia);
+            fetchOmssSources(currentMedia);
+          });
+
+          seasonSel.addEventListener("change", async () => {
+            currentMedia.season = Number(seasonSel.value);
+            currentMedia.episode = 1;
+            currentMedia.episodesMap = {};
+            try {
+              const sData = await fetchTmdb(`/tv/${encodeURIComponent(currentMedia.tmdbId)}/season/${currentMedia.season}`);
+              for (const ep of sData.episodes || []) {
+                currentMedia.episodesMap[ep.episode_number] = ep;
+              }
+            } catch {}
+            renderMediaHero(currentMedia);
+          });
+
+          picker.append(seasonField, epField, goBtn);
+          info.append(picker);
+        }
+
+        mediaHero.append(info);
+      }
+
+      async function selectTitleAndFetch(type, tmdbId, seedItem = null, season = 1, episode = 1) {
+        directTypeSelect.value = type;
+        toggleDirectTvInputs();
+        directTmdbInput.value = tmdbId;
+        directSeasonInput.value = String(season);
+        directEpisodeInput.value = String(episode);
+
+        workbench.hidden = false;
+        workbench.scrollIntoView({ behavior: "smooth", block: "start" });
+        userPickedInpageServer = false;
+
+        currentMedia = {
+          type,
+          tmdbId,
+          season,
+          episode,
+          title: seedItem ? (seedItem.title || seedItem.name) : `TMDB #${tmdbId}`,
+          year: seedItem ? (seedItem.release_date || seedItem.first_air_date || "").slice(0, 4) : "",
+          overview: seedItem?.overview || "",
+          poster_path: seedItem?.poster_path || "",
+          backdrop_path: seedItem?.backdrop_path || "",
+          rating: seedItem?.vote_average ? seedItem.vote_average.toFixed(1) : "",
+          imdbId: "",
+          totalSeasons: 5,
+          seasonsList: [],
+          episodesMap: {}
+        };
+        renderMediaHero(currentMedia);
+        playInpageEmbed(activeInpageServer === "cinepro" ? "vidrift" : activeInpageServer, currentMedia);
+
+        // Enrich metadata in parallel with OMSS fetch
+        const metaPromise = fetchTmdb(`/${type}/${encodeURIComponent(tmdbId)}`, { append_to_response: "external_ids" })
+          .then(async (details) => {
+            if (!currentMedia || currentMedia.tmdbId !== tmdbId || currentMedia.type !== type) return;
+            currentMedia.title = details.title || details.name || currentMedia.title;
+            currentMedia.year = (details.release_date || details.first_air_date || currentMedia.year || "").slice(0, 4);
+            currentMedia.overview = details.overview || currentMedia.overview;
+            currentMedia.poster_path = details.poster_path || currentMedia.poster_path;
+            currentMedia.backdrop_path = details.backdrop_path || currentMedia.backdrop_path;
+            currentMedia.runtime = details.runtime || (Array.isArray(details.episode_run_time) ? details.episode_run_time[0] : "");
+            currentMedia.imdbId = details.imdb_id || details.external_ids?.imdb_id || "";
+            currentMedia.rating = details.vote_average ? details.vote_average.toFixed(1) : currentMedia.rating;
+            currentMedia.totalSeasons = details.number_of_seasons || currentMedia.totalSeasons;
+            currentMedia.seasonsList = details.seasons || [];
+            if (type === "tv") {
+              try {
+                const sData = await fetchTmdb(`/tv/${encodeURIComponent(tmdbId)}/season/${currentMedia.season}`);
+                for (const ep of sData.episodes || []) {
+                  currentMedia.episodesMap[ep.episode_number] = ep;
+                }
+              } catch {}
+            }
+            renderMediaHero(currentMedia);
+          })
+          .catch(() => {});
+
+        await Promise.allSettled([metaPromise, fetchOmssSources(currentMedia)]);
+      }
+
+      async function fetchOmssSources(media) {
+        const reqId = ++fetchReqId;
+        if (activeFetchController) {
+          activeFetchController.abort();
+          activeFetchController = null;
+        }
+        if (fetchElapsedTimer) {
+          window.clearInterval(fetchElapsedTimer);
+          fetchElapsedTimer = null;
+        }
+
+        let base;
+        try {
+          base = getApiBase();
+        } catch (err) {
+          setLine(fetchStatus, err.message, "error");
+          return;
+        }
+
+        const endpointPath = media.type === "tv"
+          ? `/v1/tv/${encodeURIComponent(media.tmdbId)}/seasons/${Number(media.season)}/episodes/${Number(media.episode)}`
+          : `/v1/movies/${encodeURIComponent(media.tmdbId)}`;
+
+        currentRequestUrl = `${base}${endpointPath}`;
+        refreshCacheBtn.hidden = true;
+        cancelFetchBtn.hidden = false;
+        currentResponse = null;
+        sourceList.replaceChildren();
+        subtitleList.replaceChildren();
+        diagList.replaceChildren();
+        summaryStats.replaceChildren();
+
+        const controller = new AbortController();
+        activeFetchController = controller;
+        const started = performance.now();
+        const updateWaiting = () => {
+          const secs = Math.floor((performance.now() - started) / 1000);
+          setLine(fetchStatus, `Querying ${currentRequestUrl} across enabled CinePro Core providers... (${secs}s)`);
+        };
+        updateWaiting();
+        fetchElapsedTimer = window.setInterval(updateWaiting, 1000);
+
+        try {
+          const res = await fetch(currentRequestUrl, {
+            headers: { Accept: "application/json" },
+            signal: controller.signal
+          });
+          const ms = Math.round(performance.now() - started);
+          let data = null;
+          try {
+            data = await res.json();
+          } catch {
+            throw new Error(`Invalid non-JSON response (HTTP ${res.status})`);
+          }
+          if (reqId !== fetchReqId) return;
+
+          currentResponse = data;
+          rawMeta.textContent = `GET ${currentRequestUrl} · HTTP ${res.status} · ${ms}ms`;
+          rawJsonBox.textContent = JSON.stringify(data, null, 2);
+
+          if (!res.ok) {
+            const errCode = data?.error?.code || `HTTP_${res.status}`;
+            const errMsg = data?.error?.message || "Failed to fetch sources";
+            const trace = data?.traceId ? ` (traceId: ${data.traceId})` : "";
+            const checked = data?.error?.details?.providersChecked;
+            const checkedNote = checked ? ` · Checked ${checked} enabled provider(s)` : "";
+            setLine(fetchStatus, `${errCode}: ${errMsg}${checkedNote}${trace}`, "error");
+
+            const errDiags = [
+              {
+                severity: "error",
+                code: errCode,
+                message: errMsg + (checked ? ` (${checked} providers checked)` : "")
+              }
+            ];
+            if (errCode === "NO_SOURCES_AVAILABLE") {
+              errDiags.push({
+                severity: "info",
+                code: "DEBUG_TIP",
+                message: "Tip: Set INTERNAL_DEBUG=true in core-main/.env to bypass the 3s source URL check and inspect raw provider results & diagnostics."
+              });
+            }
+            updateCounts(0, 0, errDiags.length);
+            renderEmptyBoxes("No streams returned for this request.");
+            renderDiagnostics(errDiags);
+            return;
+          }
+
+          const sources = Array.isArray(data.sources) ? data.sources : [];
+          const subtitles = Array.isArray(data.subtitles) ? data.subtitles : [];
+          const diagnostics = Array.isArray(data.diagnostics) ? data.diagnostics : [];
+
+          updateCounts(sources.length, subtitles.length, diagnostics.length);
+          renderSummary(data, ms);
+          populateSourceFilters(sources);
+          renderSources();
+          renderSubtitles(subtitles);
+          renderDiagnostics(diagnostics);
+
+          refreshCacheBtn.hidden = !data.responseId;
+          setLine(
+            fetchStatus,
+            sources.length
+              ? `Fetched ${sources.length} playable source(s) and ${subtitles.length} subtitle(s) in ${ms}ms.`
+              : `Request succeeded in ${ms}ms, but 0 sources were returned.`,
+            sources.length ? "success" : ""
+          );
+          if (sources.length && !userPickedInpageServer) {
+            const firstUrl = normalizeProxyUrl(sources[0].url);
+            if (firstUrl) {
+              playSource(sources[0], firstUrl);
+            }
+          }
+        } catch (err) {
+          if (reqId !== fetchReqId) return;
+          if (err && err.name === "AbortError") {
+            setLine(fetchStatus, "Fetch cancelled.");
+            return;
+          }
+          setLine(fetchStatus, `Request failed (${err.message}). Verify CinePro Core is running at ${base} with a valid TMDB_API_KEY.`, "error");
+          rawMeta.textContent = `GET ${currentRequestUrl} · Network / CORS error`;
+          rawJsonBox.textContent = String(err.stack || err.message || err);
+          updateCounts(0, 0, 0);
+          renderEmptyBoxes("Backend connection failed.");
+        } finally {
+          if (reqId === fetchReqId) {
+            if (fetchElapsedTimer) {
+              window.clearInterval(fetchElapsedTimer);
+              fetchElapsedTimer = null;
+            }
+            if (activeFetchController === controller) {
+              activeFetchController = null;
+            }
+            cancelFetchBtn.hidden = true;
+          }
+        }
+      }
+
+      function updateCounts(srcCount, subCount, diagCount) {
+        document.getElementById("count-sources").textContent = String(srcCount);
+        document.getElementById("count-subtitles").textContent = String(subCount);
+        document.getElementById("count-diagnostics").textContent = String(diagCount);
+      }
+
+      function renderEmptyBoxes(msg) {
+        sourceList.replaceChildren();
+        subtitleList.replaceChildren();
+        diagList.replaceChildren();
+        appendText(sourceList, "p", "status-line", msg);
+        appendText(subtitleList, "p", "status-line", "No subtitles returned.");
+        appendText(diagList, "p", "status-line", "No diagnostics returned.");
+      }
+
+      function renderSummary(data, ms) {
+        summaryStats.replaceChildren();
+        const addStat = (label, val) => {
+          const span = document.createElement("span");
+          span.textContent = `${label}: `;
+          const strong = document.createElement("strong");
+          strong.textContent = String(val);
+          span.append(strong);
+          summaryStats.append(span);
+        };
+        addStat("Latency", `${ms}ms`);
+        addStat("Sources", (data.sources || []).length);
+        addStat("Subtitles", (data.subtitles || []).length);
+        addStat("Diagnostics", (data.diagnostics || []).length);
+        if (data.responseId) addStat("Response ID", data.responseId.slice(0, 12) + "…");
+        if (data.expiresAt) {
+          const exp = new Date(data.expiresAt);
+          if (!Number.isNaN(exp.getTime())) addStat("Cache Expires", exp.toLocaleTimeString());
+        }
+      }
+
+      function populateSourceFilters(sources) {
+        const prevProv = filterProvider.value;
+        const prevType = filterType.value;
+
+        const providerCounts = new Map();
+        const typeCounts = new Map();
+        for (const s of sources) {
+          const pName = s.provider?.name || s.provider?.id || "Unknown";
+          providerCounts.set(pName, (providerCounts.get(pName) || 0) + 1);
+          const tName = (s.type || "unknown").toLowerCase();
+          typeCounts.set(tName, (typeCounts.get(tName) || 0) + 1);
+        }
+
+        filterProvider.replaceChildren();
+        const optAllP = document.createElement("option");
+        optAllP.value = "all";
+        optAllP.textContent = `All providers (${sources.length})`;
+        filterProvider.append(optAllP);
+        for (const [name, count] of [...providerCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = `${name} (${count})`;
+          filterProvider.append(opt);
+        }
+        filterProvider.value = providerCounts.has(prevProv) ? prevProv : "all";
+
+        filterType.replaceChildren();
+        const optAllT = document.createElement("option");
+        optAllT.value = "all";
+        optAllT.textContent = "All formats";
+        filterType.append(optAllT);
+        for (const [t, count] of [...typeCounts.entries()].sort()) {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = `${t.toUpperCase()} (${count})`;
+          filterType.append(opt);
+        }
+        filterType.value = typeCounts.has(prevType) ? prevType : "all";
+      }
+
+      function renderSources() {
+        sourceList.replaceChildren();
+        const allSources = Array.isArray(currentResponse?.sources) ? currentResponse.sources : [];
+        const provFilter = filterProvider.value;
+        const typeFilter = filterType.value;
+        const filtered = allSources.filter(s => {
+          const pName = s.provider?.name || s.provider?.id || "Unknown";
+          const tName = (s.type || "unknown").toLowerCase();
+          return (provFilter === "all" || pName === provFilter) && (typeFilter === "all" || tName === typeFilter);
+        });
+
+        if (!filtered.length) {
+          appendText(sourceList, "p", "status-line", "No sources match the active filter.");
+          return;
+        }
+
+        for (const src of filtered) {
+          const playUrl = normalizeProxyUrl(src.url);
+          const decoded = decodeProxyPayload(src.url);
+          const upstreamUrl = safeHttpUrl(decoded?.url || "");
+
+          const card = document.createElement("article");
+          card.className = "source-card";
+          if (activeSourceUrl && activeSourceUrl === playUrl) card.classList.add("active");
+
+          const top = document.createElement("div");
+          top.className = "source-top";
+          appendText(top, "div", "source-provider", src.provider?.name || src.provider?.id || "Provider");
+
+          const badges = document.createElement("div");
+          badges.className = "badges";
+          appendText(badges, "span", "badge badge-quality", src.quality || "auto");
+          appendText(badges, "span", "badge badge-type", src.type || "hls");
+          top.append(badges);
+          card.append(top);
+
+          const audioRow = document.createElement("div");
+          audioRow.className = "badges";
+          const tracks = Array.isArray(src.audioTracks) ? src.audioTracks : [];
+          if (tracks.length) {
+            for (const tr of tracks) {
+              appendText(audioRow, "span", "badge", tr.label || tr.language || "Audio");
+            }
+          } else {
+            appendText(audioRow, "span", "badge", "Default audio");
+          }
+          card.append(audioRow);
+
+          const urlBox = document.createElement("div");
+          urlBox.className = "source-url";
+          urlBox.title = upstreamUrl || playUrl;
+          urlBox.textContent = upstreamUrl ? `Upstream: ${upstreamUrl}` : (playUrl || "Invalid URL");
+          card.append(urlBox);
+
+          const actions = document.createElement("div");
+          actions.className = "source-actions";
+
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "btn btn-primary btn-sm";
+          playBtn.textContent = "Play Stream";
+          playBtn.disabled = !playUrl;
+          playBtn.addEventListener("click", () => playSource(src, playUrl));
+          actions.append(playBtn);
+
+          if (playUrl && currentMedia) {
+            const appPlayLink = document.createElement("a");
+            appPlayLink.className = "btn btn-secondary btn-sm";
+            appPlayLink.href = buildMainAppUrl(currentMedia, {
+              server: String(src.type || "").toLowerCase() === "embed" ? "cinepro" : "hls",
+              streamUrl: playUrl,
+              streamType: src.type || "hls"
+            });
+            appPlayLink.textContent = "Play in Main App";
+            actions.append(appPlayLink);
+          }
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn btn-secondary btn-sm";
+          copyBtn.textContent = "Copy Proxy URL";
+          copyBtn.disabled = !playUrl;
+          copyBtn.addEventListener("click", () => copyText(playUrl, copyBtn, "Copied!"));
+          actions.append(copyBtn);
+
+          if (upstreamUrl) {
+            const copyUpBtn = document.createElement("button");
+            copyUpBtn.type = "button";
+            copyUpBtn.className = "btn btn-secondary btn-sm";
+            copyUpBtn.textContent = "Copy Direct URL";
+            copyUpBtn.addEventListener("click", () => copyText(upstreamUrl, copyUpBtn, "Copied!"));
+            actions.append(copyUpBtn);
+          }
+
+          if (playUrl) {
+            const openLink = document.createElement("a");
+            openLink.className = "btn btn-secondary btn-sm";
+            openLink.href = playUrl;
+            openLink.target = "_blank";
+            openLink.rel = "noopener noreferrer";
+            openLink.textContent = "Open";
+            actions.append(openLink);
+          }
+
+          card.append(actions);
+          sourceList.append(card);
+        }
+      }
+
+      function renderSubtitles(subtitles) {
+        subtitleList.replaceChildren();
+        if (!subtitles.length) {
+          appendText(subtitleList, "p", "status-line", "No subtitles returned by providers for this title.");
+          return;
+        }
+        for (const sub of subtitles) {
+          const subUrl = normalizeProxyUrl(sub.url);
+          const card = document.createElement("article");
+          card.className = "source-card";
+
+          const top = document.createElement("div");
+          top.className = "source-top";
+          appendText(top, "div", "source-provider", sub.label || "Subtitle");
+          appendText(top, "span", "badge badge-type", sub.format || "vtt");
+          card.append(top);
+
+          const urlBox = document.createElement("div");
+          urlBox.className = "source-url";
+          urlBox.textContent = subUrl || "Invalid subtitle URL";
+          card.append(urlBox);
+
+          const actions = document.createElement("div");
+          actions.className = "source-actions";
+          if (subUrl) {
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "btn btn-secondary btn-sm";
+            copyBtn.textContent = "Copy URL";
+            copyBtn.addEventListener("click", () => copyText(subUrl, copyBtn, "Copied!"));
+            actions.append(copyBtn);
+
+            const openLink = document.createElement("a");
+            openLink.className = "btn btn-secondary btn-sm";
+            openLink.href = subUrl;
+            openLink.target = "_blank";
+            openLink.rel = "noopener noreferrer";
+            openLink.textContent = "Download / Open";
+            actions.append(openLink);
+          }
+          card.append(actions);
+          subtitleList.append(card);
+        }
+      }
+
+      function renderDiagnostics(diagnostics) {
+        diagList.replaceChildren();
+        if (!diagnostics.length) {
+          appendText(diagList, "p", "status-line", "No diagnostics reported (clean scrape).");
+          return;
+        }
+        for (const diag of diagnostics) {
+          const item = document.createElement("div");
+          item.className = "diag-item";
+          const sev = (diag.severity || "info").toLowerCase();
+          const badgeClass = sev === "error" ? "badge-err" : sev === "warning" ? "badge-warn" : "badge-type";
+          appendText(item, "span", `badge ${badgeClass}`, sev);
+          appendText(item, "span", "badge", diag.code || "DIAGNOSTIC");
+          appendText(item, "span", "", diag.message || "");
+          diagList.append(item);
+        }
+      }
+
+      function srtToVtt(srtText) {
+        const normalized = srtText.replace(/\r\n?/g, "\n").trim();
+        const converted = normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+        return `WEBVTT\n\n${converted}\n`;
+      }
+
+      function clearSubtitleTracks() {
+        for (const track of streamVideo.querySelectorAll("track")) {
+          track.remove();
+        }
+        for (const blobUrl of activeSubtitleBlobUrls) {
+          URL.revokeObjectURL(blobUrl);
+        }
+        activeSubtitleBlobUrls = [];
+        subtitleTrackSelect.replaceChildren();
+        subtitleTrackLabel.hidden = true;
+      }
+
+      async function attachSubtitlesToVideo(subtitles) {
+        clearSubtitleTracks();
+        if (!Array.isArray(subtitles) || !subtitles.length) return;
+
+        const offOpt = document.createElement("option");
+        offOpt.value = "-1";
+        offOpt.textContent = "Off";
+        subtitleTrackSelect.append(offOpt);
+
+        const supported = subtitles.filter(s => ["vtt", "srt"].includes((s.format || "").toLowerCase()));
+        const results = await Promise.allSettled(
+          supported.slice(0, 12).map(async (sub, idx) => {
+            const url = normalizeProxyUrl(sub.url);
+            if (!url) return null;
+            const res = await fetch(url);
+            if (!res.ok) return null;
+            let text = await res.text();
+            if ((sub.format || "").toLowerCase() === "srt" || !text.trimStart().startsWith("WEBVTT")) {
+              text = srtToVtt(text);
+            }
+            const blobUrl = URL.createObjectURL(new Blob([text], { type: "text/vtt" }));
+            activeSubtitleBlobUrls.push(blobUrl);
+            return { sub, blobUrl, idx };
+          })
+        );
+
+        let attachedCount = 0;
+        for (const item of results) {
+          if (item.status !== "fulfilled" || !item.value) continue;
+          const { sub, blobUrl } = item.value;
+          const trackEl = document.createElement("track");
+          trackEl.kind = "subtitles";
+          trackEl.label = sub.label || `Track ${attachedCount + 1}`;
+          trackEl.srclang = (sub.label || "en").slice(0, 2).toLowerCase();
+          trackEl.src = blobUrl;
+          streamVideo.append(trackEl);
+
+          const opt = document.createElement("option");
+          opt.value = String(attachedCount);
+          opt.textContent = `${trackEl.label} (${(sub.format || "vtt").toUpperCase()})`;
+          subtitleTrackSelect.append(opt);
+          attachedCount++;
+        }
+
+        if (attachedCount > 0) {
+          subtitleTrackLabel.hidden = false;
+          subtitleTrackSelect.onchange = () => {
+            const selectedIdx = Number(subtitleTrackSelect.value);
+            const tracks = streamVideo.textTracks;
+            for (let i = 0; i < tracks.length; i++) {
+              tracks[i].mode = i === selectedIdx ? "showing" : "disabled";
+            }
+          };
+        }
+      }
+
+      function stopPlayer() {
+        if (hlsInstance) {
+          hlsInstance.destroy();
+          hlsInstance = null;
+        }
+        streamVideo.pause();
+        streamVideo.removeAttribute("src");
+        streamVideo.load();
+        streamIframe.src = "about:blank";
+        streamIframe.hidden = true;
+        streamVideo.hidden = false;
+        hlsQualityLabel.hidden = true;
+        hlsAudioLabel.hidden = true;
+        clearSubtitleTracks();
+        activeSourceUrl = "";
+        playerCard.hidden = true;
+        renderSources();
+      }
+
+      async function playSource(source, playUrl) {
+        if (!playUrl) return;
+        activeSourceUrl = playUrl;
+        playerCard.hidden = false;
+        renderSources();
+        playerCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        if (hlsInstance) {
+          hlsInstance.destroy();
+          hlsInstance = null;
+        }
+        hlsQualityLabel.hidden = true;
+        hlsAudioLabel.hidden = true;
+
+        const providerName = source.provider?.name || source.provider?.id || "Provider";
+        const type = (source.type || "hls").toLowerCase();
+        playerNowPlaying.textContent = `Playing ${providerName} · ${source.quality || "auto"} · ${type.toUpperCase()}`;
+
+        if (type === "embed") {
+          streamVideo.pause();
+          streamVideo.hidden = true;
+          streamIframe.hidden = false;
+          streamIframe.src = playUrl;
+          return;
+        }
+
+        streamIframe.src = "about:blank";
+        streamIframe.hidden = true;
+        streamVideo.hidden = false;
+
+        const decoded = decodeProxyPayload(source.url);
+        const looksLikeHls = type === "hls" || /\.m3u8(\?|$)/i.test(decoded?.url || "");
+
+        if (looksLikeHls && typeof Hls !== "undefined" && Hls.isSupported()) {
+          hlsInstance = new Hls({ enableWorker: true });
+          hlsInstance.loadSource(playUrl);
+          hlsInstance.attachMedia(streamVideo);
+
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            if (hlsInstance.levels && hlsInstance.levels.length > 1) {
+              hlsQualitySelect.replaceChildren();
+              const autoOpt = document.createElement("option");
+              autoOpt.value = "-1";
+              autoOpt.textContent = "Auto";
+              hlsQualitySelect.append(autoOpt);
+              hlsInstance.levels.forEach((lvl, idx) => {
+                const opt = document.createElement("option");
+                opt.value = String(idx);
+                opt.textContent = lvl.height ? `${lvl.height}p` : `${Math.round(lvl.bitrate / 1000)} kbps`;
+                hlsQualitySelect.append(opt);
+              });
+              hlsQualitySelect.onchange = () => {
+                if (hlsInstance) hlsInstance.currentLevel = Number(hlsQualitySelect.value);
+              };
+              hlsQualityLabel.hidden = false;
+            }
+            streamVideo.play().catch(() => {});
+          });
+
+          hlsInstance.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => {
+            if (!hlsInstance || !hlsInstance.audioTracks || hlsInstance.audioTracks.length <= 1) return;
+            hlsAudioSelect.replaceChildren();
+            hlsInstance.audioTracks.forEach((tr, idx) => {
+              const opt = document.createElement("option");
+              opt.value = String(idx);
+              opt.textContent = tr.name || tr.lang || `Audio ${idx + 1}`;
+              if (tr.id === hlsInstance.audioTrack) opt.selected = true;
+              hlsAudioSelect.append(opt);
+            });
+            hlsAudioSelect.onchange = () => {
+              if (hlsInstance) hlsInstance.audioTrack = Number(hlsAudioSelect.value);
+            };
+            hlsAudioLabel.hidden = false;
+          });
+
+          hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
+            if (data.fatal) {
+              playerNowPlaying.textContent = `HLS playback error (${data.details}) from ${providerName}. Try another source below.`;
+            }
+          });
+        } else {
+          streamVideo.src = playUrl;
+          streamVideo.play().catch(() => {});
+        }
+
+        attachSubtitlesToVideo(currentResponse?.subtitles || []);
+      }
+
+      async function copyText(text, btn, doneLabel) {
+        try {
+          await navigator.clipboard.writeText(text);
+          const old = btn.textContent;
+          btn.textContent = doneLabel;
+          window.setTimeout(() => { btn.textContent = old; }, 1400);
+        } catch {
+          prompt("Copy URL:", text);
+        }
+      }
+
+      function switchResultTab(tabName) {
+        document.querySelectorAll("[data-result-tab]").forEach(btn => {
+          const active = btn.dataset.resultTab === tabName;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+        document.getElementById("tab-sources").hidden = tabName !== "sources";
+        document.getElementById("tab-subtitles").hidden = tabName !== "subtitles";
+        document.getElementById("tab-diagnostics").hidden = tabName !== "diagnostics";
+        document.getElementById("tab-raw").hidden = tabName !== "raw";
+        document.getElementById("source-filters").hidden = tabName !== "sources";
+      }
+
+      function toggleDirectTvInputs() {
+        const isTv = directTypeSelect.value === "tv";
+        directSeasonWrap.hidden = !isTv;
+        directEpisodeWrap.hidden = !isTv;
+      }
+
+      // Event wiring
+      document.getElementById("api-config-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const base = getApiBase();
+          localStorage.setItem(STORAGE_API_KEY, base);
+          apiBaseInput.value = base;
+          await checkHealth();
+        } catch (err) {
+          setHealthState("offline", "Invalid URL");
+          alert(err.message);
+        }
+      });
+
+      document.querySelectorAll("[data-preset-url]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          apiBaseInput.value = btn.dataset.presetUrl;
+          try {
+            localStorage.setItem(STORAGE_API_KEY, getApiBase());
+          } catch {}
+          await checkHealth();
+        });
+      });
+
+      rewriteProxyCheckbox.addEventListener("change", () => {
+        try {
+          localStorage.setItem(STORAGE_REWRITE_KEY, String(rewriteProxyCheckbox.checked));
+        } catch {}
+        if (currentResponse) renderSources();
+      });
+
+      document.getElementById("toggle-tmdb-key-btn").addEventListener("click", () => {
+        tmdbKeyPanel.hidden = !tmdbKeyPanel.hidden;
+      });
+
+      document.getElementById("tmdb-key-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const key = tmdbKeyInput.value.trim();
+        try {
+          if (key) localStorage.setItem(STORAGE_TMDB_KEY, key);
+          else localStorage.removeItem(STORAGE_TMDB_KEY);
+        } catch {}
+        tmdbKeyPanel.hidden = true;
+        loadBrowseFeed();
+      });
+
+      document.getElementById("check-stremio-btn").addEventListener("click", checkStremioManifest);
+
+      directTypeSelect.addEventListener("change", toggleDirectTvInputs);
+
+      document.getElementById("direct-fetch-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = directTmdbInput.value.trim();
+        if (!/^\d{1,20}$/.test(id)) {
+          alert("Enter a numeric TMDB ID (for example: 155 or 1399).");
+          directTmdbInput.focus();
+          return;
+        }
+        const type = directTypeSelect.value === "tv" ? "tv" : "movie";
+        const s = Number(directSeasonInput.value) || 1;
+        const ep = Number(directEpisodeInput.value) || 1;
+        selectTitleAndFetch(type, id, null, s, ep);
+      });
+
+      document.querySelectorAll("[data-sample-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const type = btn.dataset.sampleType;
+          const id = btn.dataset.sampleId;
+          const s = Number(btn.dataset.sampleS || 1);
+          const ep = Number(btn.dataset.sampleE || 1);
+          selectTitleAndFetch(type, id, null, s, ep);
+        });
+      });
+
+      document.querySelectorAll("[data-browse-type]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeBrowseType = btn.dataset.browseType;
+          document.querySelectorAll("[data-browse-type]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          const q = tmdbSearchInput.value.trim();
+          if (q) searchTmdb(q);
+          else loadBrowseFeed();
+        });
+      });
+
+      document.querySelectorAll("[data-feed]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeFeed = btn.dataset.feed;
+          document.querySelectorAll("[data-feed]").forEach(b => b.classList.toggle("active", b === btn));
+          tmdbSearchInput.value = "";
+          loadBrowseFeed();
+        });
+      });
+
+      document.getElementById("tmdb-search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = tmdbSearchInput.value.trim();
+        if (!q) {
+          loadBrowseFeed();
+          return;
+        }
+        searchTmdb(q);
+      });
+
+      document.querySelectorAll("[data-result-tab]").forEach(btn => {
+        btn.addEventListener("click", () => switchResultTab(btn.dataset.resultTab));
+      });
+
+      filterProvider.addEventListener("change", renderSources);
+      filterType.addEventListener("change", renderSources);
+      document.getElementById("stop-player-btn").addEventListener("click", stopPlayer);
+
+      document.getElementById("copy-raw-json-btn").addEventListener("click", (e) => {
+        if (!rawJsonBox.textContent) return;
+        copyText(rawJsonBox.textContent, e.currentTarget, "Copied JSON!");
+      });
+
+      cancelFetchBtn.addEventListener("click", () => {
+        if (activeFetchController) {
+          activeFetchController.abort();
+        }
+      });
+
+      refreshCacheBtn.addEventListener("click", async () => {
+        if (!currentResponse?.responseId || !currentMedia) return;
+        let base;
+        try { base = getApiBase(); } catch { return; }
+        refreshCacheBtn.disabled = true;
+        setLine(fetchStatus, `Clearing cache for responseId ${currentResponse.responseId}...`);
+        try {
+          const res = await fetch(`${base}/v1/refresh/${encodeURIComponent(currentResponse.responseId)}`, {
+            headers: { Accept: "application/json" }
+          });
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody?.error?.message || `HTTP ${res.status}`);
+          }
+          await fetchOmssSources(currentMedia);
+        } catch (err) {
+          setLine(fetchStatus, `Refresh failed: ${err.message}`, "error");
+        } finally {
+          refreshCacheBtn.disabled = false;
+        }
+      });
+
+      // Boot
+      toggleDirectTvInputs();
+      renderProviderInventory();
+      checkHealth();
+      loadBrowseFeed();
+    })();
+  </script>
+</body>
+</html>

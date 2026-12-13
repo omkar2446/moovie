@@ -3,54 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OxidelicStream — Watch Movies & TV Online</title>
-  <meta name="description" content="OxidelicStream Official Web Streaming Platform - Stream movies, TV shows, and anime online powered by TMDB and 40+ content providers.">
-  <meta name="theme-color" content="#e63946">
+  <title>Shro — Movies &amp; TV</title>
+  <meta name="description" content="Shro — discover and watch movies, TV series, and curated collections.">
+  <meta name="theme-color" content="#e50914">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- HLS.js for direct .m3u8 stream playback -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
 
     <style>
     :root {
-      --bg-base: #0a0a0f;
-      --bg-sidebar: #0b0b12;
-      --bg-card: #12121b;
-      --bg-card-hover: #191924;
-      --bg-input: #14141e;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(230, 57, 70, 0.45);
-      --primary: #e63946;
-      --primary-hover: #c62836;
-      --primary-gradient: linear-gradient(135deg, #e63946 0%, #f4a261 100%);
-      --accent: #e63946;
-      --accent2: #f4a261;
-      --glow-red: rgba(230, 57, 70, 0.35);
-      --glow-gold: rgba(244, 162, 97, 0.3);
-      --tmdb-color: #f4a261;
-      --tmdb-gradient: linear-gradient(135deg, #f4a261 0%, #e63946 100%);
-      --accent-pink: #e63946;
-      --text-main: #f0f0f5;
-      --text-muted: #8888a0;
-      --text-dim: #5c5c70;
-      --sidebar-width: 250px;
-      --radius-sm: 8px;
+      color-scheme: dark;
+      --bg-base: #0b0b0f;
+      --bg-sidebar: rgba(11, 11, 15, 0.97);
+      --bg-card: #17171d;
+      --bg-card-hover: #22222b;
+      --bg-input: #111116;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-accent: rgba(229, 9, 20, 0.5);
+      --primary: #e50914;
+      --primary-hover: #b3070f;
+      --primary-gradient: linear-gradient(135deg, #e50914 0%, #b3070f 100%);
+      --accent: #e50914;
+      --accent2: #e50914;
+      --glow-red: rgba(229, 9, 20, 0.4);
+      --glow-gold: rgba(229, 9, 20, 0.28);
+      --tmdb-color: #e50914;
+      --tmdb-gradient: linear-gradient(135deg, #e50914 0%, #b3070f 100%);
+      --accent-pink: #e50914;
+      --text-main: #f3f4f8;
+      --text-muted: #9496ad;
+      --text-dim: #666880;
+      --sidebar-width: 252px;
+      --radius-sm: 9px;
       --radius-md: 14px;
       --radius-lg: 20px;
       --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.85);
       --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5);
-      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: 'DM Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 80% 40% at 20% 10%, rgba(230, 57, 70, 0.07) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 30% at 80% 80%, rgba(124, 58, 237, 0.05) 0%, transparent 60%);
+        radial-gradient(ellipse 75% 42% at 18% 6%, rgba(229, 9, 20, 0.09) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 32% at 84% 85%, rgba(229, 9, 20, 0.05) 0%, transparent 62%);
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
@@ -62,11 +63,19 @@
     a { color: inherit; text-decoration: none; }
     button, input, select { font: inherit; outline: none; border: none; }
     button { cursor: pointer; }
+    select, select option { background-color: #12131f; color: var(--text-main); }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
 
-    /* Custom Scrollbar - Oxidelic style */
+    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(230, 57, 70, 0.4); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(229, 9, 20, 0.4); border-radius: 10px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
     /* Layout */
@@ -81,6 +90,8 @@
     .sidebar {
       width: var(--sidebar-width);
       background-color: var(--bg-sidebar);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-right: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       flex-direction: column;
@@ -92,6 +103,19 @@
       transition: var(--transition);
       overflow-y: auto;
       padding: 24px 16px 20px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(3, 4, 8, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
     }
 
     .brand {
@@ -118,8 +142,8 @@
     .brand-title {
       font-family: 'Bebas Neue', cursive;
       font-size: 24px;
-      letter-spacing: 2px;
-      color: #fff;
+      letter-spacing: 3px;
+      color: var(--primary);
       line-height: 1;
     }
 
@@ -168,9 +192,9 @@
 
     .nav-link.active {
       color: #fff;
-      background: linear-gradient(135deg, rgba(230, 57, 70, 0.24) 0%, rgba(230, 57, 70, 0.08) 100%);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.24) 0%, rgba(229, 9, 20, 0.08) 100%);
       border-left: 3px solid var(--primary);
-      box-shadow: 0 0 16px rgba(230, 57, 70, 0.15);
+      box-shadow: 0 0 16px rgba(229, 9, 20, 0.15);
       padding-left: 11px;
     }
 
@@ -189,14 +213,14 @@
     .nav-link.active svg {
       opacity: 1;
       color: var(--primary);
-      filter: drop-shadow(0 0 8px rgba(230, 57, 70, 0.6));
+      filter: drop-shadow(0 0 8px rgba(229, 9, 20, 0.6));
     }
 
     .badge-pill {
       font-size: 10px;
-      background: rgba(230, 57, 70, 0.18);
+      background: rgba(229, 9, 20, 0.18);
       color: var(--primary);
-      border: 1px solid rgba(230, 57, 70, 0.35);
+      border: 1px solid rgba(229, 9, 20, 0.35);
       padding: 2px 7px;
       border-radius: 20px;
       margin-left: auto;
@@ -207,8 +231,8 @@
     .tmdb-badge-sidebar {
       margin: 16px 8px 0;
       padding: 12px;
-      background: rgba(244, 162, 97, 0.08);
-      border: 1px solid rgba(244, 162, 97, 0.25);
+      background: rgba(229, 9, 20, 0.08);
+      border: 1px solid rgba(229, 9, 20, 0.25);
       border-radius: var(--radius-sm);
       display: flex;
       flex-direction: column;
@@ -271,7 +295,7 @@
       background: rgba(10, 10, 16, 0.78);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(230, 57, 70, 0.12);
+      border-bottom: 1px solid rgba(229, 9, 20, 0.12);
       box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
       padding: 14px 32px;
       display: flex;
@@ -285,7 +309,7 @@
       position: absolute;
       bottom: 0; left: 0; right: 0;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(230, 57, 70, 0.45) 30%, rgba(244, 162, 97, 0.45) 70%, transparent);
+      background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.45) 30%, rgba(229, 9, 20, 0.45) 70%, transparent);
       pointer-events: none;
     }
 
@@ -328,9 +352,9 @@
     }
 
     .search-input:focus {
-      border-color: rgba(230, 57, 70, 0.6);
+      border-color: rgba(229, 9, 20, 0.6);
       background-color: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.15);
     }
 
     .search-input::placeholder {
@@ -350,6 +374,27 @@
 
     .search-clear:hover { color: var(--text-main); }
 
+    .search-kbd {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+
+    .search-input:focus + .search-clear + .search-kbd,
+    .search-input:not(:placeholder-shown) + .search-clear + .search-kbd {
+      opacity: 0;
+    }
+
     .topbar-actions {
       display: flex;
       align-items: center;
@@ -360,8 +405,8 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(244, 162, 97, 0.12);
-      border: 1px solid rgba(244, 162, 97, 0.35);
+      background: rgba(229, 9, 20, 0.12);
+      border: 1px solid rgba(229, 9, 20, 0.35);
       color: var(--accent2);
       padding: 6px 14px;
       border-radius: 20px;
@@ -369,7 +414,7 @@
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
-      box-shadow: 0 0 12px rgba(244, 162, 97, 0.15);
+      box-shadow: 0 0 12px rgba(229, 9, 20, 0.15);
     }
 
     .status-dot {
@@ -402,10 +447,10 @@
 
     .btn-provider-hub:hover {
       border-color: var(--primary);
-      background: rgba(230, 57, 70, 0.14);
+      background: rgba(229, 9, 20, 0.14);
       color: #fff;
       transform: translateY(-1px);
-      box-shadow: 0 0 16px rgba(230, 57, 70, 0.25);
+      box-shadow: 0 0 16px rgba(229, 9, 20, 0.25);
     }
 
     .btn-icon-setting {
@@ -423,7 +468,7 @@
     .btn-icon-setting:hover {
       color: #fff;
       border-color: var(--primary);
-      background: rgba(230, 57, 70, 0.14);
+      background: rgba(229, 9, 20, 0.14);
       transform: rotate(30deg);
     }
 
@@ -438,17 +483,18 @@
     /* CineHD-Style Hero Banner */
     .hero-banner {
       position: relative;
-      min-height: 520px;
+      min-height: clamp(400px, 56vh, 530px);
       border-radius: var(--radius-lg);
       overflow: hidden;
       display: flex;
       align-items: flex-end;
-      padding: 56px 48px;
+      padding: 52px 48px;
+      background-color: #111320;
       background-size: cover;
       background-position: center 20%;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       transition: background-image 0.5s ease-in-out;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .hero-overlay {
@@ -534,7 +580,7 @@
       flex-wrap: wrap;
     }
 
-    /* White Play Button (CineHD / Oxidelic Style) */
+    /* White Play Button */
     .btn-watch {
       display: inline-flex;
       align-items: center;
@@ -605,19 +651,19 @@
 
     /* Direct stream card */
     .custom-stream-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.02) 100%);
+      background: linear-gradient(135deg, rgba(22, 23, 36, 0.88) 0%, rgba(14, 15, 24, 0.94) 100%);
       border-radius: var(--radius-md);
-      border: 1px solid rgba(230, 57, 70, 0.25);
-      padding: 22px 26px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
     .custom-stream-inputs {
       display: grid;
-      grid-template-columns: 1fr 140px 140px;
+      grid-template-columns: 1fr 165px 150px;
       gap: 12px;
     }
 
@@ -630,7 +676,7 @@
     }
 
     .custom-stream-inputs .btn-watch:hover {
-      box-shadow: 0 4px 18px rgba(230, 57, 70, 0.5);
+      box-shadow: 0 4px 18px rgba(229, 9, 20, 0.5);
     }
 
     /* Section Styling - Left Crimson Accent Bar */
@@ -690,10 +736,10 @@
     }
 
     .btn-scroll:hover {
-      background: rgba(230, 57, 70, 0.15);
+      background: rgba(229, 9, 20, 0.15);
       color: #fff;
       border-color: var(--primary);
-      box-shadow: 0 0 12px rgba(230, 57, 70, 0.3);
+      box-shadow: 0 0 12px rgba(229, 9, 20, 0.3);
     }
 
     .btn-view-all {
@@ -711,7 +757,7 @@
     .btn-view-all:hover {
       color: #fff;
       border-color: var(--primary);
-      background: rgba(230, 57, 70, 0.12);
+      background: rgba(229, 9, 20, 0.12);
     }
 
     /* Horizontal Movie Scroller / Grid */
@@ -720,17 +766,24 @@
       gap: 16px;
       overflow-x: auto;
       scroll-behavior: smooth;
-      padding-bottom: 16px;
-      padding-top: 4px;
-      margin: 0 -4px;
+      padding: 12px 6px 18px;
+      margin: -8px -6px 0;
       scrollbar-width: thin;
-      scrollbar-color: rgba(230, 57, 70, 0.35) transparent;
+      scrollbar-color: rgba(229, 9, 20, 0.35) transparent;
     }
 
     .media-grid-mode {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
       gap: 18px;
+      padding: 8px 0 0;
+      margin: 0;
+      overflow-x: visible;
+    }
+
+    .media-grid-mode .media-card {
+      flex: initial;
+      width: 100%;
     }
 
     .search-results-tools {
@@ -761,9 +814,9 @@
     .search-type-filter:hover,
     .search-type-filter.active {
       border-color: var(--primary);
-      background: linear-gradient(135deg, rgba(230, 57, 70, 0.25), rgba(230, 57, 70, 0.1));
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.25), rgba(229, 9, 20, 0.1));
       color: #fff;
-      box-shadow: 0 0 14px rgba(230, 57, 70, 0.25);
+      box-shadow: 0 0 14px rgba(229, 9, 20, 0.25);
     }
 
     .search-results-status {
@@ -787,7 +840,7 @@
       margin-bottom: 14px;
     }
 
-    /* Media Poster Card - Oxidelic Glowing Cards */
+    /* Media Poster Card - Red Glow */
     .media-card {
       flex: 0 0 185px;
       background-color: var(--bg-card);
@@ -806,7 +859,7 @@
 
     .media-card:hover {
       transform: translateY(-8px) scale(1.02) translateZ(0);
-      border-color: rgba(230, 57, 70, 0.55);
+      border-color: rgba(229, 9, 20, 0.55);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 24px var(--glow-red);
       z-index: 2;
     }
@@ -815,8 +868,17 @@
       position: relative;
       width: 100%;
       aspect-ratio: 2 / 3;
-      background-color: #11111a;
+      background: linear-gradient(155deg, #161826 0%, #0d0e16 100%);
       overflow: hidden;
+    }
+
+    .media-poster-wrap::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 40%;
+      background: linear-gradient(to top, rgba(10, 11, 18, 0.85), transparent);
+      pointer-events: none;
     }
 
     .media-poster {
@@ -835,7 +897,8 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(0, 0, 0, 0.75);
+      z-index: 2;
+      background: rgba(7, 8, 13, 0.78);
       backdrop-filter: blur(8px);
       color: #f9a825;
       font-size: 11px;
@@ -852,21 +915,25 @@
       position: absolute;
       top: 8px;
       right: 8px;
-      background: linear-gradient(135deg, #1a6b3c, #0d4a28);
-      color: #4ade80;
-      font-size: 9px;
+      z-index: 2;
+      background: rgba(7, 8, 13, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e4f0;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      letter-spacing: 0.6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     .media-play-hover {
       position: absolute;
       inset: 0;
-      background: rgba(10, 10, 16, 0.65);
+      z-index: 3;
+      background: rgba(7, 8, 13, 0.58);
       display: grid;
       place-items: center;
       opacity: 0;
@@ -886,7 +953,7 @@
       color: #fff;
       transform: scale(0.85);
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 0 24px rgba(230, 57, 70, 0.7);
+      box-shadow: 0 0 24px rgba(229, 9, 20, 0.7);
     }
 
     .media-card:hover .media-play-btn { transform: scale(1.1); }
@@ -943,12 +1010,12 @@
       max-height: 90vh;
       background: linear-gradient(160deg, #0e0e18 0%, #130a18 50%, #0a0a14 100%);
       border-radius: var(--radius-lg);
-      border: 1px solid rgba(230, 57, 70, 0.25);
+      border: 1px solid rgba(229, 9, 20, 0.25);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.95), 0 0 60px rgba(230, 57, 70, 0.1);
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.95), 0 0 60px rgba(229, 9, 20, 0.1);
     }
 
     .details-hero {
@@ -1066,7 +1133,7 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: rgba(230, 57, 70, 0.2);
+      background: rgba(229, 9, 20, 0.2);
       color: var(--primary);
       display: grid;
       place-items: center;
@@ -1077,7 +1144,7 @@
     .cast-chip-name { font-size: 12.5px; font-weight: 700; color: #fff; }
     .cast-chip-role { font-size: 11px; color: var(--text-dim); }
 
-    /* Video Player Modal - Oxidelic Cinema Stage */
+    /* Video Player Modal - Cinema Stage */
     .player-modal {
       position: fixed;
       inset: 0;
@@ -1099,15 +1166,15 @@
     }
 
     .player-container {
-      width: min(1200px, 100%);
+      width: min(1140px, 100%);
       max-height: 94vh;
-      background: #08080f;
+      background: #080910;
       border-radius: var(--radius-lg);
-      border: 1px solid rgba(230, 57, 70, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 60px rgba(230, 57, 70, 0.12);
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 60px rgba(229, 9, 20, 0.12);
       position: relative;
     }
 
@@ -1116,18 +1183,18 @@
       position: absolute;
       top: 0; left: 10%; right: 10%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(230, 57, 70, 0.8), transparent);
+      background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.8), transparent);
       z-index: 10;
     }
 
     .player-header {
-      padding: 16px 24px;
+      padding: 14px 22px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.025);
     }
 
     .player-title-box h3 {
@@ -1135,9 +1202,10 @@
       font-size: 22px;
       letter-spacing: 1px;
       color: #fff;
+      line-height: 1.1;
     }
 
-    .player-title-box p { font-size: 12px; color: var(--text-muted); }
+    .player-title-box p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
     .player-close {
       width: 36px;
@@ -1149,6 +1217,7 @@
       display: grid;
       place-items: center;
       transition: var(--transition);
+      flex-shrink: 0;
     }
 
     .player-close:hover {
@@ -1163,10 +1232,12 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
+      max-height: min(60vh, 620px);
       background: #000;
       display: flex;
       align-items: center;
       justify-content: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .player-screen iframe,
@@ -1177,10 +1248,16 @@
       display: block;
     }
 
+    .player-controls-dock {
+      display: flex;
+      flex-direction: column;
+      background: #0a0b13;
+    }
+
     /* Server Selector Bar */
     .server-selector-bar {
-      padding: 12px 24px;
-      background: #0a0a14;
+      padding: 11px 22px;
+      background: rgba(255, 255, 255, 0.015);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
@@ -1189,48 +1266,118 @@
     }
 
     .server-label {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       color: var(--text-dim);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
       white-space: nowrap;
     }
 
-    .server-pill {
-      background: rgba(255, 255, 255, 0.06);
-      color: rgba(255, 255, 255, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 11.5px;
+    .server-pill,
+    .vidrift-pill {
+      background: rgba(255, 255, 255, 0.055);
+      color: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 6px 13px;
+      border-radius: 9px;
+      font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       transition: var(--transition);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
-    .server-pill:hover {
-      background: rgba(230, 57, 70, 0.18);
-      border-color: var(--primary);
+    .server-pill:hover,
+    .vidrift-pill:hover {
+      background: rgba(229, 9, 20, 0.16);
+      border-color: rgba(229, 9, 20, 0.65);
       color: #fff;
       transform: translateY(-1px);
     }
 
-    .server-pill.active {
+    .server-pill.active,
+    .vidrift-pill.active {
       background: linear-gradient(135deg, var(--accent), #c62836);
       color: #fff;
       border-color: var(--primary);
-      box-shadow: 0 0 16px rgba(230, 57, 70, 0.45);
+      box-shadow: 0 4px 16px rgba(229, 9, 20, 0.38);
+    }
+
+    .vidrift-pill[data-vidrift-server]::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .vidrift-pill[data-vidrift-server].is-ready::before {
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+    }
+
+    .vidrift-pill[data-vidrift-server].active::before {
+      background: #fff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+    }
+
+    .server-pill.is-error,
+    .vidrift-pill.is-error {
+      opacity: 0.5;
+      border-style: dashed;
+    }
+
+    .vidrift-pill.is-error::before {
+      background: #f87171;
+    }
+
+    .vidrift-source-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px 22px;
+      background: linear-gradient(180deg, rgba(20, 22, 34, 0.85), rgba(11, 12, 20, 0.95));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .vidrift-source-panel.hidden {
+      display: none;
+    }
+
+    .vidrift-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vidrift-row .server-label {
+      min-width: 56px;
+      color: var(--text-muted);
+    }
+
+    .vidrift-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vidrift-state-note {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-left: 4px;
     }
 
     /* TV Episode Picker */
     .tv-controls {
       display: none;
-      padding: 12px 24px;
-      background: #080810;
+      padding: 11px 22px;
+      background: #090a12;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       align-items: center;
       gap: 16px;
@@ -1241,11 +1388,11 @@
 
     .player-language-controls {
       display: flex;
-      padding: 12px 24px;
-      background: #080810;
+      padding: 11px 22px;
+      background: #090a12;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -1306,7 +1453,7 @@
     }
 
     .btn-action:hover {
-      background: rgba(230, 57, 70, 0.16);
+      background: rgba(229, 9, 20, 0.16);
       border-color: var(--primary);
       color: #fff;
     }
@@ -1404,7 +1551,7 @@
       max-height: 85vh;
       background: #0d0d16;
       border-radius: var(--radius-lg);
-      border: 1px solid rgba(230, 57, 70, 0.25);
+      border: 1px solid rgba(229, 9, 20, 0.25);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -1453,8 +1600,8 @@
     /* Enhanced Provider Hub Styles */
     .hub-target-bar {
       padding: 12px 24px;
-      background: rgba(230, 57, 70, 0.08);
-      border-bottom: 1px solid rgba(230, 57, 70, 0.2);
+      background: rgba(229, 9, 20, 0.08);
+      border-bottom: 1px solid rgba(229, 9, 20, 0.2);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1500,7 +1647,7 @@
     .hub-target-input:focus {
       border-color: var(--primary);
       outline: none;
-      box-shadow: 0 0 10px rgba(230, 57, 70, 0.3);
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
     }
 
     .hub-target-actions {
@@ -1523,7 +1670,7 @@
     }
 
     .btn-hub-target:hover {
-      background: rgba(230, 57, 70, 0.2);
+      background: rgba(229, 9, 20, 0.2);
       border-color: var(--primary);
       color: #fff;
     }
@@ -1564,7 +1711,7 @@
       background: linear-gradient(135deg, var(--primary), #b91c1c);
       border-color: var(--primary);
       color: #fff;
-      box-shadow: 0 0 12px rgba(230, 57, 70, 0.35);
+      box-shadow: 0 0 12px rgba(229, 9, 20, 0.35);
     }
 
     /* Provider Grid & Cards */
@@ -1590,7 +1737,7 @@
     }
 
     .provider-card:hover {
-      border-color: rgba(230, 57, 70, 0.5);
+      border-color: rgba(229, 9, 20, 0.5);
       background: #141424;
       transform: translateY(-2px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -1706,7 +1853,7 @@
     }
 
     .btn-prov-stream:hover {
-      box-shadow: 0 0 12px rgba(230, 57, 70, 0.5);
+      box-shadow: 0 0 12px rgba(229, 9, 20, 0.5);
       transform: translateY(-1px);
     }
 
@@ -1717,7 +1864,7 @@
     }
 
     .btn-prov-search:hover {
-      background: rgba(230, 57, 70, 0.15);
+      background: rgba(229, 9, 20, 0.15);
       border-color: var(--primary);
       color: #fff;
     }
@@ -1773,7 +1920,7 @@
 
     .input-text:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.2);
+      box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.2);
     }
 
     /* Empty state */
@@ -1793,37 +1940,443 @@
       margin-bottom: 12px;
     }
 
+    .nav-list > li[hidden],
+    .custom-stream-card[hidden],
+    .tmdb-status-pill[hidden],
+    .btn-provider-hub[hidden],
+    .server-selector-bar .server-pill[hidden] {
+      display: none !important;
+    }
+
     /* Responsive */
     @media (max-width: 900px) {
       .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); box-shadow: 0 0 50px rgba(0, 0, 0, 0.8); }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 0 50px rgba(0, 0, 0, 0.85); }
       .main-wrapper { margin-left: 0; }
       .menu-toggle { display: block; }
       .content-body { padding: 18px 20px 48px; gap: 28px; }
-      .topbar { padding: 12px 20px; }
-      .hero-banner { padding: 32px 24px; min-height: 380px; }
+      .topbar { padding: 12px 18px; gap: 12px; }
+      .hero-banner { padding: 32px 24px; min-height: 360px; }
+      .hero-dots { right: 24px; bottom: 18px; }
       .details-hero { flex-direction: column; align-items: flex-start; }
       .details-poster { width: 100px; }
       .custom-stream-inputs { grid-template-columns: 1fr; }
       .search-results-tools { align-items: flex-start; flex-direction: column; }
+      .player-modal { padding: 10px; }
+      .player-actions-group { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 640px) {
+      .tmdb-status-pill,
+      .search-kbd { display: none; }
+      .btn-provider-hub { padding: 7px 12px; font-size: 12px; }
+      .player-header,
+      .vidrift-source-panel,
+      .server-selector-bar,
+      .tv-controls,
+      .player-language-controls,
+      .player-details-row { padding-left: 14px; padding-right: 14px; }
+      .player-hint { padding: 0 14px 14px; }
+    }
+
+    .shro-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #050507;
+      perspective: 900px;
+    }
+
+    .shro-intro span {
+      color: var(--accent);
+      font: clamp(88px, 22vw, 220px)/1 'Bebas Neue', cursive;
+      letter-spacing: 8px;
+      text-shadow: 1px 1px #b3070f, 3px 3px #8f060c, 6px 6px #65040a, 18px 22px 40px rgba(229, 9, 20, 0.45);
+      animation: shro-intro-spin 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .shro-intro button {
+      position: absolute;
+      right: 28px;
+      bottom: 28px;
+      padding: 8px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 24px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .shro-intro.is-dismissed {
+      animation: shro-intro-out 0.45s ease forwards;
+    }
+
+    .shro-intro.is-dismissed button { opacity: 0; }
+
+    @keyframes shro-intro-spin {
+      0% { opacity: 0; transform: rotateY(-100deg) scale(0.45); }
+      65% { opacity: 1; transform: rotateY(8deg) scale(1); }
+      100% { transform: rotateY(0) scale(1.12); }
+    }
+
+    @keyframes shro-intro-out {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    .hero-banner {
+      isolation: isolate;
+      height: clamp(520px, 78vh, 820px);
+      min-height: 520px;
+      width: calc(100% + 64px);
+      margin: -24px -32px 0;
+      padding: 0 clamp(28px, 5vw, 72px) 12vh;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background-image: none !important;
+    }
+
+    .hero-backdrop {
+      position: absolute;
+      inset: -2%;
+      z-index: 0;
+      background: #111320 center 20% / cover no-repeat;
+      transform: scale(1.07) translate3d(var(--hero-parallax-x, 0px), var(--hero-parallax-y, 0px), 0);
+      transition: transform 0.8s ease;
+      will-change: transform;
+      background-position: center 22%;
+    }
+
+    .hero-overlay { z-index: 1; }
+
+    .hero-content {
+      animation: hero-copy-in 0.65s ease both;
+    }
+
+    .hero-title {
+      font-size: clamp(48px, 7.5vw, 110px);
+      line-height: 0.92;
+    }
+
+    .hero-banner.hero-changing .hero-backdrop {
+      animation: hero-backdrop-in 1s ease both;
+    }
+
+    .hero-banner.hero-changing .hero-content {
+      animation: hero-copy-in 0.65s ease both;
+    }
+
+    @keyframes hero-backdrop-in {
+      from { opacity: 0.45; transform: scale(1.13) translate3d(var(--hero-parallax-x, 0px), var(--hero-parallax-y, 0px), 0); }
+      to { opacity: 1; transform: scale(1.07) translate3d(var(--hero-parallax-x, 0px), var(--hero-parallax-y, 0px), 0); }
+    }
+
+    @keyframes hero-copy-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .media-card {
+      transform-style: preserve-3d;
+      transform: perspective(1000px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)) translateZ(0);
+      transition: transform 0.16s ease-out, border-color 0.25s, box-shadow 0.3s;
+    }
+
+    .media-card:hover {
+      transform: perspective(1000px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)) translateY(-8px) scale(1.02);
+    }
+
+    .media-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border-radius: inherit;
+      background: radial-gradient(circle at var(--card-light-x, 50%) var(--card-light-y, 50%), rgba(255, 255, 255, 0.22), transparent 48%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .media-card:hover::after { opacity: 1; }
+    .media-card .media-info { transform: translateZ(22px); }
+
+    .details-modal.active .details-card {
+      animation: shro-detail-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+    }
+
+    @keyframes shro-detail-pop {
+      from { opacity: 0; transform: perspective(1100px) rotateX(10deg) translateY(36px) scale(0.96); }
+      to { opacity: 1; transform: perspective(1100px) rotateX(0) translateY(0) scale(1); }
+    }
+
+    .player-modal {
+      padding: 0;
+      background: #000;
+      backdrop-filter: none;
+    }
+
+    .player-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+      box-shadow: none;
+      isolation: isolate;
+    }
+
+    .player-container::before { display: none; }
+
+    .player-modal.active .player-container {
+      animation: shro-player-enter 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes shro-player-enter {
+      from { opacity: 0.35; transform: perspective(1200px) scale(0.985); }
+      to { opacity: 1; transform: perspective(1200px) scale(1); }
+    }
+
+    .player-header {
+      position: relative;
+      z-index: 6;
+      flex: 0 0 auto;
+      padding: 12px clamp(12px, 3vw, 36px);
+      border: 0;
+      background: rgba(0, 0, 0, 0.62);
+    }
+
+    .player-title-box h3 {
+      font-family: Inter, sans-serif;
+      font-size: clamp(14px, 1.7vw, 20px);
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .player-title-box p { color: rgba(255, 255, 255, 0.68); font-size: 11px; }
+
+    .player-header .player-close {
+      width: 38px;
+      height: 38px;
+      background: rgba(0, 0, 0, 0.55);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #fff;
+      font-size: 24px;
+    }
+
+    .player-header .player-close:hover { transform: translateX(-2px); }
+
+    .player-screen {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      height: auto;
+      max-height: none;
+      aspect-ratio: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      container-type: size;
+      background: transparent;
+      z-index: 1;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .player-backdrop {
+      position: absolute;
+      inset: -28px;
+      z-index: 0;
+      width: calc(100% + 56px);
+      height: calc(100% + 56px);
+      object-fit: cover;
+      filter: blur(22px) brightness(0.42);
+      transform: scale(1.03);
+    }
+
+    .player-screen iframe {
+      position: relative;
+      z-index: 1;
+      width: min(100cqw, 177.78cqh, 1100px);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      max-width: 100%;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+    }
+
+    .player-screen video {
+      position: relative;
+      z-index: 1;
+      width: min(100cqw, 177.78cqh, 1100px);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      max-width: 100%;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      object-fit: contain;
+    }
+
+    .player-screen iframe:fullscreen,
+    .player-screen video:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      aspect-ratio: auto;
+    }
+
+    .player-ui-overlay {
+      position: relative;
+      z-index: 5;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      max-height: min(38vh, 320px);
+      overflow-y: auto;
+      padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+      background: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+    }
+
+    .player-modal.video-fullscreen .player-header,
+    .player-modal.video-fullscreen .player-ui-overlay {
+      display: none;
+    }
+
+    .player-controls-dock {
+      background: transparent;
+    }
+
+    .vidrift-source-panel,
+    .server-selector-bar,
+    .tv-controls,
+    .player-language-controls,
+    .player-details-row,
+    .party-panel {
+      background: rgba(8, 10, 18, 0.2);
+      backdrop-filter: blur(16px) saturate(1.15);
+      -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    }
+
+    .player-details-row {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .player-hint {
+      padding: 8px 24px 12px;
+      color: rgba(255, 255, 255, 0.55);
+      background: transparent;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (max-width: 900px) {
+      .hero-banner {
+        height: clamp(460px, 72vh, 680px);
+        min-height: 460px;
+        width: calc(100% + 40px);
+        margin: -18px -20px 0;
+        padding: 0 28px 11vh;
+      }
+
+      .player-ui-overlay { max-height: 42vh; }
+    }
+
+    @media (max-width: 640px) {
+      .hero-banner {
+        height: clamp(420px, 70vh, 620px);
+        min-height: 420px;
+        padding: 0 20px 12vh;
+      }
+
+      .hero-dots { right: 20px; bottom: 18px; }
+      .player-ui-overlay { max-height: 46vh; }
+      .player-title-box p { max-width: 68vw; font-size: 10px; }
+    }
+
+    .spotlight-stage {
+      position: relative;
+      height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      perspective: 1300px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(ellipse at 50% 85%, rgba(229, 9, 20, 0.25), transparent 60%);
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .spotlight-stage:active { cursor: grabbing; }
+
+    .spotlight-ring {
+      position: relative;
+      width: 170px;
+      height: 255px;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .spotlight-ring .media-card {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      flex: none;
+      transform: rotateY(var(--ring-angle)) translateZ(var(--ring-depth, 0px));
+      transform-style: flat;
+      backface-visibility: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      -webkit-box-reflect: below 8px linear-gradient(transparent 65%, rgba(0, 0, 0, 0.32));
+    }
+
+    .spotlight-ring .media-card:hover {
+      transform: rotateY(var(--ring-angle)) translateZ(var(--ring-depth, 0px)) scale(1.03);
+      z-index: 1;
+    }
+
+    .spotlight-ring .media-poster { -webkit-user-drag: none; }
+
+    @media (max-width: 760px), (pointer: coarse) {
+      .spotlight-stage { height: 370px; }
+      .spotlight-ring { width: 120px; height: 180px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shro-intro { display: none !important; }
+      .hero-backdrop,
+      .hero-content,
+      .media-card,
+      .spotlight-ring { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <div class="shro-intro" id="shro-intro" role="status" aria-label="SHRO intro">
+    <span aria-hidden="true">SHRO</span>
+    <button type="button" id="shro-intro-skip">Skip intro</button>
+  </div>
   <div class="app-container">
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-icon">
-          <svg viewBox="0 0 48 48" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="24" y1="8" x2="24" y2="40"/>
-            <path d="M24 8 L16 16 L16 24"/>
-            <path d="M24 8 L32 16 L32 24"/>
-            <path d="M16 8 L12 16 L16 20"/>
-            <path d="M32 8 L36 16 L32 20"/>
-          </svg>
-        </div>
-        <div class="brand-title">OXIDELIC<span>STREAM</span></div>
+        <div class="brand-icon" aria-hidden="true">S</div>
+        <div class="brand-title">SHRO</div>
       </div>
 
       <div class="nav-section-title">Navigation</div>
@@ -1835,49 +2388,67 @@
           </button>
         </li>
         <li>
+          <button class="nav-link" data-category="kids">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10.01 10.01 0 0 0 12 2zm-4 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm8 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm-4 8a5 5 0 0 1-4.9-4h9.8a5 5 0 0 1-4.9 4z"/></svg>
+            Kids
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-category="adult">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10.01 10.01 0 0 0 12 2zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 13a6.97 6.97 0 0 1-4.9-2.02 5 5 0 0 1 9.8 0A6.97 6.97 0 0 1 12 19z"/></svg>
+            Adults 18+
+          </button>
+        </li>
+        <li hidden>
           <button class="nav-link" data-category="movies">
             <svg fill="currentColor" viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
             Movies
           </button>
         </li>
-        <li>
+        <li hidden>
           <button class="nav-link" data-category="tv">
             <svg fill="currentColor" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
             TV Series
           </button>
         </li>
-        <li>
+        <li hidden>
           <button class="nav-link" data-category="anime">
             <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
             Anime
             <span class="badge-pill">Hot</span>
           </button>
         </li>
-        <li>
+        <li hidden>
           <button class="nav-link" data-category="bollywood">
             <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.22 19.57 10.57 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
             Hindi & Indian Movies
           </button>
         </li>
-        <li>
+        <li hidden>
           <button class="nav-link" id="nav-hub">
             <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
             Providers Hub
             <span class="badge-pill" id="hub-count-pill">45</span>
           </button>
         </li>
-        <li>
+        <li hidden>
           <button class="nav-link" data-category="watchlist">
             <svg fill="currentColor" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
             Watch Later
             <span class="badge-pill" id="watchlist-count">0</span>
           </button>
         </li>
-        <li>
+        <li hidden>
           <button class="nav-link" data-category="custom">
             <svg fill="currentColor" viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
             Direct Stream
           </button>
+        </li>
+        <li hidden>
+          <a class="nav-link" href="/streamx.html">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10.01 10.01 0 0 0 12 2zm1 17.93V18h-2v1.93A8.01 8.01 0 0 1 4.07 13H6v-2H4.07A8.01 8.01 0 0 1 11 4.07V6h2V4.07A8.01 8.01 0 0 1 19.93 11H18v2h1.93A8.01 8.01 0 0 1 13 19.93zM12 7l-4 9 9-4-5-5z"/></svg>
+            StreamX Catalogue
+          </a>
         </li>
       </ul>
 
@@ -1894,10 +2465,11 @@
 
       <div class="sidebar-footer">
         <a href="#settings" id="link-settings">Settings & TMDB Key</a>
-        <a href="#about" id="link-about">About ScreenScape</a>
+        <a href="#about" id="link-about">About Shro</a>
         <a href="#servers" id="link-servers">Streaming Servers</a>
       </div>
     </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 
     <!-- Main Content Wrapper -->
     <div class="main-wrapper">
@@ -1911,14 +2483,15 @@
           <svg class="search-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
           <input type="search" class="search-input" id="global-search" placeholder="Search movies, TV shows, anime..." aria-label="Search movies and TV shows" aria-keyshortcuts="/">
           <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">×</button>
+          <span class="search-kbd" aria-hidden="true">/</span>
         </div>
 
         <div class="topbar-actions">
-          <div class="tmdb-status-pill" id="tmdb-status-pill" title="TheMovieDB Live API Status">
+          <div class="tmdb-status-pill" id="tmdb-status-pill" title="TheMovieDB Live API Status" hidden>
             <span class="status-dot"></span>
             <span id="tmdb-status-text">TMDB Live</span>
           </div>
-          <button class="btn-provider-hub" id="top-hub-btn">
+          <button class="btn-provider-hub" id="top-hub-btn" hidden>
             <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
             Providers (<span id="top-hub-count">45</span>)
           </button>
@@ -1947,6 +2520,7 @@
 
         <!-- Hero Featured Banner (Matches WEB.png APEX) -->
         <section class="hero-banner" id="hero-banner">
+          <div class="hero-backdrop" id="hero-backdrop" aria-hidden="true"></div>
           <div class="hero-overlay"></div>
           <div class="hero-content">
             <div class="hero-badge-row">
@@ -1972,8 +2546,39 @@
           <div class="hero-dots" id="hero-dots"></div>
         </section>
 
+        <section class="content-section" id="section-spotlight">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">✨ Spotlight in 3D</h2>
+            </div>
+          </div>
+          <div class="spotlight-stage" id="spotlight-stage" aria-label="Drag to rotate the featured movies">
+            <div class="spotlight-ring" id="spotlight-ring"></div>
+          </div>
+        </section>
+
+        <section class="content-section" id="section-bollywood">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">🇮🇳 Indian Movies</h2>
+            </div>
+          </div>
+          <p class="indian-movies-intro">Popular movies from across India. Choose a language to filter the collection.</p>
+          <div class="search-type-filters indian-movies-filters" id="indian-movies-filters" role="group" aria-label="Filter Indian movies by language">
+            <button type="button" class="search-type-filter active" data-indian-language="" aria-pressed="true">All Indian</button>
+            <button type="button" class="search-type-filter" data-indian-language="hi" aria-pressed="false">Hindi</button>
+            <button type="button" class="search-type-filter" data-indian-language="ta" aria-pressed="false">Tamil</button>
+            <button type="button" class="search-type-filter" data-indian-language="te" aria-pressed="false">Telugu</button>
+            <button type="button" class="search-type-filter" data-indian-language="ml" aria-pressed="false">Malayalam</button>
+            <button type="button" class="search-type-filter" data-indian-language="kn" aria-pressed="false">Kannada</button>
+            <button type="button" class="search-type-filter" data-indian-language="bn" aria-pressed="false">Bengali</button>
+          </div>
+          <p class="search-results-status" id="indian-movies-status" role="status"></p>
+          <div class="search-results-grid" id="indian-movies-grid"></div>
+        </section>
+
         <!-- Direct Stream Bar -->
-        <section class="custom-stream-card" id="custom-stream-section">
+        <section class="custom-stream-card" id="custom-stream-section" hidden>
           <div class="section-title">
             <span>⚡</span> Direct Stream & TMDB ID Player
           </div>
@@ -2065,25 +2670,46 @@
           <div class="media-scroller" id="scroller-anime"></div>
         </section>
 
-        <!-- Dedicated Hindi & Indian Movies page -->
-        <section class="content-section" id="section-bollywood" style="display: none;">
+        <section class="content-section" id="section-kids" style="display: none;">
           <div class="section-header">
             <div class="section-title-wrap">
-              <h2 class="section-title">🇮🇳 Hindi & Indian Movies</h2>
+              <h2 class="section-title">Kids & Family Movies</h2>
             </div>
           </div>
-          <p class="indian-movies-intro">Explore Hindi cinema and movies from across India. Choose a language to filter the collection.</p>
-          <div class="search-type-filters indian-movies-filters" id="indian-movies-filters" role="group" aria-label="Filter Indian movies by language">
-            <button type="button" class="search-type-filter active" data-indian-language="" aria-pressed="true">All Indian</button>
-            <button type="button" class="search-type-filter" data-indian-language="hi" aria-pressed="false">Hindi</button>
-            <button type="button" class="search-type-filter" data-indian-language="ta" aria-pressed="false">Tamil</button>
-            <button type="button" class="search-type-filter" data-indian-language="te" aria-pressed="false">Telugu</button>
-            <button type="button" class="search-type-filter" data-indian-language="ml" aria-pressed="false">Malayalam</button>
-            <button type="button" class="search-type-filter" data-indian-language="kn" aria-pressed="false">Kannada</button>
-            <button type="button" class="search-type-filter" data-indian-language="bn" aria-pressed="false">Bengali</button>
+          <p class="indian-movies-intro">Family-friendly movies rated PG or lower.</p>
+          <p class="search-results-status" id="kids-movies-status" role="status"></p>
+          <div class="search-results-grid" id="kids-movies-grid"></div>
+        </section>
+
+        <section class="content-section" id="section-adult" style="display: none;">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">Adults 18+</h2>
+            </div>
           </div>
-          <p class="search-results-status" id="indian-movies-status" role="status"></p>
-          <div class="search-results-grid" id="indian-movies-grid"></div>
+          <div class="empty-state" id="adult-age-gate">
+            <h3>Adults only</h3>
+            <p>This page contains mainstream mature-rated movies. Confirm that you are 18 or older to continue.</p>
+            <button class="btn-watch" type="button" id="adult-confirm-btn">I am 18 or older</button>
+          </div>
+          <div id="adult-content" style="display: none;">
+            <p class="indian-movies-intro">Mainstream movies rated R or higher. Explicit adult-industry titles are excluded.</p>
+            <div class="search-type-filters adult-movies-filters" role="group" aria-label="Filter mature-rated movies by category">
+              <button type="button" class="search-type-filter active" data-adult-category="all" aria-pressed="true">All</button>
+              <button type="button" class="search-type-filter" data-adult-category="horror" aria-pressed="false">Horror</button>
+              <button type="button" class="search-type-filter" data-adult-category="love" aria-pressed="false">Love / Romance</button>
+              <button type="button" class="search-type-filter" data-adult-category="emotion" aria-pressed="false">Emotion / Drama</button>
+              <button type="button" class="search-type-filter" data-adult-category="sex" aria-pressed="false">Sexual Themes</button>
+              <button type="button" class="search-type-filter" data-adult-category="thriller" aria-pressed="false">Thriller</button>
+              <button type="button" class="search-type-filter" data-adult-category="action" aria-pressed="false">Action</button>
+              <button type="button" class="search-type-filter" data-adult-category="crime" aria-pressed="false">Crime</button>
+              <button type="button" class="search-type-filter" data-adult-category="comedy" aria-pressed="false">Comedy</button>
+              <button type="button" class="search-type-filter" data-adult-category="scifi" aria-pressed="false">Sci-Fi</button>
+              <button type="button" class="search-type-filter" data-adult-category="mystery" aria-pressed="false">Mystery</button>
+            </div>
+            <p class="search-results-status" id="adult-movies-status" role="status"></p>
+            <div class="search-results-grid" id="adult-movies-grid"></div>
+          </div>
         </section>
 
         <!-- Watchlist Section -->
@@ -2147,59 +2773,97 @@
   <!-- Online Video Player Modal -->
   <div class="player-modal" id="player-modal">
     <div class="player-container">
+      <img class="player-backdrop" id="player-backdrop" alt="" aria-hidden="true">
       <div class="player-header">
         <div class="player-title-box">
           <h3 id="modal-movie-title">Playing Title</h3>
           <p id="modal-movie-subtitle">Streaming Server: Vidlink (Auto-fallback enabled)</p>
         </div>
-        <button class="player-close" id="modal-close" aria-label="Close Player">
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        <button class="player-close" id="modal-close" type="button" aria-label="Close Player">
+          <span aria-hidden="true">←</span>
         </button>
-      </div>
-
-      <!-- Server Selector Bar (13 Fast Online Streaming Engines + Direct HLS) -->
-      <div class="server-selector-bar" id="server-selector-bar">
-        <span class="server-label">Servers:</span>
-        <button class="server-pill active" data-server="vidlink">🎬 Vidlink Pro</button>
-        <button class="server-pill" data-server="rive">🚀 Rive Stream</button>
-        <button class="server-pill" data-server="vidsrc-pro">💎 VidSrc Pro</button>
-        <button class="server-pill" data-server="vidsrc-icu">⚡ VidSrc ICU</button>
-        <button class="server-pill" data-server="vidsrc-cc">🌐 VidSrc v2</button>
-        <button class="server-pill" data-server="vidsrc-xyz">🍿 VidSrc XYZ</button>
-        <button class="server-pill" data-server="screenscape">🛡️ Scape (Nxsha)</button>
-        <button class="server-pill" data-server="smashystream">🔥 SmashyStream</button>
-        <button class="server-pill" data-server="autoembed">⚡ AutoEmbed</button>
-        <button class="server-pill" data-server="multiembed">✨ MultiEmbed</button>
-        <button class="server-pill" data-server="embedsu">💫 Embed.su</button>
-        <button class="server-pill" data-server="2embed">🎥 2Embed</button>
-        <button class="server-pill" data-server="moviesapi">🎬 MoviesAPI</button>
-        <button class="server-pill" data-server="hls">📺 Direct HLS</button>
-      </div>
-
-      <!-- TV Controls (Season & Episode) -->
-      <div class="tv-controls" id="tv-controls">
-        <div class="tv-select-group">
-          <label for="select-season">Season:</label>
-          <select class="tv-select" id="select-season"></select>
-        </div>
-        <div class="tv-select-group">
-          <label for="select-episode">Episode:</label>
-          <select class="tv-select" id="select-episode"></select>
-        </div>
-      </div>
-      <div class="player-language-controls">
-        <div class="tv-select-group">
-          <label for="select-playback-language">Audio language:</label>
-          <select class="tv-select" id="select-playback-language">
-            <option value="auto">Auto</option>
-          </select>
-        </div>
       </div>
 
       <!-- Video Screen -->
       <div class="player-screen" id="player-screen">
         <iframe id="stream-iframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         <video id="stream-video" controls playsinline style="display: none;"></video>
+      </div>
+
+      <div class="player-ui-overlay" id="player-ui-overlay">
+      <div class="player-controls-dock">
+        <!-- VidRift Server & Multi-Audio Source Selector -->
+        <div class="vidrift-source-panel" id="vidrift-source-panel">
+          <div class="vidrift-row">
+            <span class="server-label">Server</span>
+            <div class="vidrift-pills" id="vidrift-server-pills">
+              <button type="button" class="vidrift-pill active" data-vidrift-server="orion">Orion</button>
+              <button type="button" class="vidrift-pill" data-vidrift-server="titan">Titan</button>
+              <button type="button" class="vidrift-pill" data-vidrift-server="atlas">Atlas</button>
+              <button type="button" class="vidrift-pill" data-vidrift-server="lyra">Lyra</button>
+            </div>
+          </div>
+          <div class="vidrift-row">
+            <span class="server-label">Source</span>
+            <div class="vidrift-pills" id="vidrift-source-pills">
+              <button type="button" class="vidrift-pill active" data-vidrift-lang="auto">Orion · Original</button>
+              <button type="button" class="vidrift-pill" data-vidrift-lang="hi">Orion · Hindi</button>
+              <button type="button" class="vidrift-pill" data-vidrift-lang="ta">Orion · Tamil</button>
+              <button type="button" class="vidrift-pill" data-vidrift-lang="te">Orion · Telugu</button>
+            </div>
+            <span class="vidrift-state-note" id="vidrift-state-note"></span>
+          </div>
+        </div>
+
+        <div class="vidrift-source-panel hidden" id="cinepro-source-panel">
+          <div class="vidrift-row">
+            <span class="server-label">CinePro</span>
+            <div class="vidrift-pills" id="cinepro-source-pills"></div>
+            <span class="vidrift-state-note" id="cinepro-state-note"></span>
+          </div>
+        </div>
+
+        <!-- Server Selector Bar (VidRift + CinePro Core + 13 Streaming Engines + Direct HLS) -->
+        <div class="server-selector-bar" id="server-selector-bar">
+          <span class="server-label">Servers:</span>
+          <button class="server-pill active" data-server="vidrift">🚀 VidRift (Multi-Audio)</button>
+          <button class="server-pill" data-server="cinepro">⚡ CinePro Core</button>
+          <button class="server-pill" data-server="vidlink">🎬 Vidlink Pro</button>
+          <button class="server-pill" data-server="rive" hidden>🚀 Rive Stream</button>
+          <button class="server-pill" data-server="vidsrc-pro" hidden>💎 VidSrc Pro</button>
+          <button class="server-pill" data-server="vidsrc-icu" hidden>⚡ VidSrc ICU</button>
+          <button class="server-pill" data-server="vidsrc-cc" hidden>🌐 VidSrc v2</button>
+          <button class="server-pill" data-server="vidsrc-xyz" hidden>🍿 VidSrc XYZ</button>
+          <button class="server-pill" data-server="screenscape" hidden>🛡️ Scape (Nxsha)</button>
+          <button class="server-pill" data-server="smashystream" hidden>🔥 SmashyStream</button>
+          <button class="server-pill" data-server="autoembed" hidden>⚡ AutoEmbed</button>
+          <button class="server-pill" data-server="multiembed" hidden>✨ MultiEmbed</button>
+          <button class="server-pill" data-server="embedsu" hidden>💫 Embed.su</button>
+          <button class="server-pill" data-server="2embed">🎥 2Embed</button>
+          <button class="server-pill" data-server="moviesapi">🎬 MoviesAPI</button>
+          <button class="server-pill" data-server="hls" hidden>📺 Direct HLS</button>
+        </div>
+
+        <!-- TV Controls (Season & Episode) -->
+        <div class="tv-controls" id="tv-controls">
+          <div class="tv-select-group">
+            <label for="select-season">Season:</label>
+            <select class="tv-select" id="select-season"></select>
+          </div>
+          <div class="tv-select-group">
+            <label for="select-episode">Episode:</label>
+            <select class="tv-select" id="select-episode"></select>
+          </div>
+        </div>
+        <div class="player-language-controls">
+          <div class="tv-select-group">
+            <label for="select-playback-language">Audio language:</label>
+            <select class="tv-select" id="select-playback-language">
+              <option value="auto">Auto</option>
+            </select>
+          </div>
+          <span style="font-size: 12px; color: var(--text-dim);">Note: External embed servers may require picking Hindi in the player's own audio/gear menu if available.</span>
+        </div>
       </div>
 
       <!-- Player Controls Footer -->
@@ -2240,6 +2904,7 @@
       <div class="player-hint">
         💡 If a server buffers or gets blocked by your browser ad-blocker, toggle to another server above (Vidlink, VidSrc, Scape, MultiEmbed).
       </div>
+      </div>
     </div>
   </div>
 
@@ -2248,7 +2913,7 @@
     <div class="hub-card" style="width: min(980px, 96vw); max-height: 88vh;">
       <div class="hub-header">
         <h2>
-          <span>🌐</span> ScreenScape Content Providers (<span id="hub-total-badge">45+</span>)
+          <span>🌐</span> Shro Content Providers (<span id="hub-total-badge">45+</span>)
         </h2>
         <button class="player-close" id="hub-close">
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -2309,12 +2974,19 @@
           <p>You can get a free API key at <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color: var(--tmdb-color); text-decoration: underline;">themoviedb.org</a>. The app includes active default keys.</p>
         </div>
         <div class="setting-group">
+          <label for="input-cinepro-url">CinePro Core (OMSS) API URL:</label>
+          <input type="url" class="input-text" id="input-cinepro-url" placeholder="http://localhost:3001">
+          <p>Used by the <strong>CinePro Core</strong> server in the player.</p>
+        </div>
+        <div class="setting-group">
           <label for="select-default-server">Default Streaming Server:</label>
           <select class="input-text" id="select-default-server">
-            <option value="vidlink">Vidlink Pro (Recommended)</option>
+            <option value="vidrift">VidRift (Orion / Multi-Audio - Recommended)</option>
+            <option value="cinepro">CinePro Core (OMSS API)</option>
+            <option value="vidlink">Vidlink Pro</option>
             <option value="vidsrc-cc">VidSrc v2 / CC</option>
             <option value="vidsrc-xyz">VidSrc XYZ</option>
-            <option value="screenscape">ScreenScape (Nxsha)</option>
+            <option value="screenscape">Shro Stream</option>
             <option value="autoembed">AutoEmbed</option>
             <option value="multiembed">MultiEmbed</option>
             <option value="embedsu">Embed.su</option>
@@ -2352,11 +3024,24 @@
       },
 
       async fetchEndpoint(endpoint, params = {}) {
-        const key = this.getKey();
-        const searchParams = new URLSearchParams({ api_key: key, ...params });
-        const res = await fetch(`${this.baseUrl}${endpoint}?${searchParams.toString()}`);
-        if (!res.ok) throw new Error(`TMDB error ${res.status}`);
-        return await res.json();
+        const customKey = localStorage.getItem("screenscape_tmdb_key");
+        const keysToTry = customKey ? [customKey] : this.apiKeys;
+        let lastError = null;
+        for (const key of keysToTry) {
+          try {
+            const trimmedKey = key.trim();
+            const isBearerToken = trimmedKey.startsWith("eyJ") && trimmedKey.split(".").length === 3;
+            const searchParams = new URLSearchParams(isBearerToken ? params : { api_key: trimmedKey, ...params });
+            const headers = isBearerToken ? { Authorization: `Bearer ${trimmedKey}`, Accept: "application/json" } : undefined;
+            const queryStr = searchParams.toString();
+            const res = await fetch(`${this.baseUrl}${endpoint}${queryStr ? `?${queryStr}` : ""}`, headers ? { headers } : undefined);
+            if (!res.ok) throw new Error(`TMDB error ${res.status}`);
+            return await res.json();
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        throw lastError || new Error("TMDB request failed");
       },
 
       posterUrl(path, size = "w500") {
@@ -3174,13 +3859,27 @@
     ];
 
     // --- State ---
-    let activeServer = localStorage.getItem("screenscape_default_server") || "vidlink";
+    let activeServer = localStorage.getItem("screenscape_default_server") || "vidrift";
     let activeMedia = null;
+    const playbackFallbackOrder = ["vidrift", "cinepro", "vidlink", "2embed", "moviesapi"];
+    let attemptedPlaybackServers = new Set();
+    let playbackAttemptId = 0;
     let detailsRequestId = 0;
     let watchlist = JSON.parse(localStorage.getItem("screenscape_watchlist") || "[]");
     let hlsInstance = null;
+    let playerSubtitleBlobs = [];
+    let cineproAbortController = null;
+    let cineproTimer = null;
+    let cineproRequestId = 0;
     let activeIndianLanguage = "";
     let indianMoviesRequestId = 0;
+    let kidsMoviesLoaded = false;
+    let kidsMoviesLoading = false;
+    let activeAdultCategory = "all";
+    let adultMoviesRequestId = 0;
+    let adultSexThemeKeywordIds = null;
+    let adultSexThemeKeywordsPromise = null;
+    const adultMoviesCache = new Map();
     let partyRoomId = null;
     let partyPollTimer = null;
     let partyLastEventId = 0;
@@ -3198,13 +3897,65 @@
       el: "Greek", he: "Hebrew", id: "Indonesian", ms: "Malay", vi: "Vietnamese", th: "Thai"
     };
 
+    const languageAliasMap = {
+      eng: "en", english: "en",
+      hin: "hi", hindi: "hi", "हिन्दी": "hi", "हिंदी": "hi",
+      tam: "ta", tamil: "ta",
+      tel: "te", telugu: "te",
+      mar: "mr", marathi: "mr",
+      mal: "ml", malayalam: "ml",
+      kan: "kn", kannada: "kn",
+      ben: "bn", bengali: "bn", bangla: "bn",
+      guj: "gu", gujarati: "gu",
+      pan: "pa", punjabi: "pa",
+      fre: "fr", fra: "fr", french: "fr",
+      spa: "es", esl: "es", spanish: "es",
+      jpn: "ja", japanese: "ja",
+      kor: "ko", korean: "ko",
+      zho: "zh", chi: "zh", chinese: "zh", mandarin: "zh", cantonese: "zh",
+      ger: "de", deu: "de", german: "de",
+      ita: "it", italian: "it",
+      ara: "ar", arabic: "ar",
+      rus: "ru", russian: "ru",
+      tur: "tr", turkish: "tr",
+      por: "pt", portuguese: "pt",
+      dut: "nl", nld: "nl", dutch: "nl",
+      swe: "sv", swedish: "sv",
+      fin: "fi", finnish: "fi",
+      dan: "da", danish: "da",
+      nor: "no", nob: "no", nno: "no", nb: "no", nn: "no", norwegian: "no",
+      pol: "pl", polish: "pl",
+      cze: "cs", ces: "cs", czech: "cs",
+      ukr: "uk", ukrainian: "uk",
+      rum: "ro", ron: "ro", romanian: "ro",
+      gre: "el", ell: "el", greek: "el",
+      heb: "he", iw: "he", hebrew: "he",
+      ind: "id", in: "id", indonesian: "id",
+      may: "ms", msa: "ms", malay: "ms",
+      vie: "vi", vietnamese: "vi",
+      tha: "th", thai: "th",
+      und: "", xx: "", zxx: ""
+    };
+
+    const prioritizedTranslationLanguages = [
+      "hi", "en", "ta", "te", "ml", "kn", "bn", "mr", "gu", "pa",
+      "es", "fr", "de", "ja", "ko", "zh", "ar", "ru", "pt", "it", "tr"
+    ];
+
     function normalizeLanguageCode(value) {
       if (!value && value !== 0) return "";
       const raw = String(value).trim();
       if (!raw) return "";
       const normalized = raw.replace(/_/g, "-").toLowerCase();
-      if (normalized.includes("-")) return normalized.split("-")[0];
-      return normalized.length > 2 ? normalized.slice(0, 2) : normalized;
+      if (Object.prototype.hasOwnProperty.call(languageAliasMap, normalized)) {
+        return languageAliasMap[normalized];
+      }
+      const primary = normalized.includes("-") ? normalized.split("-")[0] : normalized;
+      if (Object.prototype.hasOwnProperty.call(languageAliasMap, primary)) {
+        return languageAliasMap[primary];
+      }
+      if (/^[a-z]{2}$/.test(primary)) return primary;
+      return "";
     }
 
     function resolveMediaLanguageOptions(media = {}) {
@@ -3214,7 +3965,7 @@
       const pushLanguage = (value, fallbackLabel = "") => {
         const code = normalizeLanguageCode(value);
         if (!code || seen.has(code)) return;
-        const label = fallbackLabel || languageLabelMap[code] || code.toUpperCase();
+        const label = languageLabelMap[code] || fallbackLabel || code.toUpperCase();
         seen.add(code);
         selected.push({ code, label });
       };
@@ -3232,7 +3983,7 @@
       if (Array.isArray(media.spoken_languages)) {
         media.spoken_languages.forEach(lang => {
           if (lang && lang.iso_639_1) pushLanguage(lang.iso_639_1, lang.english_name || lang.name);
-          else if (lang && lang.iso_639_1 === null && lang.name) pushLanguage(lang.name, lang.name);
+          else if (lang && lang.name) pushLanguage(lang.name, lang.name);
         });
       }
 
@@ -3243,6 +3994,25 @@
         });
       }
 
+      const translationList = Array.isArray(media.translations?.translations)
+        ? media.translations.translations
+        : (Array.isArray(media.translations) ? media.translations : []);
+      if (translationList.length) {
+        const translatedByCode = new Map();
+        translationList.forEach(entry => {
+          const code = normalizeLanguageCode(entry && (entry.iso_639_1 || entry.language || entry.code));
+          if (!code || translatedByCode.has(code)) return;
+          translatedByCode.set(code, entry.english_name || entry.name || "");
+        });
+        prioritizedTranslationLanguages.forEach(code => {
+          if (translatedByCode.has(code)) pushLanguage(code, translatedByCode.get(code));
+        });
+        translatedByCode.forEach((label, code) => {
+          if (languageLabelMap[code]) pushLanguage(code, label);
+        });
+      }
+
+      if (!seen.has("hi")) pushLanguage("hi", "Hindi");
       if (!selected.length) pushLanguage("en", "English");
       return selected;
     }
@@ -3250,37 +4020,49 @@
     function getPreferredPlaybackLanguage(media = {}) {
       const options = resolveMediaLanguageOptions(media);
       const stored = localStorage.getItem("screenscape_playback_language");
+      if (stored === "auto") return "auto";
       if (stored && options.some(opt => opt.code === stored)) return stored;
-      const preferred = (media.original_language || media.originalLanguage || options[0]?.code || "en").toLowerCase();
-      return options.some(opt => opt.code === preferred) ? preferred : (options[0]?.code || "en");
+      if (!stored && typeof uiLanguage !== "undefined" && uiLanguage === "hi" && options.some(opt => opt.code === "hi")) {
+        return "hi";
+      }
+      const original = normalizeLanguageCode(media.original_language || media.originalLanguage || "");
+      if (original === "hi" && options.some(opt => opt.code === "hi")) return "hi";
+      return "auto";
     }
 
     function getStreamUrl(server, media, season = 1, episode = 1, languageCode = "auto") {
       const id = media.id;
       const imdb = media.imdbId || id;
       const isTv = media.type === "tv";
-      const languageParam = languageCode && languageCode !== "auto" ? `&lang=${encodeURIComponent(languageCode)}` : "";
+      const normalizedLang = languageCode && languageCode !== "auto" ? normalizeLanguageCode(languageCode) || languageCode : "";
+      const languageQuery = normalizedLang ? `lang=${encodeURIComponent(normalizedLang)}` : "";
+      const languageParam = languageQuery ? `&${languageQuery}` : "";
 
       switch (server) {
+        case "vidrift":
+          return isTv
+            ? `https://embed.vidrift.net/embed/tv/${id}/${season}/${episode}?brand=Shro&brandColor=e50914&autoplay=1`
+            : `https://embed.vidrift.net/embed/movie/${id}?brand=Shro&brandColor=e50914&autoplay=1`;
+
         case "vidlink":
           return isTv
-            ? `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=e63946&autoplay=true${languageParam}`
-            : `https://vidlink.pro/movie/${id}?primaryColor=e63946&autoplay=true${languageParam}`;
+            ? `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=e50914&autoplay=true${languageParam}`
+            : `https://vidlink.pro/movie/${id}?primaryColor=e50914&autoplay=true${languageParam}`;
 
         case "rive":
           return isTv
-            ? `https://watch.rivestream.app/embed?tmdb=${id}&season=${season}&episode=${episode}`
-            : `https://watch.rivestream.app/embed?tmdb=${id}`;
+            ? `https://watch.rivestream.app/embed?tmdb=${id}&season=${season}&episode=${episode}${languageParam}`
+            : `https://watch.rivestream.app/embed?tmdb=${id}${languageParam}`;
 
         case "vidsrc-pro":
           return isTv
-            ? `https://vidsrc.pro/embed/tv/${id}/${season}/${episode}`
-            : `https://vidsrc.pro/embed/movie/${id}`;
+            ? `https://vidsrc.pro/embed/tv/${id}/${season}/${episode}${languageQuery ? `?${languageQuery}` : ""}`
+            : `https://vidsrc.pro/embed/movie/${id}${languageQuery ? `?${languageQuery}` : ""}`;
 
         case "vidsrc-icu":
           return isTv
-            ? `https://vidsrc.icu/embed/tv/${id}/${season}/${episode}`
-            : `https://vidsrc.icu/embed/movie/${id}`;
+            ? `https://vidsrc.icu/embed/tv/${id}/${season}/${episode}${languageQuery ? `?${languageQuery}` : ""}`
+            : `https://vidsrc.icu/embed/movie/${id}${languageQuery ? `?${languageQuery}` : ""}`;
 
         case "vidsrc-cc":
           return isTv
@@ -3294,18 +4076,18 @@
 
         case "screenscape":
           return isTv
-            ? `https://nxsha.screenscape.me/embed/tv/${id}/${season}/${episode}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`
-            : `https://nxsha.screenscape.me/embed/movie/${id}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`;
+            ? `https://nxsha.screenscape.me/embed/tv/${id}/${season}/${episode}${languageQuery ? `?${languageQuery}` : ""}`
+            : `https://nxsha.screenscape.me/embed/movie/${id}${languageQuery ? `?${languageQuery}` : ""}`;
 
         case "smashystream":
           return isTv
-            ? `https://player.smashy.stream/tv/${id}?s=${season}&e=${episode}`
-            : `https://player.smashy.stream/movie/${id}`;
+            ? `https://player.smashy.stream/tv/${id}?s=${season}&e=${episode}${languageParam}`
+            : `https://player.smashy.stream/movie/${id}${languageQuery ? `?${languageQuery}` : ""}`;
 
         case "autoembed":
           return isTv
-            ? `https://player.autoembed.cc/embed/tv/${id}/${season}/${episode}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`
-            : `https://player.autoembed.cc/embed/movie/${id}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`;
+            ? `https://player.autoembed.cc/embed/tv/${id}/${season}/${episode}${languageQuery ? `?${languageQuery}` : ""}`
+            : `https://player.autoembed.cc/embed/movie/${id}${languageQuery ? `?${languageQuery}` : ""}`;
 
         case "multiembed":
           return isTv
@@ -3314,8 +4096,8 @@
 
         case "embedsu":
           return isTv
-            ? `https://embed.su/embed/tv/${id}/${season}/${episode}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`
-            : `https://embed.su/embed/movie/${id}${languageParam ? '?' + languageParam.replace(/^&/, '') : ''}`;
+            ? `https://embed.su/embed/tv/${id}/${season}/${episode}${languageQuery ? `?${languageQuery}` : ""}`
+            : `https://embed.su/embed/movie/${id}${languageQuery ? `?${languageQuery}` : ""}`;
 
         case "2embed":
           return isTv
@@ -3324,11 +4106,11 @@
 
         case "moviesapi":
           return isTv
-            ? `https://moviesapi.club/tv/${id}-${season}-${episode}`
-            : `https://moviesapi.club/movie/${id}`;
+            ? `https://moviesapi.club/tv/${id}-${season}-${episode}${languageQuery ? `?${languageQuery}` : ""}`
+            : `https://moviesapi.club/movie/${id}${languageQuery ? `?${languageQuery}` : ""}`;
 
         default:
-          return `https://vidlink.pro/movie/${id}?primaryColor=e63946${languageParam}`;
+          return `https://vidlink.pro/movie/${id}?primaryColor=e50914${languageParam}`;
       }
     }
 
@@ -3341,18 +4123,34 @@
     const indianMoviesGrid = document.getElementById("indian-movies-grid");
     const indianMoviesStatus = document.getElementById("indian-movies-status");
     const indianMovieFilters = document.querySelectorAll(".indian-movies-filters .search-type-filter");
+    const kidsMoviesGrid = document.getElementById("kids-movies-grid");
+    const kidsMoviesStatus = document.getElementById("kids-movies-status");
+    const adultMoviesGrid = document.getElementById("adult-movies-grid");
+    const adultMoviesStatus = document.getElementById("adult-movies-status");
+    const adultMovieFilters = document.querySelectorAll(".adult-movies-filters [data-adult-category]");
+    const adultAgeGate = document.getElementById("adult-age-gate");
+    const adultContent = document.getElementById("adult-content");
+    const adultConfirmButton = document.getElementById("adult-confirm-btn");
     const scrollerWatchlist = document.getElementById("scroller-watchlist");
 
     const playerModal = document.getElementById("player-modal");
     const modalClose = document.getElementById("modal-close");
     const modalTitle = document.getElementById("modal-movie-title");
     const modalSubtitle = document.getElementById("modal-movie-subtitle");
+    const playerBackdrop = document.getElementById("player-backdrop");
     const streamIframe = document.getElementById("stream-iframe");
     const streamVideo = document.getElementById("stream-video");
     const tvControls = document.getElementById("tv-controls");
     const selectSeason = document.getElementById("select-season");
     const selectEpisode = document.getElementById("select-episode");
-    const serverPills = document.querySelectorAll(".server-pill");
+    const serverPills = document.querySelectorAll("#server-selector-bar .server-pill");
+    const vidriftSourcePanel = document.getElementById("vidrift-source-panel");
+    const vidriftServerPillsEl = document.getElementById("vidrift-server-pills");
+    const vidriftSourcePillsEl = document.getElementById("vidrift-source-pills");
+    const vidriftStateNote = document.getElementById("vidrift-state-note");
+    const cineproSourcePanel = document.getElementById("cinepro-source-panel");
+    const cineproSourcePillsEl = document.getElementById("cinepro-source-pills");
+    const cineproStateNote = document.getElementById("cinepro-state-note");
     const btnToggleWatchlist = document.getElementById("btn-toggle-watchlist");
     const watchlistBtnText = document.getElementById("watchlist-btn-text");
     const watchlistCountBadge = document.getElementById("watchlist-count");
@@ -3392,6 +4190,7 @@
     const topSettingsBtn = document.getElementById("top-settings-btn");
     const linkSettings = document.getElementById("link-settings");
     const inputTmdbKey = document.getElementById("input-tmdb-key");
+    const inputCineproUrl = document.getElementById("input-cinepro-url");
     const selectDefaultServer = document.getElementById("select-default-server");
     const selectUiLanguage = document.getElementById("select-ui-language");
     const selectPlaybackLanguage = document.getElementById("select-playback-language");
@@ -3418,14 +4217,42 @@
     const heroWatchBtn = document.getElementById("hero-watch-btn");
     const heroDetailsBtn = document.getElementById("hero-details-btn");
     const heroDots = document.getElementById("hero-dots");
+    const heroBackdrop = document.getElementById("hero-backdrop");
+    const spotlightSection = document.getElementById("section-spotlight");
+    const spotlightStage = document.getElementById("spotlight-stage");
+    const spotlightRing = document.getElementById("spotlight-ring");
+    let spotlightRotation = 0;
+    let spotlightDragPointer = null;
+    let spotlightLastPointerX = 0;
+    let spotlightDragDistance = 0;
+    let spotlightDragBlockUntil = 0;
+    let spotlightHovered = false;
+    let spotlightAnimationFrame = 0;
+    let spotlightInView = false;
+    let spotlightItems = [];
 
     const englishUiTemplates = {
       "searchCount": "{count} {label}",
       "searchFallbackCount": "{count} {label} · TMDB unavailable; showing saved titles",
-      "indianMoviesCount": "{count} movies · TMDB",
+      "indianMoviesCount": "{count} Indian movies",
+      "indianMoviesPartialCount": "{count} Indian movies loaded; some pages could not be fetched.",
       "indianMoviesLoading": "Loading Indian movies…",
       "indianMoviesFallback": "TMDB unavailable; showing saved Indian titles",
       "indianMoviesEmpty": "No movies found for this language.",
+      "kidsMoviesLoading": "Loading family movies…",
+      "kidsMoviesCount": "{count} family movies",
+      "kidsMoviesPartialCount": "{count} family movies loaded; some pages could not be fetched.",
+      "kidsMoviesEmpty": "No family movies found.",
+      "kidsMoviesFallback": "Could not load family movies. Try again.",
+      "adultMoviesLoading": "Loading mature-rated movies…",
+      "adultMoviesCount": "{count} mature-rated movies",
+      "adultMoviesPartialCount": "{count} mature-rated movies loaded; some pages could not be fetched.",
+      "adultMoviesEmpty": "No mature-rated movies found.",
+      "adultMoviesFallback": "Could not load mature-rated movies. Try again.",
+      "adultMoviesCategoryLoading": "Loading {category} movies…",
+      "adultMoviesCategoryEmpty": "No {category} movies found.",
+      "adultMoviesCategoryFallback": "Could not load {category} movies. Try again.",
+      "adultMoviesSexKeywordsMissing": "No sexual-theme category is available right now.",
       "watchlistCount": "{count} saved",
       "Episode {number}": "Episode {number}",
       "Season {number}": "Season {number}",
@@ -3435,9 +4262,19 @@
       "onlineEmbedStatus": "Online: {server} Embed Engine"
     };
     const hindiTranslations = {
-      "ScreenScape+ — Powered by TheMovieDB & Providers": "ScreenScape+ — TheMovieDB और प्रदाताओं द्वारा संचालित",
+      "Shro — Movies & TV": "Shro — फ़िल्में और टीवी",
       "Navigation": "नेविगेशन",
       "Home": "होम",
+      "Kids": "बच्चे",
+      "Adults 18+": "वयस्क 18+",
+      "Indian Movies": "भारतीय फ़िल्में",
+      "Popular movies from across India. Choose a language to filter the collection.": "भारत भर की लोकप्रिय फ़िल्में। संग्रह को भाषा के अनुसार फ़िल्टर करें।",
+      "Kids & Family Movies": "बच्चों और परिवार की फ़िल्में",
+      "Family-friendly movies rated PG or lower.": "PG या उससे कम रेटिंग वाली परिवार-उपयुक्त फ़िल्में।",
+      "Adults only": "केवल वयस्कों के लिए",
+      "This page contains mainstream mature-rated movies. Confirm that you are 18 or older to continue.": "इस पृष्ठ पर परिपक्व दर्शकों के लिए मुख्यधारा की फ़िल्में हैं। जारी रखने के लिए पुष्टि करें कि आपकी आयु 18 वर्ष या अधिक है।",
+      "I am 18 or older": "मेरी आयु 18 वर्ष या अधिक है",
+      "Mainstream movies rated R or higher. Explicit adult-industry titles are excluded.": "R या उससे अधिक रेटिंग वाली मुख्यधारा की फ़िल्में। स्पष्ट वयस्क-उद्योग शीर्षक शामिल नहीं हैं।",
       "Movies": "फ़िल्में",
       "TV Series": "टीवी सीरीज़",
       "Anime": "एनीमे",
@@ -3453,10 +4290,38 @@
       "Explore Hindi cinema and movies from across India. Choose a language to filter the collection.": "हिंदी सिनेमा और पूरे भारत की फ़िल्में देखें। संग्रह को भाषा के अनुसार फ़िल्टर करें।",
       "Filter Indian movies by language": "भारतीय फ़िल्मों को भाषा के अनुसार फ़िल्टर करें",
       "🇮🇳 Hindi & Indian Movies": "🇮🇳 हिंदी और भारतीय फ़िल्में",
-      "indianMoviesCount": "{count} फ़िल्में · TMDB",
+      "indianMoviesCount": "{count} भारतीय फ़िल्में",
+      "indianMoviesPartialCount": "{count} भारतीय फ़िल्में लोड हुईं; कुछ पृष्ठ नहीं लोड हो सके।",
       "indianMoviesLoading": "भारतीय फ़िल्में लोड हो रही हैं…",
       "indianMoviesFallback": "TMDB उपलब्ध नहीं है; सहेजी गई भारतीय फ़िल्में दिखाई जा रही हैं",
       "indianMoviesEmpty": "इस भाषा में कोई फ़िल्म नहीं मिली।",
+      "kidsMoviesLoading": "परिवार की फ़िल्में लोड हो रही हैं…",
+      "kidsMoviesCount": "{count} परिवार की फ़िल्में",
+      "kidsMoviesPartialCount": "{count} परिवार की फ़िल्में लोड हुईं; कुछ पृष्ठ नहीं लोड हो सके।",
+      "kidsMoviesEmpty": "परिवार की फ़िल्में नहीं मिलीं।",
+      "kidsMoviesFallback": "परिवार की फ़िल्में लोड नहीं हो सकीं। फिर कोशिश करें।",
+      "adultMoviesLoading": "परिपक्व दर्शकों की फ़िल्में लोड हो रही हैं…",
+      "adultMoviesCount": "{count} परिपक्व रेटिंग वाली फ़िल्में",
+      "adultMoviesPartialCount": "{count} परिपक्व रेटिंग वाली फ़िल्में लोड हुईं; कुछ पृष्ठ नहीं लोड हो सके।",
+      "adultMoviesEmpty": "परिपक्व रेटिंग वाली फ़िल्में नहीं मिलीं।",
+      "adultMoviesFallback": "फ़िल्में लोड नहीं हो सकीं। फिर कोशिश करें।",
+      "adultMoviesCategoryLoading": "{category} फ़िल्में लोड हो रही हैं…",
+      "adultMoviesCategoryEmpty": "{category} फ़िल्में नहीं मिलीं।",
+      "adultMoviesCategoryFallback": "{category} फ़िल्में लोड नहीं हो सकीं। फिर कोशिश करें।",
+      "adultMoviesSexKeywordsMissing": "यौन-विषय श्रेणी अभी उपलब्ध नहीं है।",
+      "Filter mature-rated movies by category": "परिपक्व रेटिंग वाली फ़िल्मों को श्रेणी के अनुसार फ़िल्टर करें",
+      "All": "सभी",
+      "Horror": "हॉरर",
+      "Love / Romance": "प्रेम / रोमांस",
+      "Emotion / Drama": "भावनात्मक / ड्रामा",
+      "Sexual Themes": "यौन विषय",
+      "Thriller": "थ्रिलर",
+      "Action": "एक्शन",
+      "Crime": "अपराध",
+      "Comedy": "कॉमेडी",
+      "Sci-Fi": "विज्ञान-कथा",
+      "Mystery": "रहस्य",
+      "More": "और",
       "Providers Hub": "प्रदाता केंद्र",
       "Providers (": "प्रदाता (",
       "Watch Later": "बाद में देखें",
@@ -3464,7 +4329,7 @@
       "TMDB Powered": "TMDB द्वारा संचालित",
       "Live metadata, backdrops, artwork, cast & ratings fetched directly via TheMovieDB API.": "TheMovieDB API से लाइव जानकारी, पोस्टर, कलाकार और रेटिंग।",
       "Settings & TMDB Key": "सेटिंग्स और TMDB कुंजी",
-      "About ScreenScape": "ScreenScape के बारे में",
+      "About Shro": "Shro के बारे में",
       "Streaming Servers": "स्ट्रीमिंग सर्वर",
       "Toggle Navigation": "नेविगेशन टॉगल करें",
       "Search movies, TV shows, anime...": "फ़िल्में, टीवी शो और एनीमे खोजें...",
@@ -3513,14 +4378,18 @@
       "Streaming Server: Vidlink (Auto-fallback enabled)": "स्ट्रीमिंग सर्वर: Vidlink (स्वचालित विकल्प चालू)",
       "Close Player": "प्लेयर बंद करें",
       "Servers:": "सर्वर:",
+      "Server": "सर्वर",
+      "Source": "स्रोत",
       "Season:": "सीज़न:",
       "Episode:": "एपिसोड:",
+      "Audio language:": "ऑडियो भाषा:",
+      "Note: External embed servers may require picking Hindi in the player's own audio/gear menu if available.": "नोट: बाहरी एम्बेड सर्वर में ज़रूरत पड़ने पर प्लेयर के अपने ऑडियो/सेटिंग्स मेनू से हिंदी चुनें।",
       "Save to Watchlist": "वॉचलिस्ट में जोड़ें",
       "Copy Stream URL": "स्ट्रीम URL कॉपी करें",
       "Search on Providers": "प्रदाताओं पर खोजें",
       "Playing via Online Embed Engine": "ऑनलाइन एम्बेड प्लेयर से चल रहा है",
       "💡 If a server buffers or gets blocked by your browser ad-blocker, toggle to another server above (Vidlink, VidSrc, Scape, MultiEmbed).": "💡 अगर सर्वर बफ़र करे या ब्लॉक हो, तो ऊपर दूसरा सर्वर चुनें।",
-      "ScreenScape Content Providers (45+)": "ScreenScape कंटेंट प्रदाता (45+)",
+      "Shro Content Providers (45+)": "Shro कंटेंट प्रदाता (45+)",
       "Search provider (Moviesmod, Vega, UhdMovies, KissKh, AnimeSalt)...": "प्रदाता खोजें (Moviesmod, Vega, UhdMovies...)",
       "Settings & TMDB Configuration": "सेटिंग्स और TMDB कॉन्फ़िगरेशन",
       "Interface language:": "इंटरफ़ेस भाषा:",
@@ -3530,6 +4399,7 @@
       ". The app includes active default keys.": "। ऐप में डिफ़ॉल्ट कुंजियाँ शामिल हैं।",
       "Default Streaming Server:": "डिफ़ॉल्ट स्ट्रीमिंग सर्वर:",
       "Save Settings": "सेटिंग्स सहेजें",
+      "VidRift (Orion / Multi-Audio - Recommended)": "VidRift (Orion / मल्टी-ऑडियो - अनुशंसित)",
       "Vidlink Pro (Recommended)": "Vidlink Pro (अनुशंसित)",
       "Results for \"{query}\"": "\"{query}\" के परिणाम",
       "Searching TMDB…": "TMDB पर खोज रहे हैं…",
@@ -3559,7 +4429,7 @@
       "directStreamStatus": "डायरेक्ट HLS/MP4 स्ट्रीम चल रही है",
       "onlineEmbedStatus": "ऑनलाइन: {server} एम्बेड प्लेयर",
       "Please enter a TMDB ID (e.g. 693134), IMDb ID, or video URL (.mp4/.m3u8)": "TMDB ID, IMDb ID या वीडियो URL दर्ज करें",
-      "ScreenScape+ is an open-source, ad-free streaming aggregator unifying TheMovieDB (TMDB) metadata with 40+ content providers.": "ScreenScape+ एक ओपन-सोर्स स्ट्रीमिंग ऐप है जो TMDB जानकारी को 40+ प्रदाताओं के साथ जोड़ता है।",
+      "Shro is your home for movies, TV series, and curated collections.": "Shro फ़िल्मों, टीवी सीरीज़ और चुने हुए संग्रहों के लिए आपका मंच है।",
       "Supported Stream Engines:\n• Vidlink Pro (Flix)\n• VidSrc v2 / CC\n• VidSrc XYZ\n• Scape / Nxsha Embed\n• AutoEmbed\n• MultiEmbed\n• Embed.su\n• Direct HLS/MP4": "समर्थित स्ट्रीमिंग इंजन:\n• Vidlink Pro (Flix)\n• VidSrc v2 / CC\n• VidSrc XYZ\n• Scape / Nxsha Embed\n• AutoEmbed\n• MultiEmbed\n• Embed.su\n• Direct HLS/MP4",
       "Stream URL copied:\n{url}": "स्ट्रीम URL कॉपी किया गया:\n{url}",
       "Stream URL:": "स्ट्रीम URL:"
@@ -3590,13 +4460,13 @@
 
     function applyLanguage(root = document.body) {
       document.documentElement.lang = uiLanguage === "hi" ? "hi" : "en";
-      document.title = translateUiText("ScreenScape+ — Powered by TheMovieDB & Providers");
+      document.title = translateUiText("Shro — Movies & TV");
 
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
         const parent = node.parentElement;
-        if (!parent || parent.closest("script, style, [data-i18n-key], .media-title, .hero-title, .hero-desc, .details-title, .details-tagline, #details-overview, #details-cast, #modal-movie-title, .provider-title, .provider-url, #hub-grid")) continue;
+        if (!parent || parent.closest("script, style, [data-i18n-key], .media-title, .hero-title, .hero-desc, .details-title, .details-tagline, #details-overview, #details-cast, #modal-movie-title, .provider-title, .provider-url, #hub-grid, #vidrift-server-pills, #vidrift-source-pills, #vidrift-state-note, #cinepro-source-pills, #cinepro-state-note")) continue;
         let original = originalTextNodes.get(node);
         if (original === undefined) {
           original = node.nodeValue;
@@ -3667,9 +4537,183 @@
       card.querySelector(".media-rating-tag").textContent = `★ ${item.rating || "8.0"}`;
       card.querySelector(".media-year").textContent = item.year || "2024";
       setLocalizedText(card.querySelector(".media-type"), item.type === "tv" ? "Series" : "Movie");
-      card.addEventListener("click", () => openDetails(item));
+      card.addEventListener("click", event => {
+        if (card.closest("#spotlight-ring") && Date.now() < spotlightDragBlockUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        openDetails(item);
+      });
       applyLanguage(card);
       return card;
+    }
+
+    document.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const card = event.target instanceof Element ? event.target.closest(".media-card") : null;
+      if (!card || card.closest("#spotlight-ring")) return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      card.style.setProperty("--card-tilt-y", `${((x - 0.5) * 14).toFixed(2)}deg`);
+      card.style.setProperty("--card-tilt-x", `${((0.5 - y) * 12).toFixed(2)}deg`);
+      card.style.setProperty("--card-light-x", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--card-light-y", `${(y * 100).toFixed(1)}%`);
+    });
+
+    document.addEventListener("pointerout", event => {
+      const card = event.target instanceof Element ? event.target.closest(".media-card") : null;
+      if (!card || card.closest("#spotlight-ring") ||
+          (event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) return;
+      card.style.removeProperty("--card-tilt-x");
+      card.style.removeProperty("--card-tilt-y");
+      card.style.removeProperty("--card-light-x");
+      card.style.removeProperty("--card-light-y");
+    });
+
+    function renderSpotlight(items) {
+      spotlightItems = items.filter(item => item && item.id && item.title).slice(0, 10);
+      if (spotlightItems.length < 3) {
+        spotlightSection.style.display = "none";
+        spotlightRing.replaceChildren();
+        return;
+      }
+
+      spotlightSection.style.display = "block";
+      spotlightRing.replaceChildren(...spotlightItems.map((item, index) => {
+        const card = createMediaCard(item);
+        card.style.setProperty("--ring-angle", `${index * 360 / spotlightItems.length}deg`);
+        return card;
+      }));
+      applySpotlightTransform();
+      startSpotlightAnimation();
+    }
+
+    function applySpotlightTransform() {
+      if (spotlightRing.childElementCount) {
+        const radius = Math.round(spotlightRing.offsetWidth * Math.max(spotlightItems.length, 8) / 5.2);
+        spotlightRing.style.transform = `translateZ(${-radius}px) rotateX(-5deg) rotateY(${spotlightRotation}deg)`;
+        spotlightRing.style.setProperty("--ring-depth", `${radius}px`);
+      }
+    }
+
+    function startSpotlightAnimation() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        applySpotlightTransform();
+        return;
+      }
+      if (spotlightInView && !document.hidden && !spotlightAnimationFrame) {
+        spotlightAnimationFrame = requestAnimationFrame(animateSpotlight);
+      }
+    }
+
+    function animateSpotlight() {
+      spotlightAnimationFrame = 0;
+      if (!spotlightInView || document.hidden || !spotlightRing.childElementCount) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        applySpotlightTransform();
+        return;
+      }
+      if (!spotlightHovered && spotlightDragPointer === null) spotlightRotation += 0.12;
+      applySpotlightTransform();
+      spotlightAnimationFrame = requestAnimationFrame(animateSpotlight);
+    }
+
+    spotlightStage.addEventListener("pointerdown", event => {
+      if (event.isPrimary === false || (event.pointerType === "mouse" && event.button !== 0)) return;
+      spotlightDragPointer = event.pointerId;
+      spotlightLastPointerX = event.clientX;
+      spotlightDragDistance = 0;
+      spotlightStage.setPointerCapture(event.pointerId);
+    });
+
+    spotlightStage.addEventListener("pointermove", event => {
+      if (event.pointerId !== spotlightDragPointer) return;
+      const delta = event.clientX - spotlightLastPointerX;
+      spotlightLastPointerX = event.clientX;
+      spotlightDragDistance += Math.abs(delta);
+      spotlightRotation += delta * 0.38;
+      applySpotlightTransform();
+    });
+
+    const finishSpotlightDrag = event => {
+      if (event.pointerId !== spotlightDragPointer) return;
+      if (spotlightDragDistance > 8) spotlightDragBlockUntil = Date.now() + 350;
+      spotlightDragPointer = null;
+    };
+
+    spotlightStage.addEventListener("pointerup", finishSpotlightDrag);
+    spotlightStage.addEventListener("pointercancel", finishSpotlightDrag);
+    spotlightStage.addEventListener("pointerenter", () => { spotlightHovered = true; });
+    spotlightStage.addEventListener("pointerleave", () => { spotlightHovered = false; });
+    spotlightStage.addEventListener("click", event => {
+      if (Date.now() < spotlightDragBlockUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+
+    const spotlightObserver = new IntersectionObserver(entries => {
+      spotlightInView = entries.some(entry => entry.isIntersecting);
+      if (!spotlightInView || document.hidden) {
+        cancelAnimationFrame(spotlightAnimationFrame);
+        spotlightAnimationFrame = 0;
+      } else {
+        startSpotlightAnimation();
+      }
+    }, { threshold: 0.05 });
+    spotlightObserver.observe(spotlightSection);
+    const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionPreference.addEventListener("change", startSpotlightAnimation);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(spotlightAnimationFrame);
+        spotlightAnimationFrame = 0;
+      } else {
+        startSpotlightAnimation();
+      }
+    });
+    window.addEventListener("resize", applySpotlightTransform);
+
+    function mapDiscoveredMovie(movie) {
+      return {
+        id: movie.id,
+        type: "movie",
+        title: movie.title,
+        rating: (movie.vote_average || 0).toFixed(1),
+        year: (movie.release_date || "").slice(0, 4),
+        overview: movie.overview,
+        poster: TMDB.posterUrl(movie.poster_path),
+        backdrop: TMDB.backdropUrl(movie.backdrop_path),
+        original_language: movie.original_language,
+        languageOptions: resolveMediaLanguageOptions(movie)
+      };
+    }
+
+    async function fetchDiscoverMovies(params, pageCount = 1) {
+      const responses = await Promise.allSettled(
+        Array.from({ length: pageCount }, (_, index) =>
+          TMDB.fetchEndpoint("/discover/movie", { ...params, page: String(index + 1) })
+        )
+      );
+      const rawMovies = [];
+      let failedPages = 0;
+      let firstError = null;
+
+      responses.forEach(response => {
+        if (response.status === "fulfilled") {
+          rawMovies.push(...(Array.isArray(response.value.results) ? response.value.results : []));
+        } else {
+          failedPages += 1;
+          if (!firstError) firstError = response.reason;
+        }
+      });
+
+      const uniqueMovies = Array.from(new Map(rawMovies.map(movie => [movie.id, movie])).values());
+      if (!uniqueMovies.length && firstError) throw firstError;
+      return { movies: uniqueMovies, failedPages };
     }
 
     async function loadIndianMovies(language = activeIndianLanguage) {
@@ -3680,27 +4724,14 @@
         const params = {
           with_origin_country: "IN",
           sort_by: "popularity.desc",
-          page: "1",
           include_adult: "false"
         };
         if (language) params.with_original_language = language;
 
-        const response = await TMDB.fetchEndpoint("/discover/movie", params);
+        const { movies: results, failedPages } = await fetchDiscoverMovies(params, 6);
         if (requestId !== indianMoviesRequestId) return;
 
-        const movies = (response.results || []).map(movie => ({
-          id: movie.id,
-          type: "movie",
-          title: movie.title,
-          rating: (movie.vote_average || 0).toFixed(1),
-          year: (movie.release_date || "").slice(0, 4),
-          overview: movie.overview,
-          poster: TMDB.posterUrl(movie.poster_path),
-          backdrop: TMDB.backdropUrl(movie.backdrop_path),
-          original_language: movie.original_language,
-          languageOptions: resolveMediaLanguageOptions(movie)
-        }));
-
+        const movies = results.map(mapDiscoveredMovie);
         if (!movies.length) {
           indianMoviesGrid.replaceChildren();
           setLocalizedText(indianMoviesStatus, "indianMoviesEmpty");
@@ -3708,13 +4739,174 @@
         }
 
         indianMoviesGrid.replaceChildren(...movies.map(createMediaCard));
-        setLocalizedText(indianMoviesStatus, "indianMoviesCount", { count: movies.length });
+        setLocalizedText(indianMoviesStatus, failedPages ? "indianMoviesPartialCount" : "indianMoviesCount", { count: movies.length });
       } catch (error) {
         if (requestId !== indianMoviesRequestId) return;
-        console.warn("Could not load Indian movies from TMDB:", error);
+        console.warn("Could not load Indian movies:", error);
         const fallback = curatedBollywood.filter(movie => !language || movie.original_language === language);
         indianMoviesGrid.replaceChildren(...fallback.map(createMediaCard));
         setLocalizedText(indianMoviesStatus, "indianMoviesFallback");
+      }
+    }
+
+    async function loadKidsMovies() {
+      if (kidsMoviesLoaded || kidsMoviesLoading) return;
+      kidsMoviesLoading = true;
+      setLocalizedText(kidsMoviesStatus, "kidsMoviesLoading");
+      try {
+        const { movies, failedPages } = await fetchDiscoverMovies({
+          with_genres: "10751,16",
+          certification_country: "US",
+          "certification.lte": "PG",
+          sort_by: "popularity.desc",
+          include_adult: "false"
+        }, 2);
+        kidsMoviesLoaded = true;
+        if (!movies.length) {
+          kidsMoviesGrid.replaceChildren();
+          setLocalizedText(kidsMoviesStatus, "kidsMoviesEmpty");
+          return;
+        }
+        kidsMoviesGrid.replaceChildren(...movies.map(movie => createMediaCard(mapDiscoveredMovie(movie))));
+        setLocalizedText(kidsMoviesStatus, failedPages ? "kidsMoviesPartialCount" : "kidsMoviesCount", { count: movies.length });
+      } catch (error) {
+        console.warn("Could not load family movies:", error);
+        setLocalizedText(kidsMoviesStatus, "kidsMoviesFallback");
+      } finally {
+        kidsMoviesLoading = false;
+      }
+    }
+
+    async function getAdultSexThemeKeywordIds() {
+      if (adultSexThemeKeywordIds) return adultSexThemeKeywordIds;
+      if (adultSexThemeKeywordsPromise) return adultSexThemeKeywordsPromise;
+
+      adultSexThemeKeywordsPromise = (async () => {
+        const acceptedNames = new Set([
+          "sex", "sexuality", "sexual content", "sexual tension", "sexual relationship",
+          "sexual desire", "sexual attraction", "sex scene", "erotic", "eroticism",
+          "erotic romance", "erotic thriller", "seduction", "lust", "affair",
+          "love affair", "extramarital affair", "adulterous affair", "adultery",
+          "one-night stand", "passion", "intimacy"
+        ]);
+        const responses = await Promise.allSettled(
+          ["sex", "sexual", "sexuality", "erotic", "affair", "adultery", "one night stand", "seduction", "lust", "passion", "intimacy"].map(query =>
+            TMDB.fetchEndpoint("/search/keyword", { query })
+          )
+        );
+        const keywordIds = new Set();
+        let firstError = null;
+
+        responses.forEach(response => {
+          if (response.status === "rejected") {
+            if (!firstError) firstError = response.reason;
+            return;
+          }
+          (response.value.results || []).forEach(keyword => {
+            if (acceptedNames.has((keyword.name || "").trim().toLowerCase())) {
+              keywordIds.add(keyword.id);
+            }
+          });
+        });
+
+        if (!keywordIds.size && firstError) throw firstError;
+        adultSexThemeKeywordIds = Array.from(keywordIds).slice(0, 20);
+        return adultSexThemeKeywordIds;
+      })();
+
+      try {
+        return await adultSexThemeKeywordsPromise;
+      } finally {
+        adultSexThemeKeywordsPromise = null;
+      }
+    }
+
+    async function loadAdultMovies(category = activeAdultCategory) {
+      const requestId = ++adultMoviesRequestId;
+      activeAdultCategory = category;
+      const categoryButton = Array.from(adultMovieFilters).find(button => button.dataset.adultCategory === category);
+      const categoryLabel = categoryButton ? categoryButton.textContent.trim() : "mature-rated";
+      const cached = adultMoviesCache.get(category);
+
+      if (cached) {
+        adultMoviesGrid.replaceChildren(...cached.movies.map(createMediaCard));
+        setLocalizedText(
+          adultMoviesStatus,
+          cached.failedPages ? "adultMoviesPartialCount" : "adultMoviesCount",
+          { count: cached.movies.length }
+        );
+        return;
+      }
+
+      setLocalizedText(
+        adultMoviesStatus,
+        category === "all" ? "adultMoviesLoading" : "adultMoviesCategoryLoading",
+        { category: categoryLabel }
+      );
+      adultMoviesGrid.replaceChildren();
+
+      try {
+        const params = {
+          certification_country: "US",
+          "certification.gte": "R",
+          sort_by: "popularity.desc",
+          include_adult: "false"
+        };
+        const genreIds = {
+          horror: "27",
+          love: "10749",
+          emotion: "18",
+          thriller: "53",
+          action: "28",
+          crime: "80",
+          comedy: "35",
+          scifi: "878",
+          mystery: "9648"
+        };
+
+        if (genreIds[category]) {
+          params.with_genres = genreIds[category];
+        } else if (category === "sex") {
+          const keywordIds = await getAdultSexThemeKeywordIds();
+          if (requestId !== adultMoviesRequestId) return;
+          if (!keywordIds.length) {
+            adultMoviesCache.set(category, { movies: [], failedPages: 0 });
+            adultMoviesGrid.replaceChildren();
+            setLocalizedText(adultMoviesStatus, "adultMoviesSexKeywordsMissing");
+            return;
+          }
+          params.with_keywords = keywordIds.join("|");
+        }
+
+        const { movies: results, failedPages } = await fetchDiscoverMovies(params, category === "sex" ? 10 : 2);
+        if (requestId !== adultMoviesRequestId) return;
+
+        const movies = results.map(mapDiscoveredMovie);
+        adultMoviesCache.set(category, { movies, failedPages });
+        if (!movies.length) {
+          adultMoviesGrid.replaceChildren();
+          setLocalizedText(
+            adultMoviesStatus,
+            category === "all" ? "adultMoviesEmpty" : "adultMoviesCategoryEmpty",
+            { category: categoryLabel.toLowerCase() }
+          );
+          return;
+        }
+
+        adultMoviesGrid.replaceChildren(...movies.map(createMediaCard));
+        setLocalizedText(
+          adultMoviesStatus,
+          failedPages ? "adultMoviesPartialCount" : "adultMoviesCount",
+          { count: movies.length }
+        );
+      } catch (error) {
+        if (requestId !== adultMoviesRequestId) return;
+        console.warn(`Could not load mature-rated ${category} movies:`, error);
+        setLocalizedText(
+          adultMoviesStatus,
+          category === "all" ? "adultMoviesFallback" : "adultMoviesCategoryFallback",
+          { category: categoryLabel.toLowerCase() }
+        );
       }
     }
 
@@ -3829,7 +5021,10 @@
 
       // If online TMDB is available, fetch full details asynchronously
       try {
-        const fullDetails = await TMDB.fetchEndpoint(`/${media.type === "tv" ? "tv" : "movie"}/${media.id}`, { append_to_response: "credits,videos" });
+        const fullDetails = await TMDB.fetchEndpoint(
+          `/${media.type === "tv" ? "tv" : "movie"}/${media.id}`,
+          { append_to_response: "credits,videos,translations,external_ids" }
+        );
         if (requestId !== detailsRequestId) return;
         if (fullDetails) {
           Object.assign(media, {
@@ -3843,8 +5038,15 @@
             duration: fullDetails.runtime ? `${fullDetails.runtime} min` : media.duration,
             seasons: fullDetails.number_of_seasons || media.seasons,
             genres: fullDetails.genres?.map(genre => genre.name).join(", ") || media.genres,
+            imdbId: fullDetails.imdb_id || fullDetails.external_ids?.imdb_id || media.imdbId,
             original_language: fullDetails.original_language || media.original_language,
-            languageOptions: resolveMediaLanguageOptions(fullDetails)
+            spoken_languages: fullDetails.spoken_languages || media.spoken_languages,
+            translations: fullDetails.translations || media.translations,
+            _detailsLoaded: true,
+            languageOptions: resolveMediaLanguageOptions({
+              ...fullDetails,
+              original_language: fullDetails.original_language || media.original_language
+            })
           });
           renderDetailsMetadata(media);
           renderDetailsTrailer(fullDetails.videos?.results, media.original_language);
@@ -3893,22 +5095,79 @@
     });
 
     // --- Video Player Controller ---
+    let playerRequestId = 0;
+
+    async function hydrateMediaDetailsForPlayer(media) {
+      if (!media || media._detailsLoaded || media.isCustomDirect) return;
+      const rawId = String(media.id || "").trim();
+      if (!rawId) return;
+      if (media.streamUrl && !media.imdbId && Number(rawId) > 1000000000000) return;
+
+      let tmdbId = rawId;
+      let mediaType = media.type === "tv" ? "tv" : "movie";
+
+      if (rawId.startsWith("tt")) {
+        media.imdbId = media.imdbId || rawId;
+        const found = await TMDB.fetchEndpoint(`/find/${encodeURIComponent(rawId)}`, { external_source: "imdb_id" });
+        const hit = mediaType === "tv"
+          ? (found.tv_results?.[0] || found.movie_results?.[0])
+          : (found.movie_results?.[0] || found.tv_results?.[0]);
+        if (!hit || !hit.id) return;
+        tmdbId = hit.id;
+        mediaType = found.tv_results?.includes(hit) ? "tv" : "movie";
+        media.id = tmdbId;
+        media.type = mediaType;
+      }
+
+      const details = await TMDB.fetchEndpoint(`/${mediaType}/${encodeURIComponent(tmdbId)}`, {
+        append_to_response: "translations,external_ids"
+      });
+      if (!details) return;
+
+      Object.assign(media, {
+        title: details.title || details.name || media.title,
+        imdbId: details.imdb_id || details.external_ids?.imdb_id || media.imdbId,
+        seasons: details.number_of_seasons || media.seasons,
+        original_language: details.original_language || media.original_language,
+        spoken_languages: details.spoken_languages || media.spoken_languages,
+        translations: details.translations || media.translations,
+        _detailsLoaded: true
+      });
+      media.languageOptions = resolveMediaLanguageOptions({
+        ...media,
+        ...details,
+        languageOptions: undefined
+      });
+    }
+
     async function openPlayer(media, initialServer = activeServer) {
+      const requestId = ++playerRequestId;
       activeMedia = media;
+      const backdropUrl = media.backdrop || media.poster;
+      if (backdropUrl) {
+        playerBackdrop.src = backdropUrl;
+        playerBackdrop.hidden = false;
+      } else {
+        playerBackdrop.removeAttribute("src");
+        playerBackdrop.hidden = true;
+      }
       activeServer = initialServer;
       modalTitle.textContent = media.title;
-      if (media.languageOptions && media.languageOptions.length) {
-        populatePlaybackLanguageSelect(media);
-      } else {
+      populatePlaybackLanguageSelect(media);
+
+      if (!media._detailsLoaded && !media.isCustomDirect) {
         try {
-          const details = await TMDB.fetchEndpoint(`/${media.type === "tv" ? "tv" : "movie"}/${media.id}`);
-          media.languageOptions = resolveMediaLanguageOptions(details || media);
-          populatePlaybackLanguageSelect(media);
+          await hydrateMediaDetailsForPlayer(media);
         } catch (error) {
-          media.languageOptions = resolveMediaLanguageOptions(media);
-          populatePlaybackLanguageSelect(media);
+          console.warn("Could not fetch TMDB language details:", error);
         }
+        if (requestId !== playerRequestId) return;
+        modalTitle.textContent = media.title;
       }
+
+      media.languageOptions = resolveMediaLanguageOptions(media);
+      populatePlaybackLanguageSelect(media);
+
       setLocalizedText(modalSubtitle, media.type === "tv" ? "playerSubtitleTv" : "playerSubtitleMovie", {
         server: initialServer.toUpperCase(),
         id: media.id
@@ -3921,7 +5180,7 @@
       // TV Season / Episode Picker
       if (media.type === "tv") {
         tvControls.classList.add("show");
-        const totalSeasons = media.seasons || 4;
+        const totalSeasons = Math.max(media.seasons || 4, Number(media.initialSeason) || 1);
         selectSeason.replaceChildren();
         for (let s = 1; s <= totalSeasons; s++) {
           const opt = document.createElement("option");
@@ -3929,7 +5188,19 @@
           setLocalizedText(opt, "Season {number}", { number: s });
           selectSeason.appendChild(opt);
         }
-        setupEpisodeSelect(1);
+        const startSeason = Number(media.initialSeason) || 1;
+        selectSeason.value = String(startSeason);
+        setupEpisodeSelect(startSeason);
+        if (media.initialEpisode) {
+          const epVal = String(Number(media.initialEpisode) || 1);
+          if (!Array.from(selectEpisode.options).some(o => o.value === epVal)) {
+            const extraOpt = document.createElement("option");
+            extraOpt.value = epVal;
+            setLocalizedText(extraOpt, "Episode {number}", { number: epVal });
+            selectEpisode.appendChild(extraOpt);
+          }
+          selectEpisode.value = epVal;
+        }
         selectSeason.onchange = (e) => {
           setupEpisodeSelect(Number(e.target.value));
           renderActiveStream();
@@ -3963,10 +5234,8 @@
       };
     }
 
-    function populatePlaybackLanguageSelect(media) {
+    function renderPlaybackLanguageOptions(options, selected) {
       if (!selectPlaybackLanguage) return;
-      const options = resolveMediaLanguageOptions(media);
-      const selected = getPreferredPlaybackLanguage(media);
       selectPlaybackLanguage.replaceChildren();
 
       const autoOption = document.createElement("option");
@@ -3983,32 +5252,757 @@
 
       const valueExists = Array.from(selectPlaybackLanguage.options).some(option => option.value === selected);
       selectPlaybackLanguage.value = valueExists ? selected : "auto";
-      localStorage.setItem("screenscape_playback_language", selectPlaybackLanguage.value);
     }
 
-    function renderActiveStream(server = activeServer) {
+    function populatePlaybackLanguageSelect(media) {
+      if (!selectPlaybackLanguage) return;
+      const options = resolveMediaLanguageOptions(media);
+      const selected = getPreferredPlaybackLanguage(media);
+      renderPlaybackLanguageOptions(options, selected);
+    }
+
+    function getHlsTrackLanguageCode(track) {
+      return normalizeLanguageCode(track?.lang || track?.name || "");
+    }
+
+    function populateHlsAudioLanguageOptions(tracks) {
+      if (!selectPlaybackLanguage || !Array.isArray(tracks) || !tracks.length) return;
+      const previousSelection = selectPlaybackLanguage.value || getPreferredPlaybackLanguage(activeMedia || {});
+      const trackOptions = [];
+      const seen = new Set();
+
+      tracks.forEach(track => {
+        const code = getHlsTrackLanguageCode(track) || `track-${track.id}`;
+        if (seen.has(code)) return;
+        seen.add(code);
+        const label = track.name || languageLabelMap[code] || code.toUpperCase();
+        trackOptions.push({ code, label });
+      });
+
+      const merged = [...trackOptions];
+      resolveMediaLanguageOptions(activeMedia || {}).forEach(opt => {
+        if (!merged.some(existing => existing.code === opt.code)) merged.push(opt);
+      });
+      renderPlaybackLanguageOptions(merged, previousSelection);
+    }
+
+    function applyHlsAudioTrack(languageCode) {
+      if (!hlsInstance || !Array.isArray(hlsInstance.audioTracks) || !hlsInstance.audioTracks.length) return false;
+      const normalizedTarget = normalizeLanguageCode(languageCode);
+      if (!normalizedTarget || languageCode === "auto") {
+        const defaultTrack = hlsInstance.audioTracks.find(t => t.default) || hlsInstance.audioTracks[0];
+        if (defaultTrack && typeof defaultTrack.id === "number") {
+          hlsInstance.audioTrack = defaultTrack.id;
+          return true;
+        }
+        return false;
+      }
+      const targetLabel = (languageLabelMap[normalizedTarget] || "").toLowerCase();
+      const match = hlsInstance.audioTracks.find(track => {
+        const trackCode = getHlsTrackLanguageCode(track);
+        const trackName = String(track.name || "").toLowerCase();
+        return trackCode === normalizedTarget || (targetLabel && trackName.includes(targetLabel));
+      });
+      if (match && typeof match.id === "number") {
+        hlsInstance.audioTrack = match.id;
+        return true;
+      }
+      return false;
+    }
+
+    function applyNativeVideoAudioTrack(languageCode) {
+      const tracks = streamVideo && streamVideo.audioTracks;
+      if (!tracks || !tracks.length) return false;
+      const normalizedTarget = normalizeLanguageCode(languageCode);
+      if (!normalizedTarget || languageCode === "auto") return false;
+      const targetLabel = (languageLabelMap[normalizedTarget] || "").toLowerCase();
+      let matched = false;
+      for (let i = 0; i < tracks.length; i++) {
+        const track = tracks[i];
+        const trackCode = normalizeLanguageCode(track.language || track.label || "");
+        const trackLabel = String(track.label || "").toLowerCase();
+        if (trackCode === normalizedTarget || (targetLabel && trackLabel.includes(targetLabel))) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) return false;
+      for (let i = 0; i < tracks.length; i++) {
+        const track = tracks[i];
+        const trackCode = normalizeLanguageCode(track.language || track.label || "");
+        const trackLabel = String(track.label || "").toLowerCase();
+        track.enabled = trackCode === normalizedTarget || (targetLabel && trackLabel.includes(targetLabel));
+      }
+      return true;
+    }
+
+    const VIDRIFT_FALLBACK_SERVERS = [
+      { value: "orion", label: "Orion" },
+      { value: "titan", label: "Titan" },
+      { value: "atlas", label: "Atlas" },
+      { value: "lyra", label: "Lyra" }
+    ];
+    const VIDRIFT_FALLBACK_SOURCES = [
+      { lang: "auto", suffix: "Original" },
+      { lang: "hi", suffix: "Hindi" },
+      { lang: "ta", suffix: "Tamil" },
+      { lang: "te", suffix: "Telugu" }
+    ];
+    let vidriftState = null;
+    let vidriftOrigin = "https://embed.vidrift.net";
+    let vidriftServerIntent = "orion";
+    let vidriftSourceIntent = "";
+    let vidriftLangIntent = "auto";
+    let vidriftPollTimers = [];
+    let vidriftAppliedKey = "";
+
+    function normalizeVidriftKey(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function clearVidriftTimers() {
+      vidriftPollTimers.forEach(timerId => window.clearTimeout(timerId));
+      vidriftPollTimers = [];
+    }
+
+    function inferLanguageFromVidriftLabel(label) {
+      const lower = String(label || "").toLowerCase();
+      if (!lower) return "";
+      if (lower.includes("original")) return "auto";
+      for (const [alias, code] of Object.entries(languageAliasMap)) {
+        if (code && lower.includes(alias)) return code;
+      }
+      for (const [code, name] of Object.entries(languageLabelMap)) {
+        if (lower.includes(name.toLowerCase())) return code;
+      }
+      return "";
+    }
+
+    function findVidriftMatchByLang(items, langCode) {
+      if (!Array.isArray(items) || !items.length || !langCode) return null;
+      const target = langCode === "auto" ? "auto" : normalizeLanguageCode(langCode);
+      if (!target) return null;
+      if (target === "auto") {
+        return items.find(item => String(item.label || "").toLowerCase().includes("original")) || null;
+      }
+      const targetLabel = (languageLabelMap[target] || "").toLowerCase();
+      return items.find(item => {
+        const inferred = inferLanguageFromVidriftLabel(item.label);
+        if (inferred === target) return true;
+        const lower = String(item.label || "").toLowerCase();
+        return targetLabel ? lower.includes(targetLabel) : lower === target;
+      }) || null;
+    }
+
+    function postVidriftCommand(payload) {
+      if (activeServer !== "vidrift" || !streamIframe || !streamIframe.contentWindow) return false;
+      try {
+        streamIframe.contentWindow.postMessage(payload, vidriftOrigin);
+        return true;
+      } catch (error) {
+        console.warn("Could not post message to VidRift player:", error);
+        return false;
+      }
+    }
+
+    function renderVidriftControls() {
+      if (!vidriftServerPillsEl || !vidriftSourcePillsEl) return;
+
+      const servers = Array.isArray(vidriftState?.servers) && vidriftState.servers.length
+        ? vidriftState.servers
+        : VIDRIFT_FALLBACK_SERVERS;
+      const activeServerKey = normalizeVidriftKey(vidriftState?.server || vidriftServerIntent || "orion");
+
+      vidriftServerPillsEl.replaceChildren();
+      let activeServerLabel = "Orion";
+      servers.forEach(srv => {
+        const srvKey = normalizeVidriftKey(srv.value);
+        const srvLabel = srv.label || srv.value || "Server";
+        const isActive = srvKey === activeServerKey || normalizeVidriftKey(srvLabel) === activeServerKey;
+        if (isActive) activeServerLabel = srvLabel;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vidrift-pill";
+        if (isActive) btn.classList.add("active");
+        if (srv.state === "error" || srv.state === "failed" || srv.state === "unavailable") {
+          btn.classList.add("is-error");
+        }
+        btn.dataset.vidriftServer = String(srv.value);
+        btn.textContent = srvLabel;
+        vidriftServerPillsEl.appendChild(btn);
+      });
+
+      vidriftSourcePillsEl.replaceChildren();
+      const liveSources = Array.isArray(vidriftState?.sources) && vidriftState.sources.length
+        ? vidriftState.sources
+        : null;
+
+      if (liveSources) {
+        liveSources.forEach(src => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vidrift-pill";
+          if (String(src.value) === String(vidriftState.source)) btn.classList.add("active");
+          btn.dataset.vidriftSource = String(src.value);
+          const inferredLang = inferLanguageFromVidriftLabel(src.label);
+          if (inferredLang) btn.dataset.vidriftLang = inferredLang;
+          btn.textContent = src.label || `${activeServerLabel} · ${src.value}`;
+          vidriftSourcePillsEl.appendChild(btn);
+        });
+      } else {
+        const activeLang = vidriftLangIntent || "auto";
+        VIDRIFT_FALLBACK_SOURCES.forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vidrift-pill";
+          if (item.lang === activeLang) btn.classList.add("active");
+          btn.dataset.vidriftLang = item.lang;
+          btn.textContent = `${activeServerLabel} · ${item.suffix}`;
+          vidriftSourcePillsEl.appendChild(btn);
+        });
+      }
+
+      if (vidriftStateNote) {
+        if (activeServer !== "vidrift") {
+          vidriftStateNote.textContent = "Click any Server or Source above to switch to VidRift.";
+        } else if (!vidriftState) {
+          vidriftStateNote.textContent = "Connecting to VidRift sources…";
+        } else if (!liveSources) {
+          vidriftStateNote.textContent = "Loading available language sources…";
+        } else if (Array.isArray(vidriftState.audios) && vidriftState.audios.length > 1) {
+          const activeAudio = vidriftState.audios.find(a => String(a.value) === String(vidriftState.audio));
+          vidriftStateNote.textContent = activeAudio ? `Audio: ${activeAudio.label}` : "";
+        } else {
+          vidriftStateNote.textContent = "";
+        }
+      }
+    }
+
+    function resetVidriftControls(preferredLang = "auto") {
+      clearVidriftTimers();
+      vidriftState = null;
+      vidriftOrigin = "https://embed.vidrift.net";
+      vidriftSourceIntent = "";
+      vidriftLangIntent = preferredLang || "auto";
+      vidriftAppliedKey = "";
+      renderVidriftControls();
+    }
+
+    function syncSelectOptionsFromVidrift(data) {
+      if (!selectPlaybackLanguage || !data) return;
+      const previous = selectPlaybackLanguage.value;
+      const discovered = [];
+      const seen = new Set();
+
+      const addLabel = (label) => {
+        const code = inferLanguageFromVidriftLabel(label);
+        if (!code || code === "auto" || seen.has(code)) return;
+        seen.add(code);
+        discovered.push({ code, label: languageLabelMap[code] || code.toUpperCase() });
+      };
+
+      (data.sources || []).forEach(src => addLabel(src.label));
+      (data.audios || []).forEach(aud => addLabel(aud.label));
+      if (!discovered.length) return;
+
+      const currentOptions = resolveMediaLanguageOptions(activeMedia || {});
+      const merged = [...currentOptions];
+      discovered.forEach(opt => {
+        if (!merged.some(existing => existing.code === opt.code)) merged.push(opt);
+      });
+      renderPlaybackLanguageOptions(merged, previous);
+    }
+
+    function applyVidriftIntents(data) {
+      if (!data) return;
+
+      if (vidriftServerIntent && Array.isArray(data.servers) && data.servers.length) {
+        const targetKey = normalizeVidriftKey(vidriftServerIntent);
+        const matchedServer = data.servers.find(srv =>
+          normalizeVidriftKey(srv.value) === targetKey || normalizeVidriftKey(srv.label) === targetKey
+        );
+        if (matchedServer) {
+          if (String(data.server) !== String(matchedServer.value)) {
+            vidriftServerIntent = String(matchedServer.value);
+            postVidriftCommand({ type: "vidrift:set", server: matchedServer.value });
+            postVidriftCommand({ type: "vidrift:get-state" });
+            return;
+          }
+          vidriftServerIntent = String(matchedServer.value);
+        }
+      }
+
+      const sourceSignature = (data.sources || []).map(s => `${s.value}:${s.label}`).join("|");
+      const audioSignature = (data.audios || []).map(a => `${a.value}:${a.label}`).join("|");
+      const intentToken = vidriftSourceIntent || vidriftLangIntent || "auto";
+      const key = `${data.server || ""}::${sourceSignature}::${audioSignature}::${intentToken}`;
+      if (vidriftAppliedKey === key) return;
+
+      let matchedSource = null;
+      if (vidriftSourceIntent && Array.isArray(data.sources)) {
+        matchedSource = data.sources.find(src => String(src.value) === String(vidriftSourceIntent)) || null;
+      } else if (vidriftLangIntent && vidriftLangIntent !== "auto" && Array.isArray(data.sources)) {
+        matchedSource = findVidriftMatchByLang(data.sources, vidriftLangIntent);
+      }
+
+      let matchedAudio = null;
+      if (vidriftLangIntent && vidriftLangIntent !== "auto" && Array.isArray(data.audios)) {
+        matchedAudio = findVidriftMatchByLang(data.audios, vidriftLangIntent);
+      }
+
+      const command = { type: "vidrift:set" };
+      let shouldSend = false;
+      if (matchedSource && String(data.source) !== String(matchedSource.value)) {
+        command.source = matchedSource.value;
+        shouldSend = true;
+      }
+      if (matchedAudio && String(data.audio) !== String(matchedAudio.value)) {
+        command.audio = matchedAudio.value;
+        shouldSend = true;
+      }
+
+      vidriftAppliedKey = key;
+      if (shouldSend) {
+        postVidriftCommand(command);
+        postVidriftCommand({ type: "vidrift:get-state" });
+      }
+    }
+
+    function handleVidriftMessage(event) {
+      if (event.origin !== "https://embed.vidrift.net" && event.origin !== "https://embed.vidrift.in") return;
+      if (!streamIframe || event.source !== streamIframe.contentWindow) return;
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "vidrift:state") {
+        clearVidriftTimers();
+        vidriftOrigin = event.origin;
+        vidriftState = data;
+        syncSelectOptionsFromVidrift(data);
+        applyVidriftIntents(data);
+        renderVidriftControls();
+      }
+    }
+
+    window.addEventListener("message", handleVidriftMessage);
+
+    if (streamIframe) {
+      streamIframe.addEventListener("load", () => {
+        if (activeServer !== "vidrift" || !streamIframe.src || streamIframe.src === "about:blank") return;
+        clearVidriftTimers();
+        postVidriftCommand({ type: "vidrift:get-state" });
+        [500, 1500, 3200].forEach(delay => {
+          vidriftPollTimers.push(window.setTimeout(() => {
+            if (!vidriftState && activeServer === "vidrift") {
+              postVidriftCommand({ type: "vidrift:get-state" });
+            }
+          }, delay));
+        });
+        vidriftPollTimers.push(window.setTimeout(() => {
+          if (!vidriftState && activeServer === "vidrift" && vidriftStateNote) {
+            vidriftStateNote.textContent = "If controls don't sync, use Server / Audio directly inside the player.";
+          }
+        }, 5000));
+      });
+    }
+
+    if (vidriftServerPillsEl) {
+      vidriftServerPillsEl.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-vidrift-server]");
+        if (!pill) return;
+        vidriftServerIntent = pill.dataset.vidriftServer || "orion";
+        vidriftSourceIntent = "";
+        vidriftAppliedKey = "";
+        if (selectPlaybackLanguage) {
+          vidriftLangIntent = selectPlaybackLanguage.value || vidriftLangIntent || "auto";
+        }
+        if (activeServer !== "vidrift") {
+          switchServer("vidrift");
+          return;
+        }
+        if (vidriftState) {
+          vidriftState = { ...vidriftState, server: vidriftServerIntent, sources: [] };
+          postVidriftCommand({ type: "vidrift:set", server: vidriftServerIntent });
+          postVidriftCommand({ type: "vidrift:get-state" });
+        }
+        renderVidriftControls();
+      });
+    }
+
+    if (vidriftSourcePillsEl) {
+      vidriftSourcePillsEl.addEventListener("click", (e) => {
+        const pill = e.target.closest(".vidrift-pill");
+        if (!pill) return;
+        const sourceValue = pill.dataset.vidriftSource || "";
+        const langValue = pill.dataset.vidriftLang || inferLanguageFromVidriftLabel(pill.textContent) || "";
+
+        vidriftSourceIntent = sourceValue;
+        if (langValue) vidriftLangIntent = langValue;
+        vidriftAppliedKey = "";
+
+        if (selectPlaybackLanguage && langValue) {
+          const hasOption = Array.from(selectPlaybackLanguage.options).some(opt => opt.value === langValue);
+          if (hasOption) {
+            selectPlaybackLanguage.value = langValue;
+            localStorage.setItem("screenscape_playback_language", langValue);
+          }
+        }
+
+        if (activeServer !== "vidrift") {
+          switchServer("vidrift");
+          return;
+        }
+
+        if (vidriftState && sourceValue) {
+          const command = { type: "vidrift:set", source: sourceValue };
+          const matchedAudio = langValue ? findVidriftMatchByLang(vidriftState.audios, langValue) : null;
+          if (matchedAudio) command.audio = matchedAudio.value;
+          vidriftState = { ...vidriftState, source: sourceValue };
+          postVidriftCommand(command);
+          postVidriftCommand({ type: "vidrift:get-state" });
+        }
+        renderVidriftControls();
+      });
+    }
+
+    function getCineProApiBase() {
+      const saved = (localStorage.getItem("screenscape_cinepro_api_base") || "http://localhost:3001").trim();
+      try {
+        const parsed = new URL(saved);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href.replace(/\/+$/, "");
+        }
+      } catch {}
+      return "http://localhost:3001";
+    }
+
+    function normalizeCineProUrl(rawUrl, apiBase) {
+      if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
+      try {
+        const parsed = new URL(rawUrl, apiBase);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+        const apiOrigin = new URL(apiBase).origin;
+        if (parsed.pathname.startsWith("/v1/proxy") && parsed.origin !== apiOrigin) {
+          return `${apiOrigin}${parsed.pathname}${parsed.search}`;
+        }
+        return parsed.href;
+      } catch {
+        return "";
+      }
+    }
+
+    function isHlsStreamUrl(streamUrl, streamType = "") {
+      if (String(streamType || "").toLowerCase() === "hls") return true;
+      if (/\.m3u8($|\?)/i.test(streamUrl)) return true;
+      try {
+        const parsed = new URL(streamUrl);
+        const data = parsed.searchParams.get("data");
+        if (data) {
+          const decoded = JSON.parse(decodeURIComponent(data));
+          if (decoded && typeof decoded.url === "string" && /\.m3u8($|\?)/i.test(decoded.url)) {
+            return true;
+          }
+        }
+      } catch {}
+      return false;
+    }
+
+    function clearPlayerSubtitles() {
+      if (streamVideo) {
+        streamVideo.querySelectorAll("track").forEach(track => track.remove());
+      }
+      playerSubtitleBlobs.forEach(blobUrl => URL.revokeObjectURL(blobUrl));
+      playerSubtitleBlobs = [];
+    }
+
+    async function attachSubtitlesToPlayer(subtitles = [], apiBase = "") {
+      clearPlayerSubtitles();
+      if (!streamVideo || !Array.isArray(subtitles) || !subtitles.length) return;
+      const supported = subtitles.filter(s => ["vtt", "srt"].includes(String(s.format || "").toLowerCase())).slice(0, 10);
+      const loaded = await Promise.allSettled(
+        supported.map(async (sub) => {
+          const subUrl = apiBase ? normalizeCineProUrl(sub.url, apiBase) : sub.url;
+          if (!subUrl) return null;
+          const res = await fetch(subUrl);
+          if (!res.ok) return null;
+          let text = await res.text();
+          if (String(sub.format || "").toLowerCase() === "srt" || !text.trimStart().startsWith("WEBVTT")) {
+            text = `WEBVTT\n\n${text.replace(/\r\n?/g, "\n").trim().replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2")}\n`;
+          }
+          const blobUrl = URL.createObjectURL(new Blob([text], { type: "text/vtt" }));
+          playerSubtitleBlobs.push(blobUrl);
+          return { label: sub.label || "Subtitle", blobUrl };
+        })
+      );
+      loaded.forEach((res) => {
+        if (res.status !== "fulfilled" || !res.value) return;
+        const track = document.createElement("track");
+        track.kind = "subtitles";
+        track.label = res.value.label;
+        track.srclang = res.value.label.slice(0, 2).toLowerCase();
+        track.src = res.value.blobUrl;
+        streamVideo.appendChild(track);
+      });
+    }
+
+    function playDirectVideoStream(streamUrl, streamType = "", subtitles = [], apiBase = "", server = activeServer, attemptId = playbackAttemptId) {
+      const playbackLanguage = selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto";
+      streamIframe.style.display = "none";
+      streamIframe.onerror = null;
+      streamIframe.src = "about:blank";
+      streamVideo.pause();
+      streamVideo.onerror = null;
+      streamVideo.removeAttribute("src");
+      streamVideo.load();
+      streamVideo.style.display = "block";
+      streamVideo.onerror = () => attemptPlaybackFallback(server, attemptId, "Video playback failed");
+      clearPlayerSubtitles();
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      if (typeof Hls !== "undefined" && Hls.isSupported() && isHlsStreamUrl(streamUrl, streamType)) {
+        hlsInstance = new Hls();
+        hlsInstance.loadSource(streamUrl);
+        hlsInstance.attachMedia(streamVideo);
+        hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            attemptPlaybackFallback(server, attemptId, data.details || "Fatal streaming error");
+          }
+        });
+        const syncHlsAudio = () => {
+          populateHlsAudioLanguageOptions(hlsInstance.audioTracks);
+          applyHlsAudioTrack(selectPlaybackLanguage ? selectPlaybackLanguage.value : playbackLanguage);
+        };
+        hlsInstance.on(Hls.Events.AUDIO_TRACKS_UPDATED, syncHlsAudio);
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+          syncHlsAudio();
+          streamVideo.play().catch(e => console.log("Autoplay blocked:", e));
+        });
+      } else {
+        streamVideo.src = streamUrl;
+        streamVideo.onloadedmetadata = () => {
+          applyNativeVideoAudioTrack(selectPlaybackLanguage ? selectPlaybackLanguage.value : playbackLanguage);
+        };
+        streamVideo.play().catch(e => console.log("Autoplay blocked:", e));
+      }
+      if (subtitles && subtitles.length) {
+        attachSubtitlesToPlayer(subtitles, apiBase);
+      }
+    }
+
+    function cancelCineProRequest() {
+      cineproRequestId += 1;
+      if (cineproAbortController) {
+        cineproAbortController.abort();
+        cineproAbortController = null;
+      }
+      if (cineproTimer) {
+        window.clearInterval(cineproTimer);
+        cineproTimer = null;
+      }
+    }
+
+    function hideCineProPanel() {
+      cancelCineProRequest();
+      if (cineproSourcePanel) cineproSourcePanel.classList.add("hidden");
+    }
+
+    function attemptPlaybackFallback(failedServer, attemptId, reason) {
+      if (
+        attemptId !== playbackAttemptId ||
+        activeServer !== failedServer
+      ) {
+        return false;
+      }
+
+      console.warn(`Playback failed on ${failedServer}: ${reason}`);
+      const currentIndex = playbackFallbackOrder.indexOf(failedServer);
+      let nextServer = null;
+      for (let step = 1; step <= playbackFallbackOrder.length; step++) {
+        const index = (currentIndex + step + playbackFallbackOrder.length) % playbackFallbackOrder.length;
+        const candidate = playbackFallbackOrder[index];
+        if (!attemptedPlaybackServers.has(candidate)) {
+          nextServer = candidate;
+          break;
+        }
+      }
+
+      const status = document.getElementById("player-status-info");
+      if (!nextServer) {
+        status.textContent = "Unable to play this title. All available stream options failed.";
+        return false;
+      }
+
+      attemptedPlaybackServers.add(nextServer);
+      switchServer(nextServer, true);
+      status.textContent = "Stream unavailable. Trying the next option…";
+      return true;
+    }
+
+    function renderCineProFallbackButtons(reasonText) {
+      if (!cineproSourcePillsEl || !cineproStateNote) return;
+      cineproSourcePillsEl.replaceChildren();
+      cineproStateNote.textContent = reasonText;
+
+      const vidriftBtn = document.createElement("button");
+      vidriftBtn.type = "button";
+      vidriftBtn.className = "vidrift-pill";
+      vidriftBtn.textContent = "Stream via VidRift";
+      vidriftBtn.addEventListener("click", () => switchServer("vidrift"));
+
+      const vidlinkBtn = document.createElement("button");
+      vidlinkBtn.type = "button";
+      vidlinkBtn.className = "vidrift-pill";
+      vidlinkBtn.textContent = "Stream via Vidlink Pro";
+      vidlinkBtn.addEventListener("click", () => switchServer("vidlink"));
+
+      cineproSourcePillsEl.append(vidriftBtn, vidlinkBtn);
+    }
+
+    async function loadCineProSourcesForPlayer(media, season, episode, attemptId) {
+      cancelCineProRequest();
+      const requestId = cineproRequestId;
+      if (!cineproSourcePanel || !cineproSourcePillsEl || !cineproStateNote) return;
+
+      cineproSourcePanel.classList.remove("hidden");
+      cineproSourcePillsEl.replaceChildren();
+
+      const tmdbId = String(media.id || "").trim();
+      if (!/^\d{1,20}$/.test(tmdbId)) {
+        const reason = "This option requires a numeric media ID.";
+        if (!attemptPlaybackFallback("cinepro", attemptId, reason)) renderCineProFallbackButtons(reason);
+        return;
+      }
+
+      const apiBase = getCineProApiBase();
+      const endpoint = media.type === "tv"
+        ? `${apiBase}/v1/tv/${encodeURIComponent(tmdbId)}/seasons/${Number(season) || 1}/episodes/${Number(episode) || 1}`
+        : `${apiBase}/v1/movies/${encodeURIComponent(tmdbId)}`;
+
+      const controller = new AbortController();
+      cineproAbortController = controller;
+      const started = performance.now();
+      const updateElapsed = () => {
+        const secs = Math.floor((performance.now() - started) / 1000);
+        cineproStateNote.textContent = `Fetching CinePro Core streams from ${apiBase}… (${secs}s)`;
+      };
+      updateElapsed();
+      cineproTimer = window.setInterval(updateElapsed, 1000);
+
+      try {
+        const res = await fetch(endpoint, {
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (requestId !== cineproRequestId || activeServer !== "cinepro") return;
+
+        if (!res.ok || !Array.isArray(payload.sources) || !payload.sources.length) {
+          const msg = payload?.error?.message || `No CinePro sources returned (HTTP ${res.status})`;
+          if (!attemptPlaybackFallback("cinepro", attemptId, msg)) renderCineProFallbackButtons(msg);
+          return;
+        }
+
+        const sources = payload.sources;
+        const subtitles = Array.isArray(payload.subtitles) ? payload.subtitles : [];
+        cineproStateNote.textContent = `${sources.length} stream(s) · ${subtitles.length} subtitle(s)`;
+        cineproSourcePillsEl.replaceChildren();
+
+        const selectCineProSource = (src, btnEl) => {
+          cineproSourcePillsEl.querySelectorAll(".vidrift-pill").forEach(b => b.classList.remove("active"));
+          if (btnEl) btnEl.classList.add("active");
+          const playUrl = normalizeCineProUrl(src.url, apiBase);
+          if (!playUrl) {
+            if (!attemptPlaybackFallback("cinepro", attemptId, "No valid stream URL was returned")) {
+              cineproStateNote.textContent = "No playable stream was returned.";
+            }
+            return;
+          }
+          if (String(src.type || "").toLowerCase() === "embed") {
+            if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+            streamVideo.pause();
+            streamVideo.onerror = null;
+            streamVideo.style.display = "none";
+            streamIframe.style.display = "block";
+            streamIframe.onerror = () => attemptPlaybackFallback("cinepro", attemptId, "Embedded stream failed to load");
+            streamIframe.src = playUrl;
+          } else {
+            playDirectVideoStream(playUrl, src.type || "hls", subtitles, apiBase, "cinepro", attemptId);
+          }
+          document.getElementById("player-status-info").textContent =
+            `CinePro: ${src.provider?.name || "Source"} · ${src.quality || "Auto"} · ${String(src.type || "hls").toUpperCase()}`;
+        };
+
+        sources.forEach((src, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vidrift-pill" + (idx === 0 ? " active" : "");
+          const prov = src.provider?.name || src.provider?.id || "Source";
+          const qual = src.quality && src.quality !== "unknown" ? src.quality : "Auto";
+          const fmt = String(src.type || "hls").toUpperCase();
+          btn.textContent = `${prov} · ${qual} (${fmt})`;
+          btn.addEventListener("click", () => selectCineProSource(src, btn));
+          cineproSourcePillsEl.appendChild(btn);
+        });
+
+        selectCineProSource(sources[0], cineproSourcePillsEl.firstElementChild);
+      } catch (err) {
+        if (requestId !== cineproRequestId || (err && err.name === "AbortError")) return;
+        const reason = `Stream service request failed: ${err.message || err}`;
+        if (!attemptPlaybackFallback("cinepro", attemptId, reason)) renderCineProFallbackButtons(reason);
+      } finally {
+        if (requestId === cineproRequestId) {
+          if (cineproTimer) {
+            window.clearInterval(cineproTimer);
+            cineproTimer = null;
+          }
+          if (cineproAbortController === controller) {
+            cineproAbortController = null;
+          }
+        }
+      }
+    }
+
+    function renderActiveStream(server = activeServer, preserveFallbackAttempts = false) {
       if (!activeMedia) return;
+      if (!preserveFallbackAttempts) attemptedPlaybackServers = new Set([server]);
+      else attemptedPlaybackServers.add(server);
+      const attemptId = ++playbackAttemptId;
+      streamIframe.onerror = null;
+      streamVideo.onerror = null;
       const season = selectSeason.value ? Number(selectSeason.value) : 1;
       const episode = selectEpisode.value ? Number(selectEpisode.value) : 1;
       const playbackLanguage = selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto";
 
-      // Handle Direct HLS stream
-      if (server === "hls") {
+      // Handle CinePro Core (OMSS API)
+      if (server === "cinepro") {
+        clearVidriftTimers();
+        vidriftState = null;
+        renderVidriftControls();
+        if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        streamVideo.pause();
+        streamVideo.style.display = "none";
         streamIframe.style.display = "none";
         streamIframe.src = "about:blank";
-        streamVideo.style.display = "block";
+        document.getElementById("player-status-info").textContent = "Fetching stream from CinePro Core…";
+        loadCineProSourcesForPlayer(activeMedia, season, episode, attemptId);
+        publishPartySelection();
+        return;
+      }
 
+      hideCineProPanel();
+
+      // Handle Direct HLS stream
+      if (server === "hls") {
+        clearVidriftTimers();
+        vidriftState = null;
+        renderVidriftControls();
         const streamUrl = activeMedia.streamUrl || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
-        if (Hls.isSupported() && streamUrl.endsWith('.m3u8')) {
-          if (hlsInstance) hlsInstance.destroy();
-          hlsInstance = new Hls();
-          hlsInstance.loadSource(streamUrl);
-          hlsInstance.attachMedia(streamVideo);
-          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => streamVideo.play());
-        } else {
-          streamVideo.src = streamUrl;
-          streamVideo.play().catch(e => console.log("Autoplay blocked:", e));
-        }
+        playDirectVideoStream(streamUrl, activeMedia.streamType || "", [], "", server, attemptId);
         setLocalizedText(document.getElementById("player-status-info"), "directStreamStatus");
         publishPartySelection();
         return;
@@ -4019,30 +6013,55 @@
         hlsInstance.destroy();
         hlsInstance = null;
       }
+      clearPlayerSubtitles();
       streamVideo.pause();
       streamVideo.style.display = "none";
       streamIframe.style.display = "block";
 
+      if (server === "vidrift") {
+        resetVidriftControls(playbackLanguage);
+      } else {
+        clearVidriftTimers();
+        vidriftState = null;
+        renderVidriftControls();
+      }
+
       const embedUrl = getStreamUrl(server, activeMedia, season, episode, playbackLanguage);
+      streamIframe.onerror = () => attemptPlaybackFallback(server, attemptId, "Embedded stream failed to load");
       streamIframe.src = embedUrl;
       setLocalizedText(document.getElementById("player-status-info"), "onlineEmbedStatus", { server: server.toUpperCase() });
       publishPartySelection();
     }
 
     function closePlayer() {
+      playerRequestId += 1;
+      playbackAttemptId += 1;
+      clearVidriftTimers();
+      hideCineProPanel();
+      vidriftState = null;
       playerModal.classList.remove("active");
       document.body.style.overflow = "";
       stopParty();
+      streamIframe.onerror = null;
+      streamVideo.onerror = null;
       streamIframe.src = "about:blank";
+      clearPlayerSubtitles();
       if (streamVideo) {
         streamVideo.pause();
         streamVideo.src = "";
       }
+
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
       }
     }
+
+    document.addEventListener("fullscreenchange", () => {
+      const fullscreenElement = document.fullscreenElement;
+      const fullscreenInPlayer = Boolean(fullscreenElement && playerModal.contains(fullscreenElement));
+      playerModal.classList.toggle("video-fullscreen", fullscreenInPlayer);
+    });
 
     function createPartyRoomId() {
       if (!crypto.getRandomValues) throw new Error("Watch together requires HTTPS or localhost.");
@@ -4120,7 +6139,7 @@
       }
       if (event.id <= partyLastPlaybackId) return;
       partyLastPlaybackId = event.id;
-      if (activeServer !== "hls" || streamVideo.style.display === "none") return;
+      if (activeServer !== "hls" && activeServer !== "cinepro" || streamVideo.style.display === "none") return;
       partyApplyingRemote = true;
       if (streamVideo.readyState > 0 && Math.abs(streamVideo.currentTime - event.position) > 1.5) {
         streamVideo.currentTime = event.position;
@@ -4223,7 +6242,7 @@
     }
 
     function publishPartyPlayback(action) {
-      if (!partyRoomId || partyApplyingRemote || activeServer !== "hls") return;
+      if (!partyRoomId || partyApplyingRemote || (activeServer !== "hls" && activeServer !== "cinepro") || streamVideo.style.display === "none") return;
       sendPartyEvent({
         type: "playback",
         action,
@@ -4240,9 +6259,9 @@
       if (e.target === playerModal) closePlayer();
     });
 
-    function switchServer(serverName) {
+    function switchServer(serverName, preserveFallbackAttempts = false) {
       activeServer = serverName;
-      document.querySelectorAll(".server-pill").forEach(b => {
+      serverPills.forEach(b => {
         b.classList.toggle("active", b.dataset.server === serverName);
       });
       if (activeMedia) {
@@ -4250,7 +6269,7 @@
           server: serverName.toUpperCase(),
           id: activeMedia.id
         });
-        renderActiveStream(serverName);
+        renderActiveStream(serverName, preserveFallbackAttempts);
       }
     }
 
@@ -4266,7 +6285,22 @@
     if (selectPlaybackLanguage) {
       selectPlaybackLanguage.addEventListener("change", () => {
         localStorage.setItem("screenscape_playback_language", selectPlaybackLanguage.value);
-        if (activeMedia) renderActiveStream();
+        if (activeMedia) {
+          if ((activeServer === "hls" || activeServer === "cinepro") && (hlsInstance || streamVideo.src)) {
+            const switched = applyHlsAudioTrack(selectPlaybackLanguage.value) || applyNativeVideoAudioTrack(selectPlaybackLanguage.value);
+            if (!switched && !hlsInstance && activeServer === "hls") renderActiveStream();
+          } else if (activeServer === "vidrift") {
+            vidriftLangIntent = selectPlaybackLanguage.value || "auto";
+            vidriftSourceIntent = "";
+            vidriftAppliedKey = "";
+            if (vidriftState) {
+              applyVidriftIntents(vidriftState);
+            }
+            renderVidriftControls();
+          } else {
+            renderActiveStream();
+          }
+        }
         publishPartySelection();
       });
     }
@@ -4320,37 +6354,100 @@
       }
     });
 
-    // --- Hero Carousel ---
-    let heroIndex = 0;
-    function setupHeroCarousel(items) {
-      heroDots.replaceChildren();
-      items.forEach((item, idx) => {
-        const dot = document.createElement("div");
-        dot.className = `hero-dot ${idx === 0 ? "active" : ""}`;
-        dot.addEventListener("click", () => showHeroSlide(items, idx));
-        heroDots.appendChild(dot);
-      });
-      showHeroSlide(items, 0);
-
-      setInterval(() => {
-        heroIndex = (heroIndex + 1) % items.length;
-        showHeroSlide(items, heroIndex);
-      }, 7000);
+    // --- Shro intro ---
+    const shroIntro = document.getElementById("shro-intro");
+    const shroIntroSkip = document.getElementById("shro-intro-skip");
+    let shroIntroTimer = null;
+    function dismissShroIntro() {
+      if (!shroIntro || !shroIntro.isConnected) return;
+      clearTimeout(shroIntroTimer);
+      shroIntro.classList.add("is-dismissed");
+      window.setTimeout(() => shroIntro.remove(), 500);
+    }
+    if (shroIntro && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      shroIntro.remove();
+    } else if (shroIntro) {
+      shroIntroSkip.addEventListener("click", dismissShroIntro);
+      shroIntroTimer = window.setTimeout(dismissShroIntro, 2000);
     }
 
-    function showHeroSlide(items, index) {
-      heroIndex = index;
-      const slide = items[index];
-      heroBanner.style.backgroundImage = `url('${slide.backdrop}')`;
-      heroTitle.textContent = slide.title;
-      heroTmdb.textContent = `★ TMDB ${slide.rating || '8.5'}`;
-      heroRating.textContent = `IMDb ${slide.imdbRating || slide.rating || '8.0'}`;
-      heroMeta.textContent = `${slide.year || '2024'} • ${slide.genres || 'Cinema'} • ${slide.duration || 'Feature'}`;
-      heroDesc.textContent = slide.overview || slide.desc;
+    // --- Hero carousel ---
+    let heroIndex = 0;
+    let heroItems = [];
+    let heroCarouselTimer = null;
+    let heroTransitionTimer = null;
 
-      document.querySelectorAll(".hero-dot").forEach((d, i) => {
-        d.classList.toggle("active", i === index);
+    function heroIsVisible() {
+      return heroBanner.isConnected && window.getComputedStyle(heroBanner).display !== "none";
+    }
+
+    heroBanner.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const rect = heroBanner.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width - 0.5) * -12;
+      const y = ((event.clientY - rect.top) / rect.height - 0.5) * -8;
+      heroBanner.style.setProperty("--hero-parallax-x", `${x.toFixed(1)}px`);
+      heroBanner.style.setProperty("--hero-parallax-y", `${y.toFixed(1)}px`);
+    });
+
+    heroBanner.addEventListener("pointerleave", () => {
+      heroBanner.style.removeProperty("--hero-parallax-x");
+      heroBanner.style.removeProperty("--hero-parallax-y");
+    });
+
+    function updateHeroCarouselTimer() {
+      clearInterval(heroCarouselTimer);
+      heroCarouselTimer = null;
+      if (heroItems.length < 2 || reducedMotionPreference.matches) return;
+      heroCarouselTimer = window.setInterval(() => {
+        if (document.hidden || !heroIsVisible() || playerModal.classList.contains("active")) return;
+        showHeroSlide((heroIndex + 1) % heroItems.length);
+      }, 8000);
+    }
+
+    reducedMotionPreference.addEventListener("change", () => {
+      updateHeroCarouselTimer();
+    });
+
+    function setupHeroCarousel(items) {
+      heroItems = Array.isArray(items) ? items.filter(item => item && item.title) : [];
+      updateHeroCarouselTimer();
+      heroDots.replaceChildren();
+      if (!heroItems.length) return;
+
+      heroIndex = 0;
+      heroItems.forEach((item, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = `hero-dot ${idx === 0 ? "active" : ""}`;
+        dot.setAttribute("aria-label", `Show featured title ${idx + 1}: ${item.title}`);
+        dot.addEventListener("click", () => showHeroSlide(idx));
+        heroDots.appendChild(dot);
       });
+      showHeroSlide(0);
+    }
+
+    function showHeroSlide(index) {
+      heroIndex = index;
+      const slide = heroItems[index];
+      if (!slide) return;
+      heroBackdrop.style.backgroundImage = slide.backdrop ? `url("${slide.backdrop}")` : "none";
+      heroTitle.textContent = slide.title;
+      heroTmdb.textContent = `★ TMDB ${slide.rating || "8.5"}`;
+      heroRating.textContent = `IMDb ${slide.imdbRating || slide.rating || "8.0"}`;
+      heroMeta.textContent = `${slide.year || "2024"} • ${slide.genres || "Cinema"} • ${slide.duration || "Feature"}`;
+      heroDesc.textContent = slide.overview || slide.desc || "";
+
+      document.querySelectorAll(".hero-dot").forEach((dot, dotIndex) => {
+        dot.classList.toggle("active", dotIndex === index);
+        dot.setAttribute("aria-current", dotIndex === index ? "true" : "false");
+      });
+
+      clearTimeout(heroTransitionTimer);
+      heroBanner.classList.remove("hero-changing");
+      void heroBanner.offsetWidth;
+      heroBanner.classList.add("hero-changing");
+      heroTransitionTimer = window.setTimeout(() => heroBanner.classList.remove("hero-changing"), 1100);
 
       heroWatchBtn.onclick = () => openPlayer(slide);
       heroDetailsBtn.onclick = () => openDetails(slide);
@@ -4567,6 +6664,7 @@
     // --- Settings Modal ---
     function openSettings() {
       inputTmdbKey.value = localStorage.getItem("screenscape_tmdb_key") || "";
+      if (inputCineproUrl) inputCineproUrl.value = getCineProApiBase();
       selectDefaultServer.value = activeServer;
       selectUiLanguage.value = uiLanguage;
       settingsModal.classList.add("active");
@@ -4586,6 +6684,19 @@
 
     btnSaveSettings.addEventListener("click", () => {
       TMDB.setKey(inputTmdbKey.value);
+      if (inputCineproUrl) {
+        const rawUrl = inputCineproUrl.value.trim();
+        if (rawUrl) {
+          try {
+            const parsed = new URL(rawUrl);
+            if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+              localStorage.setItem("screenscape_cinepro_api_base", parsed.href.replace(/\/+$/, ""));
+            }
+          } catch {}
+        } else {
+          localStorage.removeItem("screenscape_cinepro_api_base");
+        }
+      }
       activeServer = selectDefaultServer.value;
       localStorage.setItem("screenscape_default_server", activeServer);
       alert(translateUiText("Settings saved successfully! Refreshing data from TMDB..."));
@@ -4603,8 +6714,10 @@
       scrollerAnime.replaceChildren(...curatedAnime.map(createMediaCard));
       indianMoviesGrid.replaceChildren(...curatedBollywood.map(createMediaCard));
       setupHeroCarousel(curatedTrending);
+      renderSpotlight(curatedTrending);
       updateWatchlistDisplay();
       renderProvidersGrid("");
+      loadIndianMovies();
 
       // 2. Fetch live data from TMDB API in the browser
       try {
@@ -4619,11 +6732,13 @@
             overview: r.overview,
             poster: TMDB.posterUrl(r.poster_path),
             backdrop: TMDB.backdropUrl(r.backdrop_path),
+            original_language: r.original_language,
             languageOptions: resolveMediaLanguageOptions(r)
           }));
 
           scrollerTrending.replaceChildren(...liveTrending.map(createMediaCard));
           setupHeroCarousel(liveTrending.slice(0, 5));
+          renderSpotlight(liveTrending);
           setLocalizedText(document.getElementById("tmdb-status-text"), "TMDB Live Connected");
         }
 
@@ -4639,6 +6754,7 @@
             overview: r.overview,
             poster: TMDB.posterUrl(r.poster_path),
             backdrop: TMDB.backdropUrl(r.backdrop_path),
+            original_language: r.original_language,
             languageOptions: resolveMediaLanguageOptions(r)
           }));
           scrollerPopular.replaceChildren(...livePopular.map(createMediaCard));
@@ -4656,6 +6772,7 @@
             overview: r.overview,
             poster: TMDB.posterUrl(r.poster_path),
             backdrop: TMDB.backdropUrl(r.backdrop_path),
+            original_language: r.original_language,
             languageOptions: resolveMediaLanguageOptions(r)
           }));
           scrollerTv.replaceChildren(...liveTV.map(createMediaCard));
@@ -4727,6 +6844,7 @@
             overview: result.overview,
             poster: TMDB.posterUrl(result.poster_path),
             backdrop: TMDB.backdropUrl(result.backdrop_path),
+            original_language: result.original_language,
             languageOptions: resolveMediaLanguageOptions(result)
           }));
       } catch (error) {
@@ -4763,8 +6881,9 @@
       searchClear.style.display = "none";
       document.querySelectorAll(".content-section").forEach(section => { section.style.display = "block"; });
       searchSection.style.display = "none";
-      document.getElementById("section-bollywood").style.display = "none";
       document.getElementById("section-watchlist").style.display = "none";
+      document.getElementById("section-kids").style.display = "none";
+      document.getElementById("section-adult").style.display = "none";
       heroBanner.style.display = "flex";
       document.getElementById("custom-stream-section").style.display = "flex";
       document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
@@ -4826,6 +6945,25 @@
       });
     });
 
+    adultMovieFilters.forEach(button => {
+      button.addEventListener("click", () => {
+        const category = button.dataset.adultCategory;
+        adultMovieFilters.forEach(filter => {
+          const selected = filter === button;
+          filter.classList.toggle("active", selected);
+          filter.setAttribute("aria-pressed", String(selected));
+        });
+        loadAdultMovies(category);
+      });
+    });
+
+    adultConfirmButton.addEventListener("click", () => {
+      sessionStorage.setItem("screenscape_adult_confirmed", "true");
+      adultAgeGate.style.display = "none";
+      adultContent.style.display = "block";
+      loadAdultMovies();
+    });
+
     searchClear.addEventListener("click", resetSearch);
 
     document.addEventListener("keydown", event => {
@@ -4845,7 +6983,7 @@
       }
       const type = customTypeSelect.value;
       if (type === "direct" || val.startsWith("http://") || val.startsWith("https://")) {
-        openPlayer({ id: Date.now(), title: "Direct Stream", type: "movie", streamUrl: val }, "hls");
+        openPlayer({ id: Date.now(), title: "Direct Stream", type: "movie", streamUrl: val, isCustomDirect: true }, "hls");
       } else {
         openPlayer({
           id: val,
@@ -4870,13 +7008,16 @@
         document.querySelectorAll(".content-section").forEach(section => { section.style.display = "block"; });
         searchSection.style.display = "none";
         document.getElementById("section-watchlist").style.display = "none";
+        document.getElementById("section-kids").style.display = "none";
+        document.getElementById("section-adult").style.display = "none";
         heroBanner.style.display = "flex";
         document.getElementById("custom-stream-section").style.display = "flex";
 
         if (cat === "home") {
           document.querySelectorAll(".content-section").forEach(s => s.style.display = "block");
-          document.getElementById("section-bollywood").style.display = "none";
           document.getElementById("section-watchlist").style.display = "none";
+          document.getElementById("section-kids").style.display = "none";
+          document.getElementById("section-adult").style.display = "none";
           heroBanner.style.display = "flex";
         } else if (cat === "movies") {
           document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
@@ -4897,6 +7038,19 @@
           document.getElementById("section-bollywood").style.display = "block";
           heroBanner.style.display = "none";
           loadIndianMovies(activeIndianLanguage);
+        } else if (cat === "kids") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
+          document.getElementById("section-kids").style.display = "block";
+          heroBanner.style.display = "none";
+          loadKidsMovies();
+        } else if (cat === "adult") {
+          document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
+          document.getElementById("section-adult").style.display = "block";
+          heroBanner.style.display = "none";
+          const ageConfirmed = sessionStorage.getItem("screenscape_adult_confirmed") === "true";
+          adultAgeGate.style.display = ageConfirmed ? "none" : "block";
+          adultContent.style.display = ageConfirmed ? "block" : "none";
+          if (ageConfirmed) loadAdultMovies();
         } else if (cat === "watchlist") {
           document.querySelectorAll(".content-section").forEach(s => s.style.display = "none");
           document.getElementById("section-watchlist").style.display = "block";
@@ -4914,7 +7068,7 @@
 
     document.getElementById("link-about").addEventListener("click", (e) => {
       e.preventDefault();
-      alert(translateUiText("ScreenScape+ is an open-source, ad-free streaming aggregator unifying TheMovieDB (TMDB) metadata with 40+ content providers."));
+      alert(translateUiText("Shro is your home for movies, TV series, and curated collections."));
     });
 
     document.getElementById("link-servers").addEventListener("click", (e) => {
@@ -4934,7 +7088,7 @@
       const serverParam = params.get("server");
       const server = Array.from(serverPills).some(button => button.dataset.server === serverParam)
         ? serverParam
-        : "vidlink";
+        : "vidrift";
       const media = {
         id: mediaId,
         title: title.slice(0, 120),
@@ -4970,10 +7124,43 @@
       });
     }
 
+    function initializeUrlPlayer() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("party")) return;
+      const playId = params.get("play");
+      if (!playId) return;
+
+      const serverParam = params.get("server");
+      const server = Array.from(serverPills).some(button => button.dataset.server === serverParam)
+        ? serverParam
+        : activeServer;
+      const media = {
+        id: playId,
+        title: (params.get("title") || `Title #${playId}`).slice(0, 120),
+        type: params.get("type") === "tv" ? "tv" : "movie"
+      };
+      if (media.type === "tv") {
+        media.initialSeason = Number(params.get("season")) || 1;
+        media.initialEpisode = Number(params.get("episode")) || 1;
+      }
+      const streamUrl = params.get("streamUrl");
+      if (streamUrl && streamUrl.length <= 4096) {
+        try {
+          const parsedStreamUrl = new URL(streamUrl);
+          if (parsedStreamUrl.protocol === "https:" || parsedStreamUrl.protocol === "http:") {
+            media.streamUrl = parsedStreamUrl.toString();
+            media.streamType = params.get("streamType") || "";
+          }
+        } catch {}
+      }
+      openPlayer(media, server);
+    }
+
     // Run
     applyLanguage();
     bootApp();
     initializePartyInvite();
+    initializeUrlPlayer();
   </script>
 </body>
 </html>
