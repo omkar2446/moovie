@@ -567,6 +567,12 @@
       display: block;
       background: #000;
     }
+    .player-stage video:fullscreen,
+    .player-stage iframe:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-height: none;
+    }
     .player-bar {
       display: flex;
       flex-wrap: wrap;
@@ -905,7 +911,7 @@ npm run dev</pre>
       <div class="player-card" id="player-card" hidden>
         <div class="player-stage" id="player-stage">
           <video id="stream-video" controls playsinline></video>
-          <iframe id="stream-iframe" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <iframe id="stream-iframe" hidden sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
         </div>
         <div class="inpage-servers" id="inpage-server-bar">
           <span class="inpage-servers-label">Play on page:</span>
@@ -932,6 +938,10 @@ npm run dev</pre>
             <label for="subtitle-track-select" id="subtitle-track-label" hidden>Subtitles:
               <select id="subtitle-track-select"></select>
             </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="seek-backward-btn" hidden>-10s</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="seek-forward-btn" hidden>+10s</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="toggle-fullscreen-btn">Fullscreen</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="reload-player-btn">Reload</button>
             <button type="button" class="btn btn-secondary btn-sm" id="stop-player-btn">Stop</button>
           </div>
         </div>
@@ -1068,9 +1078,14 @@ npm run dev</pre>
       const workbench = document.getElementById("workbench");
       const mediaHero = document.getElementById("media-hero");
       const playerCard = document.getElementById("player-card");
+      const playerStage = document.getElementById("player-stage");
       const streamVideo = document.getElementById("stream-video");
       const streamIframe = document.getElementById("stream-iframe");
       const playerNowPlaying = document.getElementById("player-now-playing");
+      const seekBackwardBtn = document.getElementById("seek-backward-btn");
+      const seekForwardBtn = document.getElementById("seek-forward-btn");
+      const toggleFullscreenBtn = document.getElementById("toggle-fullscreen-btn");
+      const reloadPlayerBtn = document.getElementById("reload-player-btn");
       const hlsQualityLabel = document.getElementById("hls-quality-label");
       const hlsQualitySelect = document.getElementById("hls-quality-select");
       const hlsAudioLabel = document.getElementById("hls-audio-label");
@@ -1106,6 +1121,71 @@ npm run dev</pre>
       let backendOnline = false;
       let activeInpageServer = "vidrift";
       let userPickedInpageServer = false;
+      let expectedIframeUrl = "";
+      let expectedIframeServer = "";
+      let iframeLoadCount = 0;
+      let iframeLoadedAt = 0;
+      let iframeRestoreCount = 0;
+      let activeDirectSource = null;
+      const SPA_EMBED_SERVERS = new Set(["vidrift", "vidlink", "rive"]);
+
+      function syncDirectPlaybackControls() {
+        const isDirectVideo = !streamVideo.hidden && streamIframe.hidden;
+        seekBackwardBtn.hidden = !isDirectVideo;
+        seekForwardBtn.hidden = !isDirectVideo;
+      }
+
+      function setEmbedIframeSrc(url, server = "") {
+        expectedIframeUrl = url || "";
+        expectedIframeServer = server || "";
+        iframeLoadCount = 0;
+        iframeLoadedAt = 0;
+        iframeRestoreCount = 0;
+        streamIframe.src = url;
+      }
+
+      function clearEmbedIframeSrc() {
+        expectedIframeUrl = "";
+        expectedIframeServer = "";
+        iframeLoadCount = 0;
+        iframeLoadedAt = 0;
+        iframeRestoreCount = 0;
+        streamIframe.src = "about:blank";
+      }
+
+      function seekDirectVideo(deltaSeconds) {
+        if (streamVideo.hidden) return false;
+        const baseTime = Number.isFinite(streamVideo.currentTime) ? streamVideo.currentTime : 0;
+        const maxTime = Number.isFinite(streamVideo.duration) ? streamVideo.duration : Infinity;
+        streamVideo.currentTime = Math.min(maxTime, Math.max(0, baseTime + deltaSeconds));
+        return true;
+      }
+
+      async function togglePlayerFullscreen() {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen().catch(() => {});
+          return;
+        }
+        const target = !streamVideo.hidden ? streamVideo : streamIframe;
+        const candidates = [target, playerStage].filter(Boolean);
+        for (const el of candidates) {
+          if (typeof el.requestFullscreen !== "function") continue;
+          try {
+            await el.requestFullscreen();
+            return;
+          } catch {}
+        }
+      }
+
+      function reloadActivePlayer() {
+        if (expectedIframeUrl && !streamIframe.hidden) {
+          setEmbedIframeSrc(expectedIframeUrl, expectedIframeServer);
+          return;
+        }
+        if (activeDirectSource && activeSourceUrl) {
+          playSource(activeDirectSource, activeSourceUrl);
+        }
+      }
 
       // Load saved settings
       try {
@@ -1473,6 +1553,7 @@ npm run dev</pre>
         hlsQualityLabel.hidden = true;
         hlsAudioLabel.hidden = true;
         activeSourceUrl = "";
+        activeDirectSource = null;
         playerCard.hidden = false;
         setInpageServerPill(server);
 
@@ -1481,7 +1562,8 @@ npm run dev</pre>
         streamVideo.load();
         streamVideo.hidden = true;
         streamIframe.hidden = false;
-        streamIframe.src = buildInpageEmbedUrl(server, media);
+        syncDirectPlaybackControls();
+        setEmbedIframeSrc(buildInpageEmbedUrl(server, media), server);
 
         const labelMap = {
           vidrift: "VidRift (Multi-Audio)",
@@ -2194,13 +2276,15 @@ npm run dev</pre>
         streamVideo.pause();
         streamVideo.removeAttribute("src");
         streamVideo.load();
-        streamIframe.src = "about:blank";
+        clearEmbedIframeSrc();
         streamIframe.hidden = true;
         streamVideo.hidden = false;
         hlsQualityLabel.hidden = true;
         hlsAudioLabel.hidden = true;
         clearSubtitleTracks();
         activeSourceUrl = "";
+        activeDirectSource = null;
+        syncDirectPlaybackControls();
         playerCard.hidden = true;
         renderSources();
       }
@@ -2208,6 +2292,7 @@ npm run dev</pre>
       async function playSource(source, playUrl) {
         if (!playUrl) return;
         activeSourceUrl = playUrl;
+        activeDirectSource = source;
         playerCard.hidden = false;
         renderSources();
         playerCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2227,13 +2312,15 @@ npm run dev</pre>
           streamVideo.pause();
           streamVideo.hidden = true;
           streamIframe.hidden = false;
-          streamIframe.src = playUrl;
+          syncDirectPlaybackControls();
+          setEmbedIframeSrc(playUrl, "cinepro");
           return;
         }
 
-        streamIframe.src = "about:blank";
+        clearEmbedIframeSrc();
         streamIframe.hidden = true;
         streamVideo.hidden = false;
+        syncDirectPlaybackControls();
 
         const decoded = decodeProxyPayload(source.url);
         const looksLikeHls = type === "hls" || /\.m3u8(\?|$)/i.test(decoded?.url || "");
@@ -2432,7 +2519,63 @@ npm run dev</pre>
 
       filterProvider.addEventListener("change", renderSources);
       filterType.addEventListener("change", renderSources);
+      seekBackwardBtn.addEventListener("click", () => seekDirectVideo(-10));
+      seekForwardBtn.addEventListener("click", () => seekDirectVideo(10));
+      toggleFullscreenBtn.addEventListener("click", () => { togglePlayerFullscreen(); });
+      reloadPlayerBtn.addEventListener("click", reloadActivePlayer);
       document.getElementById("stop-player-btn").addEventListener("click", stopPlayer);
+
+      streamIframe.addEventListener("load", () => {
+        if (!expectedIframeUrl || streamIframe.hidden || !streamIframe.src || streamIframe.src === "about:blank") return;
+        iframeLoadCount += 1;
+        if (iframeLoadCount === 1) {
+          iframeLoadedAt = Date.now();
+          return;
+        }
+        if (
+          iframeLoadedAt > 0 &&
+          Date.now() - iframeLoadedAt > 2500 &&
+          SPA_EMBED_SERVERS.has(expectedIframeServer) &&
+          iframeRestoreCount < 2
+        ) {
+          iframeRestoreCount += 1;
+          iframeLoadCount = 0;
+          iframeLoadedAt = 0;
+          streamIframe.src = expectedIframeUrl;
+          playerNowPlaying.textContent = "Blocked an in-player redirect and restored the stream.";
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        const fsEl = document.fullscreenElement;
+        const activeInPlayer = Boolean(fsEl && playerStage.contains(fsEl));
+        toggleFullscreenBtn.textContent = activeInPlayer ? "Exit Fullscreen" : "Fullscreen";
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (playerCard.hidden) return;
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(activeTag) || event.ctrlKey || event.metaKey || event.altKey) return;
+        const key = event.key.toLowerCase();
+        if (key === "f") {
+          event.preventDefault();
+          togglePlayerFullscreen();
+          return;
+        }
+        if (!streamVideo.hidden) {
+          if (event.key === "ArrowLeft" || key === "j") {
+            event.preventDefault();
+            seekDirectVideo(-10);
+          } else if (event.key === "ArrowRight" || key === "l") {
+            event.preventDefault();
+            seekDirectVideo(10);
+          } else if ((event.key === " " && activeTag !== "BUTTON") || key === "k") {
+            event.preventDefault();
+            if (streamVideo.paused) streamVideo.play().catch(() => {});
+            else streamVideo.pause();
+          }
+        }
+      });
 
       document.getElementById("copy-raw-json-btn").addEventListener("click", (e) => {
         if (!rawJsonBox.textContent) return;

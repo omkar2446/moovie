@@ -1436,6 +1436,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .btn-action {
@@ -1450,6 +1451,10 @@
       gap: 7px;
       transition: var(--transition);
       border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-action[hidden] {
+      display: none !important;
     }
 
     .btn-action:hover {
@@ -2786,7 +2791,12 @@
 
       <!-- Video Screen -->
       <div class="player-screen" id="player-screen">
-        <iframe id="stream-iframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        <iframe
+          id="stream-iframe"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+          allowfullscreen
+        ></iframe>
         <video id="stream-video" controls playsinline style="display: none;"></video>
       </div>
 
@@ -2869,6 +2879,22 @@
       <!-- Player Controls Footer -->
       <div class="player-details-row">
         <div class="player-actions-group">
+          <button class="btn-action" id="btn-seek-backward" type="button" hidden title="Back 10 seconds">
+            <span aria-hidden="true">⏪</span>
+            <span>-10s</span>
+          </button>
+          <button class="btn-action" id="btn-seek-forward" type="button" hidden title="Forward 10 seconds">
+            <span>+10s</span>
+            <span aria-hidden="true">⏩</span>
+          </button>
+          <button class="btn-action" id="btn-toggle-fullscreen" type="button" title="Toggle Fullscreen (F)">
+            <span aria-hidden="true">⛶</span>
+            <span id="fullscreen-btn-text">Fullscreen</span>
+          </button>
+          <button class="btn-action" id="btn-reload-stream" type="button" title="Reload Player">
+            <span aria-hidden="true">↺</span>
+            <span>Reload Player</span>
+          </button>
           <button class="btn-action" id="btn-toggle-watchlist">
             <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
             <span id="watchlist-btn-text">Save to Watchlist</span>
@@ -2902,7 +2928,7 @@
           <p class="party-note">Third-party embedded players do not allow remote play/pause or seeking. Playback sync works only for direct video streams.</p>
       </section>
       <div class="player-hint">
-        💡 If a server buffers or gets blocked by your browser ad-blocker, toggle to another server above (Vidlink, VidSrc, Scape, MultiEmbed).
+        💡 Redirect & popup protection is active. If an external embed (such as 2Embed) refuses sandboxed playback or buffers, toggle to VidRift, Vidlink Pro, or CinePro Core above.
       </div>
       </div>
     </div>
@@ -3868,6 +3894,14 @@
     let watchlist = JSON.parse(localStorage.getItem("screenscape_watchlist") || "[]");
     let hlsInstance = null;
     let playerSubtitleBlobs = [];
+    let currentDirectStreamUrl = "";
+    let expectedIframeUrl = "";
+    let expectedIframeServer = "";
+    let iframeLoadCount = 0;
+    let iframeLoadedAt = 0;
+    let iframeRestoreCount = 0;
+    let vidriftHasCommunicated = false;
+    const SPA_EMBED_SERVERS = new Set(["vidrift", "vidlink", "rive", "screenscape"]);
     let cineproAbortController = null;
     let cineproTimer = null;
     let cineproRequestId = 0;
@@ -4138,8 +4172,14 @@
     const modalTitle = document.getElementById("modal-movie-title");
     const modalSubtitle = document.getElementById("modal-movie-subtitle");
     const playerBackdrop = document.getElementById("player-backdrop");
+    const playerScreen = document.getElementById("player-screen");
     const streamIframe = document.getElementById("stream-iframe");
     const streamVideo = document.getElementById("stream-video");
+    const btnSeekBackward = document.getElementById("btn-seek-backward");
+    const btnSeekForward = document.getElementById("btn-seek-forward");
+    const btnToggleFullscreen = document.getElementById("btn-toggle-fullscreen");
+    const fullscreenBtnText = document.getElementById("fullscreen-btn-text");
+    const btnReloadStream = document.getElementById("btn-reload-stream");
     const tvControls = document.getElementById("tv-controls");
     const selectSeason = document.getElementById("select-season");
     const selectEpisode = document.getElementById("select-episode");
@@ -4385,10 +4425,17 @@
       "Audio language:": "ऑडियो भाषा:",
       "Note: External embed servers may require picking Hindi in the player's own audio/gear menu if available.": "नोट: बाहरी एम्बेड सर्वर में ज़रूरत पड़ने पर प्लेयर के अपने ऑडियो/सेटिंग्स मेनू से हिंदी चुनें।",
       "Save to Watchlist": "वॉचलिस्ट में जोड़ें",
+      "Back 10 seconds": "10 सेकंड पीछे",
+      "Forward 10 seconds": "10 सेकंड आगे",
+      "Toggle Fullscreen (F)": "फ़ुलस्क्रीन टॉगल करें (F)",
+      "Fullscreen": "फ़ुलस्क्रीन",
+      "Exit Fullscreen": "फ़ुलस्क्रीन बंद करें",
+      "Reload Player": "प्लेयर रीलोड करें",
+      "Blocked an in-player redirect and restored the stream.": "प्लेयर के अंदर का रीडायरेक्ट रोका गया और स्ट्रीम बहाल की गई।",
       "Copy Stream URL": "स्ट्रीम URL कॉपी करें",
       "Search on Providers": "प्रदाताओं पर खोजें",
       "Playing via Online Embed Engine": "ऑनलाइन एम्बेड प्लेयर से चल रहा है",
-      "💡 If a server buffers or gets blocked by your browser ad-blocker, toggle to another server above (Vidlink, VidSrc, Scape, MultiEmbed).": "💡 अगर सर्वर बफ़र करे या ब्लॉक हो, तो ऊपर दूसरा सर्वर चुनें।",
+      "💡 Redirect & popup protection is active. If an external embed (such as 2Embed) refuses sandboxed playback or buffers, toggle to VidRift, Vidlink Pro, or CinePro Core above.": "💡 रीडायरेक्ट और पॉपअप सुरक्षा सक्रिय है। अगर कोई बाहरी एम्बेड (जैसे 2Embed) सैंडबॉक्स में न चले या बफ़र करे, तो ऊपर VidRift, Vidlink Pro या CinePro Core चुनें।",
       "Shro Content Providers (45+)": "Shro कंटेंट प्रदाता (45+)",
       "Search provider (Moviesmod, Vega, UhdMovies, KissKh, AnimeSalt)...": "प्रदाता खोजें (Moviesmod, Vega, UhdMovies...)",
       "Settings & TMDB Configuration": "सेटिंग्स और TMDB कॉन्फ़िगरेशन",
@@ -5569,12 +5616,84 @@
       }
     }
 
+    function syncDirectPlaybackControls() {
+      const isDirectVideo = Boolean(streamVideo && streamVideo.style.display !== "none");
+      if (btnSeekBackward) btnSeekBackward.hidden = !isDirectVideo;
+      if (btnSeekForward) btnSeekForward.hidden = !isDirectVideo;
+    }
+
+    function setEmbedIframeSrc(url, server = activeServer) {
+      expectedIframeUrl = url || "";
+      expectedIframeServer = server || "";
+      iframeLoadCount = 0;
+      iframeLoadedAt = 0;
+      iframeRestoreCount = 0;
+      vidriftHasCommunicated = false;
+      streamIframe.src = url;
+    }
+
+    function clearEmbedIframeSrc() {
+      expectedIframeUrl = "";
+      expectedIframeServer = "";
+      iframeLoadCount = 0;
+      iframeLoadedAt = 0;
+      iframeRestoreCount = 0;
+      vidriftHasCommunicated = false;
+      streamIframe.src = "about:blank";
+    }
+
+    function seekDirectVideo(deltaSeconds) {
+      if (!streamVideo || streamVideo.style.display === "none") return false;
+      const baseTime = Number.isFinite(streamVideo.currentTime) ? streamVideo.currentTime : 0;
+      const maxTime = Number.isFinite(streamVideo.duration) ? streamVideo.duration : Infinity;
+      streamVideo.currentTime = Math.min(maxTime, Math.max(0, baseTime + deltaSeconds));
+      return true;
+    }
+
+    async function togglePlayerFullscreen() {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => {});
+        return;
+      }
+      const target = streamVideo && streamVideo.style.display !== "none" ? streamVideo : streamIframe;
+      const candidates = [target, playerScreen].filter(Boolean);
+      for (const el of candidates) {
+        if (typeof el.requestFullscreen !== "function") continue;
+        try {
+          await el.requestFullscreen();
+          return;
+        } catch {}
+      }
+    }
+
+    function updateFullscreenButtonState() {
+      const fullscreenElement = document.fullscreenElement;
+      const fullscreenInPlayer = Boolean(fullscreenElement && playerModal.contains(fullscreenElement));
+      playerModal.classList.toggle("video-fullscreen", fullscreenInPlayer);
+      if (fullscreenBtnText) {
+        setLocalizedText(fullscreenBtnText, fullscreenInPlayer ? "Exit Fullscreen" : "Fullscreen");
+      }
+    }
+
+    function reloadActiveStream() {
+      if (!activeMedia) return;
+      if (expectedIframeUrl && streamIframe && streamIframe.style.display !== "none") {
+        if (activeServer === "vidrift") {
+          resetVidriftControls(selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto");
+        }
+        setEmbedIframeSrc(expectedIframeUrl, expectedIframeServer || activeServer);
+        return;
+      }
+      renderActiveStream(activeServer);
+    }
+
     function handleVidriftMessage(event) {
       if (event.origin !== "https://embed.vidrift.net" && event.origin !== "https://embed.vidrift.in") return;
       if (!streamIframe || event.source !== streamIframe.contentWindow) return;
       const data = event.data;
       if (!data || typeof data !== "object") return;
 
+      vidriftHasCommunicated = true;
       if (data.type === "vidrift:state") {
         clearVidriftTimers();
         vidriftOrigin = event.origin;
@@ -5589,7 +5708,25 @@
 
     if (streamIframe) {
       streamIframe.addEventListener("load", () => {
-        if (activeServer !== "vidrift" || !streamIframe.src || streamIframe.src === "about:blank") return;
+        if (!expectedIframeUrl || !streamIframe.src || streamIframe.src === "about:blank") return;
+        iframeLoadCount += 1;
+        if (iframeLoadCount === 1) {
+          iframeLoadedAt = Date.now();
+        } else {
+          const settled = (iframeLoadedAt > 0 && Date.now() - iframeLoadedAt > 2500)
+            || (expectedIframeServer === "vidrift" && vidriftHasCommunicated);
+          if (settled && SPA_EMBED_SERVERS.has(expectedIframeServer) && iframeRestoreCount < 2) {
+            iframeRestoreCount += 1;
+            iframeLoadCount = 0;
+            iframeLoadedAt = 0;
+            vidriftHasCommunicated = false;
+            streamIframe.src = expectedIframeUrl;
+            setLocalizedText(document.getElementById("player-status-info"), "Blocked an in-player redirect and restored the stream.");
+            return;
+          }
+        }
+
+        if (activeServer !== "vidrift") return;
         clearVidriftTimers();
         postVidriftCommand({ type: "vidrift:get-state" });
         [500, 1500, 3200].forEach(delay => {
@@ -5748,14 +5885,16 @@
 
     function playDirectVideoStream(streamUrl, streamType = "", subtitles = [], apiBase = "", server = activeServer, attemptId = playbackAttemptId) {
       const playbackLanguage = selectPlaybackLanguage ? selectPlaybackLanguage.value : "auto";
+      currentDirectStreamUrl = streamUrl || "";
       streamIframe.style.display = "none";
       streamIframe.onerror = null;
-      streamIframe.src = "about:blank";
+      clearEmbedIframeSrc();
       streamVideo.pause();
       streamVideo.onerror = null;
       streamVideo.removeAttribute("src");
       streamVideo.load();
       streamVideo.style.display = "block";
+      syncDirectPlaybackControls();
       streamVideo.onerror = () => attemptPlaybackFallback(server, attemptId, "Video playback failed");
       clearPlayerSubtitles();
 
@@ -5924,12 +6063,14 @@
           }
           if (String(src.type || "").toLowerCase() === "embed") {
             if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+            currentDirectStreamUrl = "";
             streamVideo.pause();
             streamVideo.onerror = null;
             streamVideo.style.display = "none";
             streamIframe.style.display = "block";
+            syncDirectPlaybackControls();
             streamIframe.onerror = () => attemptPlaybackFallback("cinepro", attemptId, "Embedded stream failed to load");
-            streamIframe.src = playUrl;
+            setEmbedIframeSrc(playUrl, "cinepro");
           } else {
             playDirectVideoStream(playUrl, src.type || "hls", subtitles, apiBase, "cinepro", attemptId);
           }
@@ -5984,10 +6125,12 @@
         vidriftState = null;
         renderVidriftControls();
         if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        currentDirectStreamUrl = "";
         streamVideo.pause();
         streamVideo.style.display = "none";
         streamIframe.style.display = "none";
-        streamIframe.src = "about:blank";
+        clearEmbedIframeSrc();
+        syncDirectPlaybackControls();
         document.getElementById("player-status-info").textContent = "Fetching stream from CinePro Core…";
         loadCineProSourcesForPlayer(activeMedia, season, episode, attemptId);
         publishPartySelection();
@@ -6014,9 +6157,11 @@
         hlsInstance = null;
       }
       clearPlayerSubtitles();
+      currentDirectStreamUrl = "";
       streamVideo.pause();
       streamVideo.style.display = "none";
       streamIframe.style.display = "block";
+      syncDirectPlaybackControls();
 
       if (server === "vidrift") {
         resetVidriftControls(playbackLanguage);
@@ -6028,7 +6173,7 @@
 
       const embedUrl = getStreamUrl(server, activeMedia, season, episode, playbackLanguage);
       streamIframe.onerror = () => attemptPlaybackFallback(server, attemptId, "Embedded stream failed to load");
-      streamIframe.src = embedUrl;
+      setEmbedIframeSrc(embedUrl, server);
       setLocalizedText(document.getElementById("player-status-info"), "onlineEmbedStatus", { server: server.toUpperCase() });
       publishPartySelection();
     }
@@ -6039,17 +6184,19 @@
       clearVidriftTimers();
       hideCineProPanel();
       vidriftState = null;
+      currentDirectStreamUrl = "";
       playerModal.classList.remove("active");
       document.body.style.overflow = "";
       stopParty();
       streamIframe.onerror = null;
       streamVideo.onerror = null;
-      streamIframe.src = "about:blank";
+      clearEmbedIframeSrc();
       clearPlayerSubtitles();
       if (streamVideo) {
         streamVideo.pause();
         streamVideo.src = "";
       }
+      syncDirectPlaybackControls();
 
       if (hlsInstance) {
         hlsInstance.destroy();
@@ -6057,11 +6204,11 @@
       }
     }
 
-    document.addEventListener("fullscreenchange", () => {
-      const fullscreenElement = document.fullscreenElement;
-      const fullscreenInPlayer = Boolean(fullscreenElement && playerModal.contains(fullscreenElement));
-      playerModal.classList.toggle("video-fullscreen", fullscreenInPlayer);
-    });
+    if (btnSeekBackward) btnSeekBackward.addEventListener("click", () => seekDirectVideo(-10));
+    if (btnSeekForward) btnSeekForward.addEventListener("click", () => seekDirectVideo(10));
+    if (btnToggleFullscreen) btnToggleFullscreen.addEventListener("click", () => { togglePlayerFullscreen(); });
+    if (btnReloadStream) btnReloadStream.addEventListener("click", reloadActiveStream);
+    document.addEventListener("fullscreenchange", updateFullscreenButtonState);
 
     function createPartyRoomId() {
       if (!crypto.getRandomValues) throw new Error("Watch together requires HTTPS or localhost.");
@@ -6338,7 +6485,10 @@
     }
 
     document.getElementById("btn-copy-embed").addEventListener("click", () => {
-      const url = streamIframe.src || streamVideo.src;
+      const url = (streamVideo.style.display !== "none" ? currentDirectStreamUrl : "")
+        || expectedIframeUrl
+        || (streamIframe.src && streamIframe.src !== "about:blank" ? streamIframe.src : "")
+        || streamVideo.src;
       navigator.clipboard.writeText(url).then(() => {
         alert(translateUiText("Stream URL copied:\n{url}", { url }));
       }).catch(() => {
@@ -6968,9 +7118,36 @@
 
     document.addEventListener("keydown", event => {
       const activeTag = document.activeElement && document.activeElement.tagName;
-      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) {
+      const isEditingText = ["INPUT", "TEXTAREA", "SELECT"].includes(activeTag);
+      if (isEditingText || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      if (event.key === "/") {
         event.preventDefault();
         globalSearch.focus();
+        return;
+      }
+
+      if (!playerModal.classList.contains("active")) return;
+
+      const key = event.key.toLowerCase();
+      if (key === "f") {
+        event.preventDefault();
+        togglePlayerFullscreen();
+        return;
+      }
+
+      if (streamVideo && streamVideo.style.display !== "none") {
+        if (event.key === "ArrowLeft" || key === "j") {
+          event.preventDefault();
+          seekDirectVideo(-10);
+        } else if (event.key === "ArrowRight" || key === "l") {
+          event.preventDefault();
+          seekDirectVideo(10);
+        } else if ((event.key === " " && activeTag !== "BUTTON") || key === "k") {
+          event.preventDefault();
+          if (streamVideo.paused) streamVideo.play().catch(() => {});
+          else streamVideo.pause();
+        }
       }
     });
 
