@@ -911,7 +911,7 @@ npm run dev</pre>
       <div class="player-card" id="player-card" hidden>
         <div class="player-stage" id="player-stage">
           <video id="stream-video" controls playsinline></video>
-          <iframe id="stream-iframe" hidden sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
+          <iframe id="stream-iframe" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
         </div>
         <div class="inpage-servers" id="inpage-server-bar">
           <span class="inpage-servers-label">Play on page:</span>
@@ -1141,6 +1141,11 @@ npm run dev</pre>
         iframeLoadCount = 0;
         iframeLoadedAt = 0;
         iframeRestoreCount = 0;
+        if (expectedIframeServer === "vidrift") {
+          streamIframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+        } else {
+          streamIframe.removeAttribute("sandbox");
+        }
         streamIframe.src = url;
       }
 
@@ -1150,6 +1155,7 @@ npm run dev</pre>
         iframeLoadCount = 0;
         iframeLoadedAt = 0;
         iframeRestoreCount = 0;
+        streamIframe.removeAttribute("sandbox");
         streamIframe.src = "about:blank";
       }
 
@@ -2369,7 +2375,15 @@ npm run dev</pre>
 
           hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
             if (data.fatal) {
-              playerNowPlaying.textContent = `HLS playback error (${data.details}) from ${providerName}. Try another source below.`;
+              const sources = Array.isArray(currentResponse?.sources) ? currentResponse.sources : [];
+              const currentIdx = sources.findIndex(s => s.url === source.url);
+              if (currentIdx >= 0 && currentIdx + 1 < sources.length) {
+                const nextSource = sources[currentIdx + 1];
+                playerNowPlaying.textContent = `HLS error (${data.details}) on ${providerName}, trying next source (${nextSource.provider || "Direct"})...`;
+                playSource(nextSource, normalizeProxyUrl(nextSource.url));
+              } else {
+                playerNowPlaying.textContent = `HLS playback error (${data.details}) from ${providerName}. Try another source below.`;
+              }
             }
           });
         } else {

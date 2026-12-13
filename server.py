@@ -3,11 +3,15 @@ ScreenScape Web Server
 Serves the ScreenScape streaming web application and JSON provider configurations.
 """
 
+import atexit
 import os
 import sys
 import json
 import mimetypes
 import re
+import shutil
+import socket
+import subprocess
 import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +21,9 @@ import urllib.request
 PORT = 3000
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(BASE_DIR, "json")
+CINEPRO_DIR = os.path.join(BASE_DIR, "core-main")
+CINEPRO_ENTRY = os.path.join(CINEPRO_DIR, "dist", "server.js")
+CINEPRO_PORT = int(os.environ.get("CINEPRO_PORT", "3001") or "3001")
 PARTY_ROOM_ID = re.compile(r"^[a-f0-9]{32}$")
 PARTY_SERVERS = {
     'vidrift', 'vidlink', 'rive', 'vidsrc-pro', 'vidsrc-icu', 'vidsrc-cc', 'vidsrc-xyz',
@@ -27,6 +34,59 @@ PARTY_ROOM_TTL = 8 * 60 * 60
 PARTY_MAX_EVENTS = 200
 _party_rooms = {}
 _party_rooms_lock = threading.Lock()
+_cinepro_process = None
+_cinepro_lock = threading.Lock()
+_cinepro_managed = False
+
+
+def _is_port_open(host, port, timeout=0.25):
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def stop_cinepro_backend():
+    global _cinepro_process, _cinepro_managed
+    with _cinepro_lock:
+        proc = _cinepro_process
+        _cinepro_process = None
+        _cinepro_managed = False
+    if proc is None or proc.poll() is not None:
+        return
+    try:
+        proc.terminate()
+        proc.wait(timeout=3)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
+def start_cinepro_backend():
+    global _cinepro_process, _cinepro_managed
+    if '--no-cinepro' in sys.argv or os.environ.get('DISABLE_CINEPRO') == '1':
+        return False
+    if _is_port_open('127.0.0.1', CINEPRO_PORT):
+        _cinepro_managed = False
+        return True
+    node_bin = shutil.which('node')
+    if not node_bin or not os.path.isfile(CINEPRO_ENTRY):
+        return False
+    with _cinepro_lock:
+        if _cinepro_process is not None and _cinepro_process.poll() is None:
+            return True
+        _cinepro_process = subprocess.Popen(
+            [node_bin, CINEPRO_ENTRY],
+            cwd=CINEPRO_DIR,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        _cinepro_managed = True
+    atexit.register(stop_cinepro_backend)
+    return True
 
 class ScreenScapeHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -50,6 +110,18 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
         path = parsed.path
 
         # Handle API routes
+        if path == '/api/cinepro-status':
+            ready = _is_port_open('127.0.0.1', CINEPRO_PORT, timeout=0.25)
+            with _cinepro_lock:
+                running = _cinepro_process is not None and _cinepro_process.poll() is None
+            self._send_json({
+                'ready': ready,
+                'starting': bool(_cinepro_managed and running and not ready),
+                'managed': _cinepro_managed,
+                'url': f'http://localhost:{CINEPRO_PORT}'
+            })
+            return
+
         if path == '/api/party/events':
             self._get_party_events(parsed.query)
             return
@@ -241,6 +313,7 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 def run(port=PORT):
+    cinepro_started = start_cinepro_backend()
     server_address = ('', port)
     httpd = ThreadingHTTPServer(server_address, ScreenScapeHandler)
     print("==================================================")
@@ -248,12 +321,16 @@ def run(port=PORT):
     print(f"Access Online at: http://localhost:{port}")
     print(f"Root directory:   {BASE_DIR}")
     print(f"Providers JSON:   {os.path.join(JSON_DIR, 'providers.json')}")
+    if cinepro_started:
+        print(f"CinePro Core API: http://localhost:{CINEPRO_PORT} (direct ad-free streams)")
     print("==================================================")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         print("\nStopping OxidelicStream server...")
+    finally:
         httpd.server_close()
+        stop_cinepro_backend()
 
 if __name__ == '__main__':
     port = PORT
