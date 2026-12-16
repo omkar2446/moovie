@@ -10,12 +10,14 @@ Provides:
 """
 
 import base64
+import ipaddress
 import json
 import re
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Dict, Optional, Set, Tuple
+from typing import Dict, Optional, Set
 
 # ---------------------------------------------------------------------------
 # Configuration: Add or remove allowed embed domains & header allowlists here
@@ -42,7 +44,9 @@ EMBED_ALLOWED_HOSTS: Set[str] = {
     "rivestream.app",
 }
 
-ALLOWED_MEDIA_HEADERS: Set[str] = {"referer", "origin", "user-agent", "cookie"}
+ALLOWED_MEDIA_HEADERS: Set[str] = {"referer", "origin", "user-agent"}
+MAX_MEDIA_BYTES = 256 * 1024 * 1024
+MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 
 STRIPPED_RESPONSE_HEADERS: Set[str] = {
     "content-security-policy",
@@ -149,6 +153,21 @@ def is_allowed_embed_url(raw_url: str) -> bool:
     return any(host == allowed or host.endswith("." + allowed) for allowed in EMBED_ALLOWED_HOSTS)
 
 
+def is_public_url(raw_url: str) -> bool:
+    """Require HTTPS/HTTP and reject local, private, link-local, and non-IP targets."""
+    try:
+        parsed = urllib.parse.urlparse(raw_url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return False
+        for info in socket.getaddrinfo(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM):
+            address = ipaddress.ip_address(info[4][0].split("%", 1)[0])
+            if address.is_private or address.is_loopback or address.is_link_local or address.is_reserved or address.is_multicast:
+                return False
+        return True
+    except (OSError, TypeError, ValueError):
+        return False
+
+
 def _decode_media_headers(encoded: Optional[str]) -> Dict[str, str]:
     """Decode base64url-encoded JSON headers through ALLOWED_MEDIA_HEADERS."""
     if not encoded:
@@ -212,7 +231,6 @@ def handle_embed_proxy(handler, query_string: str) -> None:
 
             handler.send_response(status)
             handler.send_header("Content-Type", content_type)
-            handler.send_header("Access-Control-Allow-Origin", "*")
             handler.end_headers()
             handler.wfile.write(out_bytes)
     except urllib.error.HTTPError as e:
@@ -258,7 +276,7 @@ def handle_media_proxy(handler, query_string: str) -> None:
         handler._send_json({"error": "Missing url parameter"}, status=400)
         return
     parsed = urllib.parse.urlparse(target_url)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+    if not is_public_url(target_url):
         handler._send_json({"error": "Invalid media URL"}, status=400)
         return
 
@@ -285,14 +303,12 @@ def handle_media_proxy(handler, query_string: str) -> None:
                 rewritten = _rewrite_m3u8(manifest, target_url, headers_param).encode("utf-8")
                 handler.send_response(200)
                 handler.send_header("Content-Type", "application/vnd.apple.mpegurl")
-                handler.send_header("Access-Control-Allow-Origin", "*")
                 handler.end_headers()
                 handler.wfile.write(rewritten)
                 return
 
             handler.send_response(status)
             handler.send_header("Content-Type", content_type)
-            handler.send_header("Access-Control-Allow-Origin", "*")
             for passthrough in ("Content-Range", "Accept-Ranges"):
                 val = resp.headers.get(passthrough)
                 if val:

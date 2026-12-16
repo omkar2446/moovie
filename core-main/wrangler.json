@@ -14,9 +14,9 @@
         "PORT": "3000",
         "NODE_ENV": "production",
         "CACHE_TYPE": "memory",
-        "STREMIO_ADDON": "true",
-        "CORS_ORIGIN": "*",
-        "MCP_ENABLED": "true"
+        "STREMIO_ADDON": "false",
+        "CORS_ORIGIN": "https://your-private-app.example",
+        "MCP_ENABLED": "false"
     },
     "secrets": {
         "required": ["TMDB_API_KEY"]

@@ -14,7 +14,7 @@ async function main() {
         version: '1.0.0',
 
         // Network
-        host: process.env.HOST ?? 'localhost',
+        host: process.env.HOST ?? '127.0.0.1',
         port: Number(process.env.PORT ?? 3000),
         publicUrl: process.env.PUBLIC_URL,
 
@@ -45,7 +45,7 @@ async function main() {
         },
 
         cors: {
-            origin: process.env.CORS_ORIGIN ?? '*',
+            origin: process.env.CORS_ORIGIN ?? 'http://127.0.0.1:3000',
             methods: ['GET', 'OPTIONS'],
             allowedHeaders: ['Content-Type', 'Authorization'],
             exposedHeaders: ['Content-Range', 'Accept-Ranges', 'ETag'],
@@ -54,8 +54,8 @@ async function main() {
         },
 
         stremio: {
-            // exposes a stremio addon on /stremio/manifest.json
-            enableNativeAddon: process.env.STREMIO_ADDON === 'true',
+        // exposes a stremio addon on /stremio/manifest.json
+        enableNativeAddon: process.env.STREMIO_ADDON === 'true',
             // you can your own custom stremio addons as sources into cinepro.
             stremioAddons: []
             /*
@@ -71,7 +71,7 @@ async function main() {
 
         // MCP for AI agents
         mcp: {
-            enabled: process.env.MCP_ENABLED === 'true'
+        enabled: process.env.MCP_ENABLED === 'true'
         }
     });
 

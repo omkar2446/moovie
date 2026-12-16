@@ -1430,6 +1430,80 @@
 
     .party-panel.active { display: grid; }
 
+    .tv-connect-panel {
+      display: none;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(8, 10, 18, 0.92);
+    }
+
+    .tv-connect-panel.active { display: grid; }
+
+    .tv-connect-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tv-connect-option {
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      color: #fff;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .tv-connect-option:hover {
+      border-color: var(--primary);
+      background: rgba(229, 9, 20, 0.12);
+    }
+
+    .tv-connect-icon {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-size: 21px;
+      background: rgba(229, 9, 20, 0.18);
+    }
+
+    .tv-connect-option strong,
+    .tv-connect-option small { display: block; }
+    .tv-connect-option small { margin-top: 3px; color: var(--text-muted); line-height: 1.35; }
+
+    .tv-connect-status {
+      margin: 0;
+      min-height: 18px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .player-modal.tv-experience .player-header,
+    .player-modal.tv-experience .player-ui-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .player-modal.tv-experience.tv-ui-visible .player-header,
+    .player-modal.tv-experience.tv-ui-visible .player-ui-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .player-modal.tv-experience.video-fullscreen .player-header,
+    .player-modal.tv-experience.video-fullscreen .player-ui-overlay {
+      display: flex;
+    }
+
     .party-share-row,
     .party-chat-form {
       display: flex;
@@ -1973,6 +2047,9 @@
       .tmdb-status-pill,
       .search-kbd { display: none; }
       .btn-provider-hub { padding: 7px 12px; font-size: 12px; }
+      .tv-connect-panel { padding: 12px 14px; }
+      .tv-connect-options { grid-template-columns: 1fr; }
+      .tv-connect-option { min-height: 82px; }
       .player-header,
       .vidrift-source-panel,
       .server-selector-bar,
@@ -4010,6 +4087,10 @@
             Copy Stream URL
           </button>
           <button class="btn-action" id="btn-watch-party" type="button">Watch together · Share link</button>
+          <button class="btn-action" id="btn-connect-tv" type="button" aria-expanded="false">
+            <span aria-hidden="true">📺</span>
+            <span>Connect to TV</span>
+          </button>
           <button class="btn-action" id="btn-open-provider">
             <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
             Search on Providers
@@ -4032,6 +4113,27 @@
             <button class="btn-action" type="submit">Send</button>
           </form>
           <p class="party-note">Third-party embedded players do not allow remote play/pause or seeking. Playback sync works only for direct video streams.</p>
+      </section>
+      <section class="tv-connect-panel" id="tv-connect-panel" aria-label="Connect to TV">
+        <div class="tv-connect-options">
+          <button class="tv-connect-option" id="btn-tv-wifi" type="button">
+            <span class="tv-connect-icon" aria-hidden="true">⌁</span>
+            <span>
+              <strong>Wi-Fi / Wireless</strong>
+              <small>Cast or use screen mirroring on a Chromecast, Smart TV, or AirPlay device.</small>
+            </span>
+          </button>
+          <button class="tv-connect-option" id="btn-tv-wired" type="button">
+            <span class="tv-connect-icon" aria-hidden="true">⇄</span>
+            <span>
+              <strong>HDMI / Wired</strong>
+              <small>Enter TV mode for HDMI, USB-C display, or Ethernet-console connections.</small>
+            </span>
+          </button>
+        </div>
+        <p class="tv-connect-status" id="tv-connect-status" role="status" aria-live="polite">
+          Choose a connection method. The TV uses the full-screen Shro player, not a mobile-phone layout.
+        </p>
       </section>
       <div class="player-hint">
         💡 Redirect & popup protection is active. If an external embed buffers or fails, toggle to VidRift, Vidlink Pro, or CinePro Core above.
@@ -4136,17 +4238,10 @@
   <script>
     // --- TheMovieDB (TMDB) Engine ---
     const TMDB = {
-      apiKeys: [
-        "4e44d9029b1270a757cddc766a1bcb63",
-        "c1531776412ff4f440026e6440c9d7da",
-        "84a821e25e1d52a7812f866412e8ec50",
-        "1b869b3f577d73775cf9607e1204f5f8"
-      ],
-      baseUrl: "https://api.themoviedb.org/3",
       imgBase: "https://image.tmdb.org/t/p",
 
       getKey() {
-        return localStorage.getItem("screenscape_tmdb_key") || this.apiKeys[0];
+        return "";
       },
 
       setKey(key) {
@@ -4161,24 +4256,14 @@
         if (navigator.onLine === false) {
           throw new TypeError("The browser is offline");
         }
-        const customKey = localStorage.getItem("screenscape_tmdb_key");
-        const keysToTry = customKey ? [customKey] : this.apiKeys;
-        let lastError = null;
-        for (const key of keysToTry) {
-          try {
-            const trimmedKey = key.trim();
-            const isBearerToken = trimmedKey.startsWith("eyJ") && trimmedKey.split(".").length === 3;
-            const searchParams = new URLSearchParams(isBearerToken ? params : { api_key: trimmedKey, ...params });
-            const headers = isBearerToken ? { Authorization: `Bearer ${trimmedKey}`, Accept: "application/json" } : undefined;
-            const queryStr = searchParams.toString();
-            const res = await fetch(`${this.baseUrl}${endpoint}${queryStr ? `?${queryStr}` : ""}`, headers ? { headers } : undefined);
-            if (!res.ok) throw new Error(`TMDB error ${res.status}`);
-            return await res.json();
-          } catch (error) {
-            lastError = error;
-          }
-        }
-        throw lastError || new Error("TMDB request failed");
+        const searchParams = new URLSearchParams(params);
+        const upstreamEndpoint = `${endpoint}${searchParams.size ? `?${searchParams.toString()}` : ""}`;
+        const res = await fetch(`/api/tmdb?endpoint=${encodeURIComponent(upstreamEndpoint)}`, {
+          credentials: "same-origin",
+          headers: { Accept: "application/json" }
+        });
+        if (!res.ok) throw new Error(`TMDB error ${res.status}`);
+        return await res.json();
       },
 
       posterUrl(path, size = "w500") {
@@ -5365,18 +5450,6 @@
     const playerBackdrop = document.getElementById("player-backdrop");
     const playerScreen = document.getElementById("player-screen");
     const streamIframe = document.getElementById("stream-iframe");
-    if (streamIframe) {
-      streamIframe.removeAttribute("sandbox");
-      const iframeSandboxObserver = new MutationObserver(() => {
-        if (streamIframe.hasAttribute("sandbox")) {
-          streamIframe.removeAttribute("sandbox");
-        }
-      });
-      iframeSandboxObserver.observe(streamIframe, {
-        attributes: true,
-        attributeFilter: ["sandbox"]
-      });
-    }
     const streamVideo = document.getElementById("stream-video");
     const btnTogglePlayback = document.getElementById("btn-toggle-playback");
     const playbackToggleIcon = document.getElementById("playback-toggle-icon");
@@ -5409,6 +5482,11 @@
     const partyChatForm = document.getElementById("party-chat-form");
     const partyNameInput = document.getElementById("party-name");
     const partyMessageInput = document.getElementById("party-message");
+    const btnConnectTv = document.getElementById("btn-connect-tv");
+    const tvConnectPanel = document.getElementById("tv-connect-panel");
+    const tvConnectStatus = document.getElementById("tv-connect-status");
+    const btnTvWifi = document.getElementById("btn-tv-wifi");
+    const btnTvWired = document.getElementById("btn-tv-wired");
 
     const detailsModal = document.getElementById("details-modal");
     const detailsClose = document.getElementById("details-close");
@@ -7193,14 +7271,11 @@
       else streamIframe.classList.remove("vidlink-touch-locked");
 
       if (!url || url === "about:blank") {
-        streamIframe.removeAttribute("sandbox");
         streamIframe.src = url || "about:blank";
         return;
       }
 
-      // Load embeds directly without iframe sandbox restrictions.
       if (expectedIframeUrl !== url) return;
-      streamIframe.removeAttribute("sandbox");
       streamIframe.referrerPolicy = "no-referrer";
       streamIframe.src = url;
     }
@@ -7213,7 +7288,6 @@
       iframeRestoreCount = 0;
       vidriftHasCommunicated = false;
       streamIframe.classList.remove("vidlink-touch-locked");
-      streamIframe.removeAttribute("sandbox");
       streamIframe.src = "about:blank";
     }
 
@@ -7229,13 +7303,15 @@
       return true;
     }
 
-    async function togglePlayerFullscreen() {
+    async function togglePlayerFullscreen(preferContainer = false) {
       if (document.fullscreenElement) {
         await document.exitFullscreen().catch(() => {});
         return;
       }
       const target = streamVideo && streamVideo.style.display !== "none" ? streamVideo : streamIframe;
-      const candidates = [target, playerScreen].filter(Boolean);
+      const candidates = preferContainer
+        ? [playerScreen, target]
+        : [target, playerScreen];
       for (const el of candidates) {
         if (typeof el.requestFullscreen !== "function") continue;
         try {
@@ -7243,6 +7319,50 @@
           return;
         } catch {}
       }
+    }
+
+    let tvUiTimer = null;
+
+    function showTvUi() {
+      if (!playerModal.classList.contains("tv-experience")) return;
+      if (playerModal.classList.contains("tv-ui-visible")) {
+        playerModal.classList.remove("tv-ui-visible");
+        if (tvUiTimer) window.clearTimeout(tvUiTimer);
+        return;
+      }
+      playerModal.classList.add("tv-ui-visible");
+      if (tvUiTimer) window.clearTimeout(tvUiTimer);
+      tvUiTimer = window.setTimeout(() => {
+        playerModal.classList.remove("tv-ui-visible");
+      }, 5000);
+    }
+
+    async function connectTvOverWifi() {
+      if (!tvConnectStatus) return;
+
+      if (streamVideo && typeof streamVideo.remote?.prompt === "function") {
+        try {
+          await streamVideo.remote.prompt();
+          tvConnectStatus.textContent = "Wireless connection requested. Select your TV or casting device.";
+          return;
+        } catch (error) {
+          if (error?.name !== "NotAllowedError" && error?.name !== "AbortError") {
+            console.warn("Remote playback request failed:", error);
+          }
+        }
+      }
+
+      const isApple = /iPhone|iPad|iPod|Mac/i.test(navigator.userAgent);
+      tvConnectStatus.textContent = isApple
+        ? "Open the device Control Center, tap Screen Mirroring or AirPlay, and select your TV."
+        : "Open your phone or browser Cast / Screen Mirroring menu and select the TV. The TV may need to share the same Wi-Fi network.";
+    }
+
+    async function connectTvOverWired() {
+      playerModal.classList.add("tv-experience");
+      tvConnectStatus.textContent = "Wired TV mode active. Use your HDMI or USB-C display, then tap the screen once to show or hide TV controls.";
+      await togglePlayerFullscreen(true);
+      showTvUi();
     }
 
     function updateFullscreenButtonState() {
@@ -7924,6 +8044,16 @@
       vidriftState = null;
       currentDirectStreamUrl = "";
       playerModal.classList.remove("active");
+      playerModal.classList.remove("tv-experience", "tv-ui-visible");
+      tvConnectPanel?.classList.remove("active");
+      btnConnectTv?.setAttribute("aria-expanded", "false");
+      if (tvUiTimer) {
+        window.clearTimeout(tvUiTimer);
+        tvUiTimer = null;
+      }
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
       document.body.style.overflow = "";
       stopParty();
       streamIframe.onerror = null;
@@ -7947,6 +8077,16 @@
     if (btnSeekForward) btnSeekForward.addEventListener("click", () => seekDirectVideo(10));
     if (btnToggleFullscreen) btnToggleFullscreen.addEventListener("click", () => { togglePlayerFullscreen(); });
     if (btnReloadStream) btnReloadStream.addEventListener("click", reloadActiveStream);
+    if (btnConnectTv) btnConnectTv.addEventListener("click", () => {
+      const isOpen = tvConnectPanel.classList.toggle("active");
+      btnConnectTv.setAttribute("aria-expanded", String(isOpen));
+      partyPanel?.classList.remove("active");
+    });
+    if (btnTvWifi) btnTvWifi.addEventListener("click", connectTvOverWifi);
+    if (btnTvWired) btnTvWired.addEventListener("click", connectTvOverWired);
+    if (playerScreen) playerScreen.addEventListener("click", () => {
+      if (playerModal.classList.contains("tv-experience")) showTvUi();
+    });
     document.addEventListener("fullscreenchange", updateFullscreenButtonState);
 
     function createPartyRoomId() {
@@ -8091,6 +8231,8 @@
     btnWatchParty.addEventListener("click", () => {
       if (!activeMedia) return;
       try {
+        tvConnectPanel?.classList.remove("active");
+        btnConnectTv?.setAttribute("aria-expanded", "false");
         startParty(partyRoomId || createPartyRoomId());
       } catch (error) {
         partyStatus.textContent = error.message;

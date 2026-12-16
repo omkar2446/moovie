@@ -1026,12 +1026,6 @@ npm run dev</pre>
       const DEFAULT_API_BASE = "http://localhost:3001";
       const TMDB_BASES = ["https://api.themoviedb.org/3", "https://api.tmdb.org/3"];
       const TMDB_IMG = "https://image.tmdb.org/t/p";
-      const BUILTIN_TMDB_KEYS = [
-        "4e44d9029b1270a757cddc766a1bcb63",
-        "c1531776412ff4f440026e6440c9d7da",
-        "84a821e25e1d52a7812f866412e8ec50",
-        "1b869b3f577d73775cf9607e1204f5f8"
-      ];
 
       const CORE_PROVIDERS_INVENTORY = [
         { name: "CineSu", id: "CineSu", enabled: true, types: "movies, tv", url: "https://cine.su", notes: "Direct HLS master manifest check" },
@@ -1141,11 +1135,6 @@ npm run dev</pre>
         iframeLoadCount = 0;
         iframeLoadedAt = 0;
         iframeRestoreCount = 0;
-        if (expectedIframeServer === "vidrift") {
-          streamIframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
-        } else {
-          streamIframe.removeAttribute("sandbox");
-        }
         streamIframe.src = url;
       }
 
@@ -1155,7 +1144,6 @@ npm run dev</pre>
         iframeLoadCount = 0;
         iframeLoadedAt = 0;
         iframeRestoreCount = 0;
-        streamIframe.removeAttribute("sandbox");
         streamIframe.src = "about:blank";
       }
 
@@ -1388,25 +1376,14 @@ npm run dev</pre>
         try {
           customKey = localStorage.getItem(STORAGE_TMDB_KEY) || "";
         } catch {}
-        const keys = customKey.trim() ? [customKey.trim()] : BUILTIN_TMDB_KEYS;
-        let lastError = null;
-        for (const key of keys) {
-          for (const base of TMDB_BASES) {
-            try {
-              const isBearerToken = key.startsWith("eyJ") && key.split(".").length === 3;
-              const qs = new URLSearchParams(isBearerToken ? params : { api_key: key, ...params });
-              const headers = { Accept: "application/json" };
-              if (isBearerToken) headers.Authorization = `Bearer ${key}`;
-              const queryString = qs.toString();
-              const res = await fetch(`${base}${endpoint}${queryString ? `?${queryString}` : ""}`, { headers });
-              if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
-              return await res.json();
-            } catch (err) {
-              lastError = err;
-            }
-          }
-        }
-        throw lastError || new Error("TMDB request failed");
+        const qs = new URLSearchParams(params);
+        const upstreamEndpoint = `${endpoint}${qs.size ? `?${qs.toString()}` : ""}`;
+        const res = await fetch(`/api/tmdb?endpoint=${encodeURIComponent(upstreamEndpoint)}`, {
+          credentials: "same-origin",
+          headers: { Accept: "application/json" }
+        });
+        if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
+        return await res.json();
       }
 
       function tmdbImage(path, size) {

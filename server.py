@@ -17,6 +17,7 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import urllib.parse
 import urllib.request
+import ipaddress
 
 PORT = 3000
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +25,17 @@ JSON_DIR = os.path.join(BASE_DIR, "json")
 CINEPRO_DIR = os.path.join(BASE_DIR, "core-main")
 CINEPRO_ENTRY = os.path.join(CINEPRO_DIR, "dist", "server.js")
 CINEPRO_PORT = int(os.environ.get("CINEPRO_PORT", "3001") or "3001")
+TRUSTED_TMDB_HOSTS = {"api.themoviedb.org", "api.tmdb.org"}
+PRIVATE_NETWORKS = (
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("fc00::/7"),
+    ipaddress.ip_network("fe80::/10"),
+)
 PARTY_ROOM_ID = re.compile(r"^[a-f0-9]{32}$")
 PARTY_SERVERS = {
     'vidrift', 'vidlink', 'rive', 'vidsrc-pro', 'vidsrc-icu', 'vidsrc-cc', 'vidsrc-xyz',
@@ -37,6 +49,34 @@ _party_rooms_lock = threading.Lock()
 _cinepro_process = None
 _cinepro_lock = threading.Lock()
 _cinepro_managed = False
+
+
+def _load_local_env():
+    env_path = os.path.join(CINEPRO_DIR, '.env')
+    if not os.path.isfile(env_path):
+        return
+    try:
+        with open(env_path, 'r', encoding='utf-8') as env_file:
+            for raw_line in env_file:
+                line = raw_line.strip()
+                if not line or line.startswith('#') or '=' not in line:
+                    continue
+                name, value = line.split('=', 1)
+                name = name.strip()
+                value = value.strip()
+                if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+                    value = value[1:-1]
+                if name and name not in os.environ:
+                    os.environ[name] = value
+    except OSError:
+        pass
+
+
+_load_local_env()
+
+
+def _get_tmdb_api_key():
+    return os.environ.get('TMDB_API_KEY', '').strip()
 
 
 def _is_port_open(host, port, timeout=0.25):
@@ -78,11 +118,17 @@ def start_cinepro_backend():
     with _cinepro_lock:
         if _cinepro_process is not None and _cinepro_process.poll() is None:
             return True
+        env = os.environ.copy()
+        env["HOST"] = "127.0.0.1"
+        env["PORT"] = str(CINEPRO_PORT)
+        if _get_tmdb_api_key():
+            env["TMDB_API_KEY"] = _get_tmdb_api_key()
         _cinepro_process = subprocess.Popen(
             [node_bin, CINEPRO_ENTRY],
             cwd=CINEPRO_DIR,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            env=env,
         )
         _cinepro_managed = True
     atexit.register(stop_cinepro_backend)
@@ -93,21 +139,55 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
     def end_headers(self):
-        # Enable CORS and disable caching for JSON files so updates take effect immediately
-        self.send_header('Access-Control-Allow-Origin', '*')
+        origin = self.headers.get('Origin')
+        if origin and self._origin_is_same_origin(origin):
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; media-src 'self' https: blob:; connect-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; frame-src 'self' https://*.themoviedb.org https://*.youtube-nocookie.com https://vidlink.pro https://*.vidsrc.to https://*.vidsrc.me https://*.vidsrc.xyz https://*.vidsrc.pro https://*.vidsrc.cc https://*.vidsrc.in https://*.2embed.cc https://*.2embed.to https://player.autoembed.cc https://*.multiembed.mov https://embed.su https://*.rivestream.app https://*.rive.stream https://*.vidrift.com https://*.vidrift.net https://*.vidrift.in https://*.moviesapi.club; frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
         if self.path.endswith('.json'):
             self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
         super().end_headers()
 
+    def _origin_is_same_origin(self, origin):
+        try:
+            parsed_origin = urllib.parse.urlparse(origin)
+            parsed_host = urllib.parse.urlparse(f"{'https' if self.headers.get('X-Forwarded-Proto') == 'https' else 'http'}://{self.headers.get('Host', '')}")
+            return (
+                parsed_origin.scheme in ('http', 'https')
+                and parsed_origin.hostname == parsed_host.hostname
+                and parsed_origin.port == parsed_host.port
+            )
+        except (TypeError, ValueError):
+            return False
+
+    def _reject_cross_origin_request(self):
+        origin = self.headers.get('Origin')
+        if origin and not self._origin_is_same_origin(origin):
+            self._send_json({'error': 'Cross-origin requests are not allowed'}, status=403)
+            return True
+        return False
+
     def do_OPTIONS(self):
+        if self._reject_cross_origin_request():
+            return
         self.send_response(200)
         self.end_headers()
 
     def do_GET(self):
+        if self._reject_cross_origin_request():
+            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        lowered_path = path.lower()
+        if lowered_path.startswith('/json/') or lowered_path.startswith('/.git') or lowered_path in ('/.env', '/package.json'):
+            self._send_json({'error': 'Not found'}, status=404)
+            return
 
         # Handle API routes
         if path == '/api/image-proxy':
@@ -120,12 +200,19 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
                 if parsed_url.scheme not in ('http', 'https') or parsed_url.hostname not in ('image.tmdb.org', 'www.themoviedb.org'):
                     self._send_json({'error': 'Invalid image URL'}, status=400)
                     return
+                from proxy_guard import is_public_url
+                if not is_public_url(raw_url):
+                    self._send_json({'error': 'Invalid image URL'}, status=400)
+                    return
                 req = urllib.request.Request(raw_url, headers={
                     'User-Agent': 'Mozilla/5.0',
                     'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
                 })
                 with urllib.request.urlopen(req, timeout=15) as resp:
                     image_data = resp.read()
+                    if len(image_data) > 20 * 1024 * 1024:
+                        self._send_json({'error': 'Image response too large'}, status=413)
+                        return
                     content_type = resp.headers.get('Content-Type', 'application/octet-stream')
                     if not content_type.startswith('image/'):
                         self._send_json({'error': 'Upstream did not return an image'}, status=502)
@@ -171,6 +258,46 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
             })
             return
 
+        if path == '/api/tmdb':
+            tmdb_endpoint = urllib.parse.parse_qs(parsed.query).get('endpoint', [None])[0]
+            api_key = _get_tmdb_api_key()
+            if not tmdb_endpoint or not re.fullmatch(r'/(?:movie|tv|search|trending|genre|discover|person|find|configuration|multi)/?[A-Za-z0-9_/?=&.%~-]*', tmdb_endpoint):
+                self._send_json({'error': 'Invalid TMDB endpoint'}, status=400)
+                return
+            if not api_key:
+                self._send_json({'error': 'TMDB_API_KEY is not configured'}, status=503)
+                return
+            try:
+                base = 'https://api.themoviedb.org/3'
+                separator = '&' if '?' in tmdb_endpoint else '?'
+                upstream_url = f"{base}{tmdb_endpoint}"
+                if not api_key.startswith('eyJ') or api_key.count('.') != 2:
+                    upstream_url = f"{upstream_url}{separator}api_key={urllib.parse.quote(api_key, safe='')}"
+                req_headers = {
+                    'User-Agent': 'OxidelicStream/1.0',
+                    'Accept': 'application/json'
+                }
+                if api_key.startswith('eyJ') and api_key.count('.') == 2:
+                    req_headers['Authorization'] = f'Bearer {api_key}'
+                req = urllib.request.Request(upstream_url, headers=req_headers)
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    data = resp.read(5 * 1024 * 1024)
+                    if len(data) >= 5 * 1024 * 1024:
+                        self._send_json({'error': 'TMDB response too large'}, status=413)
+                        return
+                    self.send_response(getattr(resp, 'status', 200))
+                    self.send_header('Content-Type', 'application/json; charset=utf-8')
+                    self.send_header('Cache-Control', 'private, max-age=300')
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+            except urllib.error.HTTPError as error:
+                self._send_json({'error': f'Upstream TMDB HTTP {error.code}'}, status=502)
+                return
+            except Exception:
+                self._send_json({'error': 'TMDB upstream unavailable'}, status=502)
+                return
+
         if path == '/api/party/events':
             self._get_party_events(parsed.query)
             return
@@ -188,10 +315,7 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/cookies':
-            cookie_path = os.path.join(JSON_DIR, 'cookies.json')
-            if not os.path.exists(cookie_path):
-                cookie_path = os.path.join(JSON_DIR, 'cookie.json')
-            self._serve_json_file(cookie_path)
+            self._send_json({'error': 'Not found'}, status=404)
             return
 
         # Embed guard reverse-proxy & HLS/MP4 media proxy
@@ -207,56 +331,12 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
 
         # Simple proxy for CORS-blocked endpoints if needed
         if path.startswith('/api/proxy'):
-            query = urllib.parse.parse_qs(parsed.query)
-            target_url = query.get('url', [None])[0]
-            if not target_url:
-                self._send_json({'error': 'Missing url parameter'}, status=400)
-                return
-            try:
-                req = urllib.request.Request(
-                    target_url,
-                    headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
-                )
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    data = resp.read()
-                    content_type = resp.headers.get('Content-Type', 'application/json')
-                    self.send_response(200)
-                    self.send_header('Content-Type', content_type)
-                    self.end_headers()
-                    self.wfile.write(data)
-                    return
-            except Exception as e:
-                self._send_json({'error': str(e)}, status=502)
-                return
+            self._send_json({'error': 'Not found'}, status=404)
+            return
 
         if path.startswith('/api/'):
-            referer = self.headers.get('Referer', '')
-            if '/api/embed-proxy?' in referer:
-                try:
-                    upstream_url = 'https://vidlink.pro' + self.path
-                    req = urllib.request.Request(
-                        upstream_url,
-                        headers={
-                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                            'Referer': 'https://vidlink.pro/',
-                            'Accept': '*/*'
-                        }
-                    )
-                    with urllib.request.urlopen(req, timeout=15) as resp:
-                        data = resp.read()
-                        content_type = resp.headers.get('Content-Type', 'application/json')
-                        self.send_response(getattr(resp, 'status', 200))
-                        self.send_header('Content-Type', content_type)
-                        self.send_header('Access-Control-Allow-Origin', '*')
-                        self.end_headers()
-                        self.wfile.write(data)
-                        return
-                except urllib.error.HTTPError as e:
-                    self._send_json({'error': f'Upstream HTTP {e.code}'}, status=e.code)
-                    return
-                except Exception as e:
-                    self._send_json({'error': str(e)}, status=502)
-                    return
+            self._send_json({'error': 'Not found'}, status=404)
+            return
 
         # Root defaults to index.html
         if path == '/' or path == '':
@@ -265,41 +345,12 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        if self._reject_cross_origin_request():
+            return
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == '/api/party/events':
             self._post_party_event()
             return
-        referer = self.headers.get('Referer', '')
-        if parsed.path.startswith('/api/') and '/api/embed-proxy?' in referer:
-            try:
-                content_length = int(self.headers.get('Content-Length', '0'))
-                payload = self.rfile.read(content_length) if content_length > 0 else b''
-                upstream_url = 'https://vidlink.pro' + self.path
-                req = urllib.request.Request(
-                    upstream_url,
-                    data=payload,
-                    method='POST',
-                    headers={
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                        'Referer': 'https://vidlink.pro/',
-                        'Content-Type': self.headers.get('Content-Type', 'application/json'),
-                        'Accept': '*/*'
-                    }
-                )
-                with urllib.request.urlopen(req, timeout=15) as resp:
-                    data = resp.read()
-                    content_type = resp.headers.get('Content-Type', 'application/json')
-                    self.send_response(getattr(resp, 'status', 200))
-                    self.send_header('Content-Type', content_type)
-                    self.end_headers()
-                    self.wfile.write(data)
-                    return
-            except urllib.error.HTTPError as e:
-                self._send_json({'error': f'Upstream HTTP {e.code}'}, status=e.code)
-                return
-            except Exception as e:
-                self._send_json({'error': str(e)}, status=502)
-                return
         self._send_json({'error': 'Not found'}, status=404)
 
     def _get_party_events(self, query_string):
@@ -434,7 +485,7 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
 
 def run(port=PORT):
     cinepro_started = start_cinepro_backend()
-    server_address = ('', port)
+    server_address = ('127.0.0.1', port)
     httpd = ThreadingHTTPServer(server_address, ScreenScapeHandler)
     print("==================================================")
     print("OxidelicStream Web Player is running!")
