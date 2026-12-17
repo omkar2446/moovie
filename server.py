@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 import ipaddress
 
-PORT = 3000
+PORT = int(os.environ.get("PORT", "3000"))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(BASE_DIR, "json")
 CINEPRO_DIR = os.path.join(BASE_DIR, "core-main")
@@ -485,11 +485,11 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
 
 def run(port=PORT):
     cinepro_started = start_cinepro_backend()
-    server_address = ('127.0.0.1', port)
+    server_address = ('0.0.0.0', port)
     httpd = ThreadingHTTPServer(server_address, ScreenScapeHandler)
     print("==================================================")
     print("OxidelicStream Web Player is running!")
-    print(f"Access Online at: http://localhost:{port}")
+    print(f"Listening on:     http://0.0.0.0:{port}")
     print(f"Root directory:   {BASE_DIR}")
     print(f"Providers JSON:   {os.path.join(JSON_DIR, 'providers.json')}")
     if cinepro_started:
