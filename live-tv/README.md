@@ -1,7 +1,7 @@
-# Live TV
+# SHRO Live TV
 
-The Live TV page is integrated into the Shro website and loads the India
-playlist published by IPTV-org:
+The SHRO Live TV page is integrated into the SHRO website and loads the
+public India playlist published by IPTV-org:
 `https://iptv-org.github.io/iptv/countries/in.m3u`.
 
 ## Run locally
