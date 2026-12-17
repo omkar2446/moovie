@@ -140,10 +140,12 @@ kbd { padding: 2px 6px; border: 1px solid #394038; border-radius: 4px; color: #8
 .results-tip { display: inline-flex; align-items: center; gap: 7px; color: #778176; font-size: 8px; }
 .tip-dot { width: 5px; height: 5px; }
 .channel-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; }
-.channel-card { min-width: 0; min-height: 99px; display: flex; flex-direction: column; justify-content: space-between; padding: 11px 12px 9px; border: 1px solid #2a2a33; border-radius: 7px; background: linear-gradient(145deg,#1a1a21,#16161c); text-align: left; cursor: pointer; transition: border-color .18s,transform .18s,background .18s; }
+.channel-card { min-width: 0; overflow: hidden; border: 1px solid #2a2a33; border-radius: 7px; background: linear-gradient(145deg,#1a1a21,#16161c); transition: border-color .18s,transform .18s,background .18s; }
 .channel-card:hover { transform: translateY(-2px); border-color: #a51d27; background: linear-gradient(145deg,#25191f,#19191f); }
-.channel-card:focus-visible { outline: 2px solid var(--saffron); outline-offset: 2px; }
+.channel-card:focus-within { outline: 2px solid var(--saffron); outline-offset: 2px; }
 .channel-card.selected { border-color: #e50914; background: linear-gradient(145deg,#29181e,#1b1b22); }
+.channel-card-play { width: 100%; min-width: 0; min-height: 99px; display: flex; flex-direction: column; justify-content: space-between; padding: 11px 12px 9px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.channel-card-play:focus-visible { outline: 0; }
 .channel-card-main { min-width: 0; display: flex; align-items: center; gap: 9px; }
 .channel-logo-wrap { width: 35px; height: 35px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid #363640; border-radius: 7px; background: #23232b; }
 .channel-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
@@ -154,6 +156,12 @@ kbd { padding: 2px 6px; border: 1px solid #394038; border-radius: 4px; color: #8
 .channel-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 8px; border-top: 1px solid #2b312c; }
 .channel-category { max-width: 72%; overflow: hidden; color: #aaaab7; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
 .channel-watch { color: #ff7278; font-size: 8px; }
+.channel-guide-preview { display: flex; flex-direction: column; gap: 4px; padding: 8px 11px 0; border-top: 1px solid #ffffff0d; }
+.channel-guide-current, .channel-guide-next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channel-guide-current { color: #ff858b; font-size: 8px; }
+.channel-guide-next { color: #92929f; font-size: 7px; }
+.channel-guide-link { display: inline-block; margin: 6px 11px 9px; color: #ff7278; font-size: 8px; }
+.channel-guide-link:hover { color: #fff; }
 .empty-state, .load-error { padding: 50px 20px; border: 1px dashed #393e35; border-radius: 8px; text-align: center; }
 .empty-icon { color: var(--saffron); font-size: 30px; }
 .empty-state h3, .load-error strong { display: block; margin: 8px 0 5px; font: 500 19px var(--serif); }
@@ -266,12 +274,16 @@ kbd { padding: 2px 6px; border: 1px solid #394038; border-radius: 4px; color: #8
   .search-box { max-width: none; }
   .select-box { min-width: 0; }
   .channel-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .channel-card { min-height: 91px; padding: 9px 8px 8px; }
+  .channel-card-play { min-height: 91px; padding: 9px 8px 8px; }
   .channel-card-main { gap: 7px; }
   .channel-logo-wrap { width: 30px; height: 30px; }
   .channel-title { font-size: 9px; }
   .channel-category { font-size: 6px; }
   .channel-watch { font-size: 7px; }
+  .channel-guide-preview { padding: 7px 8px 0; }
+  .channel-guide-current { font-size: 7px; }
+  .channel-guide-next { font-size: 6px; }
+  .channel-guide-link { margin: 5px 8px 8px; font-size: 7px; }
   .results-tip { font-size: 7px; }
   .about-section { grid-template-columns: 1fr; gap: 25px; padding-top: 65px; padding-bottom: 60px; }
   .about-copy h2 { font-size: 38px; }

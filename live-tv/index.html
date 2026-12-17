@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0b0f">
     <meta
       name="description"
-      content="Watch live Indian TV on SHRO. Browse channels by name or category and play supported streams."
+      content="Watch Indian TV on SHRO. Browse Indian channels by name or category and play listed streams."
     >
     <meta name="apple-mobile-web-app-title" content="SHRO Live">
     <meta name="application-name" content="SHRO">
@@ -20,9 +20,9 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     >
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=3">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" defer></script>
-    <script src="./app.js" defer></script>
+    <script src="./app.js?v=11" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -33,6 +33,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link active" href="#watch">Watch live</a>
         <a class="nav-link" href="#channels">Channels</a>
+        <a class="nav-link" href="../tv-guide/">TV Guide</a>
         <a class="nav-link" href="#about">About</a>
       </nav>
       <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
@@ -47,8 +48,8 @@
           <div class="eyebrow"><span class="live-dot"></span> India, live and on air</div>
           <h1>India on.<br><span>Your screen.</span></h1>
           <p class="hero-copy">
-            Explore Indian news, music, entertainment, and more. Pick a channel
-            and try its publicly listed stream right here.
+            Explore Indian TV. Pick a channel and try its publicly listed
+            stream right here.
           </p>
           <a class="primary-button" href="#channels">
             Find a channel
@@ -56,7 +57,7 @@
           </a>
           <div class="hero-note">
             <span class="mini-flag" aria-hidden="true">🇮🇳</span>
-            <span id="hero-channel-count">Loading India channels…</span>
+            <span id="hero-channel-count">Loading Indian channels…</span>
           </div>
         </div>
         <div class="hero-art" aria-hidden="true">
@@ -87,12 +88,12 @@
         <div class="hero-index" aria-hidden="true">01 <span>/</span> INDIA</div>
       </section>
 
-      <section class="stats-bar" aria-label="Indian playlist statistics">
+      <section class="stats-bar" aria-label="Indian TV channel statistics">
         <div class="stats-intro">SHRO Live TV, all in one place.</div>
         <div class="stat"><strong id="channel-stat">—</strong><span>channels listed</span></div>
         <div class="stat"><strong id="category-stat">—</strong><span>categories</span></div>
         <div class="stat"><strong>Live</strong><span>play in your browser</span></div>
-        <span class="stats-note">From the public IPTV-org India playlist.</span>
+        <span class="stats-note">Indian channel catalog from IPTV-org.</span>
       </section>
 
       <section class="watch-section section-wrap" id="watch">
@@ -102,14 +103,13 @@
             <h2>Now <span>playing.</span></h2>
           </div>
           <p class="section-description">
-            Select a public stream to load it here, or choose an official
-            provider link to continue on the broadcaster’s site.
+            Select a channel with a listed stream to play it here.
           </p>
         </div>
         <div class="player-layout">
           <div class="player-card">
             <div class="video-frame">
-              <video id="video-player" controls playsinline preload="none" aria-label="Selected Indian TV channel"></video>
+              <video id="video-player" controls playsinline preload="none" aria-label="Selected TV channel"></video>
               <div class="video-placeholder" id="player-placeholder">
                 <div class="placeholder-icon">
                   <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -141,11 +141,11 @@
           <aside class="player-aside">
             <div class="aside-live"><span></span> BROWSER PLAYER</div>
             <h3>Pick something<br>good.</h3>
-            <p>Public playlist streams load here when supported. Official provider links open the broadcaster’s site; playback may require sign-in.</p>
+            <p>Only channels with a listed Indian stream appear in this guide. Playback still depends on the stream host and browser support.</p>
             <div class="aside-rule"></div>
             <div class="aside-source">
               <span class="source-mark">↗</span>
-              <span><strong>Community curated</strong><small>Open the original playlist anytime.</small></span>
+              <span><strong>IPTV-org catalog</strong><small>Open the original India playlist anytime.</small></span>
             </div>
           </aside>
         </div>
@@ -159,8 +159,8 @@
               <h2>Find your <span>frequency.</span></h2>
             </div>
             <p class="section-description">
-              Search the guide or filter by category. Choose a channel card to
-              load its stream in the player above.
+              Search the Indian channel guide or filter by category. This guide
+              includes only channels with a listed stream URL.
             </p>
           </div>
           <div class="channel-tools">
@@ -179,7 +179,7 @@
           </div>
           <div class="results-line">
             <span id="results-count">Loading Indian channels…</span>
-            <span class="results-tip"><span class="tip-dot"></span> Select a card to watch</span>
+            <span class="results-tip"><span class="tip-dot"></span><span id="guide-status">Loading TV schedules…</span></span>
           </div>
           <div class="channel-grid" id="channel-grid" aria-live="polite"></div>
           <div class="empty-state" id="empty-state" hidden>
@@ -189,7 +189,7 @@
             <button type="button" id="reset-filters">Clear filters</button>
           </div>
           <div class="load-error" id="load-error" role="alert" hidden>
-            <strong>We couldn’t load the India playlist.</strong>
+            <strong>We couldn’t load the Indian channel catalog.</strong>
             <span>Check your connection, then try again.</span>
             <button type="button" id="retry-load">Try again</button>
           </div>
@@ -201,9 +201,9 @@
           <div class="eyebrow section-eyebrow">A QUICK NOTE</div>
           <h2>Free to browse.<br><span>Stream responsibly.</span></h2>
           <p>
-            Channels are community listed and hosted by their respective broadcasters.
-            Availability and viewing rights can vary. Please follow local laws and
-            broadcaster terms.
+            Indian channels are listed from IPTV-org's database and India playlist.
+            Streams are played directly from their listed hosts and may be
+            unavailable or restricted. Please follow local laws and broadcaster terms.
           </p>
         </div>
         <div class="about-notes">
@@ -219,9 +219,10 @@
         <span class="brand-mark" aria-hidden="true">S</span>
         <span class="brand-name">SHRO<span class="brand-live">LIVE</span></span>
       </a>
-      <span class="footer-copy">Live TV on SHRO. Channel data by IPTV-org.</span>
+      <span class="footer-copy">Live TV on SHRO. Indian channel data by IPTV-org.</span>
       <div class="footer-links">
         <a href="https://iptv-org.github.io/iptv/countries/in.m3u" target="_blank" rel="noreferrer">India playlist</a>
+        <a href="https://github.com/iptv-org/database" target="_blank" rel="noreferrer">IPTV-org database</a>
         <a href="https://github.com/iptv-org/iptv/blob/master/README.md" target="_blank" rel="noreferrer">About IPTV-org</a>
       </div>
     </footer>

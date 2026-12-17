@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0b0f">
+    <meta name="description" content="Browse current and upcoming Indian TV schedules in the SHRO TV Guide.">
+    <title>SHRO — TV Guide</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="../icons/shro-192.png">
+    <link rel="apple-touch-icon" href="../icons/shro-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="./styles.css?v=2">
+    <script src="./app.js?v=3" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to SHRO">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SHRO<span class="brand-live">LIVE</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="../index.html">Home</a>
+        <a class="nav-link" href="../live-tv/">Live TV</a>
+        <a class="nav-link active" href="./" aria-current="page">TV Guide</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span class="live-dot"></span> Indian schedules · IST</div>
+        <h1>What’s on <span>today?</span></h1>
+        <p>Browse channel schedules and programme details from the local XMLTV guide.</p>
+        <div class="coverage-note" id="coverage-note" role="status">Loading guide data…</div>
+      </section>
+
+      <section class="guide-section" aria-label="TV schedules">
+        <div class="guide-heading">
+          <div>
+            <div class="eyebrow section-eyebrow">THE PROGRAMME GUIDE</div>
+            <h2>Find your <span>show.</span></h2>
+          </div>
+          <p>All times are shown in India Standard Time.</p>
+        </div>
+
+        <div class="guide-tools">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg>
+            <input id="guide-search" type="search" placeholder="Search channels or programmes…" autocomplete="off">
+          </label>
+          <label class="select-box">
+            <span class="visually-hidden">Choose schedule date</span>
+            <select id="date-filter" disabled>
+              <option value="">Loading dates…</option>
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+          </label>
+        </div>
+
+        <div class="results-line">
+          <span id="results-count" role="status" aria-live="polite">Loading programme listings…</span>
+          <span class="results-tip">Schedules from the local EPG data</span>
+        </div>
+        <div class="channel-grid" id="channel-grid" aria-live="polite"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-icon">⌕</span>
+          <h3>No matching schedules</h3>
+          <p>Try a different channel or programme name.</p>
+        </div>
+        <div class="load-error" id="load-error" role="alert" hidden>
+          <strong>We couldn’t load the TV guide.</strong>
+          <span id="load-error-detail">Check that the guide data file is available, then reload.</span>
+        </div>
+        <div class="pagination" id="pagination" hidden>
+          <button type="button" id="previous-page">Previous</button>
+          <span id="page-status"></span>
+          <button type="button" id="next-page">Next</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="../index.html" aria-label="Back to SHRO">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SHRO<span class="brand-live">LIVE</span></span>
+      </a>
+      <p>
+        Programme schedules are provided by the local
+        <a href="https://avkb.short.gy/epg.xml.gz" target="_blank" rel="noreferrer">OTT EPG XMLTV dataset</a>.
+        Listings may be incomplete or out of date. EPG data license:
+        <a href="./LICENSE">GPL-3.0</a>.
+      </p>
+    </footer>
+  </body>
+</html>

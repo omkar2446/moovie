@@ -1,9 +1,11 @@
+const INDIA_CATALOG_URL = './india-channels.json'
 const INDIA_PLAYLIST_URL = 'https://iptv-org.github.io/iptv/countries/in.m3u'
-const SONY_SAB_OFFICIAL_URL = 'https://www.sonyliv.com/'
+const EPG_DATA_URL = '../tv-guide/guide-data.json.gz'
 const grid = document.querySelector('#channel-grid')
 const search = document.querySelector('#channel-search')
 const categoryFilter = document.querySelector('#category-filter')
 const resultsCount = document.querySelector('#results-count')
+const guideStatus = document.querySelector('#guide-status')
 const emptyState = document.querySelector('#empty-state')
 const loadError = document.querySelector('#load-error')
 const video = document.querySelector('#video-player')
@@ -13,80 +15,25 @@ const playerStatus = document.querySelector('#player-status')
 const openSource = document.querySelector('#open-source')
 
 let channels = []
+let guideChannelsByName = new Map()
 let hlsPlayer = null
 let selectedChannelId = null
+const guideTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+})
 
 function formatNumber(number) {
   return new Intl.NumberFormat().format(number)
 }
 
-function parseAttributes(text) {
-  const attributes = {}
-  for (const match of text.matchAll(/([\w-]+)="([^"]*)"/g)) {
-    attributes[match[1]] = match[2]
-  }
-  return attributes
-}
-
-function findTitleSeparator(line) {
-  let inQuotes = false
-  for (let index = 0; index < line.length; index += 1) {
-    if (line[index] === '"') inQuotes = !inQuotes
-    else if (line[index] === ',' && !inQuotes) return index
-  }
-  return -1
-}
-
-function parsePlaylist(text) {
-  const parsed = []
-  let pending = null
-
-  for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith('#EXTINF:')) {
-      const separator = findTitleSeparator(line)
-      if (separator < 0) {
-        pending = null
-        continue
-      }
-
-      const metadata = line.slice(line.indexOf(':') + 1, separator)
-      const attributes = parseAttributes(metadata)
-      const title = line.slice(separator + 1).trim()
-      pending = { attributes, title }
-      continue
-    }
-
-    if (!pending || !line || line.startsWith('#')) continue
-
-    try {
-      const url = new URL(line.trim())
-      if (url.protocol === 'https:' && pending.title) {
-        parsed.push({
-          id: pending.attributes['tvg-id'] || `${pending.title}-${parsed.length}`,
-          title: pending.title,
-          category: pending.attributes['group-title'] || 'Other',
-          logo: safeImageUrl(pending.attributes['tvg-logo']),
-          url: url.href
-        })
-      }
-    } catch {
-      // Skip malformed playlist rows rather than making them unplayable cards.
-    }
-    pending = null
-  }
-
-  const unique = new Map()
-  for (const channel of parsed) {
-    if (!unique.has(channel.id)) unique.set(channel.id, channel)
-  }
-  return [...unique.values()].sort((a, b) => a.title.localeCompare(b.title))
-}
-
-function safeImageUrl(value) {
+function safeHttpsUrl(value) {
   if (!value) return ''
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' ? url.href : ''
+    return url.protocol === 'https:' && url.hostname ? url.href : ''
   } catch {
     return ''
   }
@@ -117,20 +64,26 @@ function channelName(channel) {
   return channel.title.replace(/\s*\(\d{3,4}p\)\s*$/i, '')
 }
 
+function normalizeChannelName(value) {
+  return value.normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+}
+
 function channelQuality(channel) {
-  if (channel.officialUrl) return 'Official provider'
-  return channel.title.match(/\((\d{3,4}p)\)\s*$/i)?.[1] || 'Live stream'
+  return channel.format || channel.title.match(/\((\d{3,4}p)\)\s*$/i)?.[1] || 'Live stream'
 }
 
 function createChannelCard(channel) {
-  const card = document.createElement('button')
-  card.type = 'button'
+  const card = document.createElement('article')
   card.className = `channel-card${selectedChannelId === channel.id ? ' selected' : ''}`
-  card.setAttribute('aria-label', channel.officialUrl
-    ? `Open ${channelName(channel)} on SonyLIV`
-    : `Play ${channelName(channel)}`)
-  card.setAttribute('aria-pressed', String(selectedChannelId === channel.id))
-  card.addEventListener('click', () => playChannel(channel))
+  const playButton = document.createElement('button')
+  playButton.type = 'button'
+  playButton.className = 'channel-card-play'
+  playButton.setAttribute('aria-label', `Play ${channelName(channel)}`)
+  playButton.setAttribute('aria-pressed', String(selectedChannelId === channel.id))
+  playButton.addEventListener('click', () => playChannel(channel))
 
   const main = document.createElement('span')
   main.className = 'channel-card-main'
@@ -158,12 +111,53 @@ function createChannelCard(channel) {
 
   const watch = document.createElement('span')
   watch.className = 'channel-watch'
-  watch.textContent = selectedChannelId === channel.id
-    ? 'Selected'
-    : channel.officialUrl ? 'SonyLIV ↗' : 'Watch →'
+  watch.textContent = selectedChannelId === channel.id ? 'Selected' : 'Watch →'
 
   bottom.append(category, watch)
-  card.append(main, bottom)
+  playButton.append(main, bottom)
+  card.append(playButton)
+
+  if (channel.guide) {
+    const now = Math.floor(Date.now() / 1000)
+    const schedule = channel.guide.programmes
+    const currentIndex = schedule.findIndex(programme => programme.start <= now && now < programme.stop)
+    const current = currentIndex >= 0 ? schedule[currentIndex] : null
+    const next = currentIndex >= 0
+      ? schedule[currentIndex + 1]
+      : schedule.find(programme => programme.start > now)
+    const preview = document.createElement('div')
+    preview.className = 'channel-guide-preview'
+
+    if (current || next) {
+      const currentLine = document.createElement('span')
+      currentLine.className = 'channel-guide-current'
+      currentLine.textContent = current
+        ? `NOW · ${guideTimeFormatter.format(new Date(current.start * 1000))} · ${current.title}`
+        : `UP NEXT · ${guideTimeFormatter.format(new Date(next.start * 1000))} · ${next.title}`
+      preview.append(currentLine)
+
+      if (current && next) {
+        const nextLine = document.createElement('span')
+        nextLine.className = 'channel-guide-next'
+        nextLine.textContent = `Next ${guideTimeFormatter.format(new Date(next.start * 1000))} · ${next.title}`
+        preview.append(nextLine)
+      }
+    } else {
+      const unavailable = document.createElement('span')
+      unavailable.className = 'channel-guide-next'
+      unavailable.textContent = 'No current or upcoming listing'
+      preview.append(unavailable)
+    }
+
+    const guideUrl = new URL('../tv-guide/', window.location.href)
+    guideUrl.searchParams.set('channel', channel.guide.id)
+    const guideLink = document.createElement('a')
+    guideLink.className = 'channel-guide-link'
+    guideLink.href = guideUrl.href
+    guideLink.textContent = 'Full TV Guide →'
+    guideLink.setAttribute('aria-label', `Full TV Guide for ${channelName(channel)}`)
+    card.append(preview, guideLink)
+  }
   return card
 }
 
@@ -222,23 +216,6 @@ function releasePlayer() {
 function playChannel(channel) {
   releasePlayer()
   selectedChannelId = channel.id
-  if (channel.officialUrl) {
-    placeholder.hidden = false
-    video.hidden = true
-    videoError.hidden = true
-    placeholder.querySelector('strong').textContent = `Watch ${channelName(channel)} on SonyLIV`
-    placeholder.querySelector('span:last-child').textContent = 'The official provider may require sign-in.'
-    document.querySelector('#selected-category').textContent = channel.category
-    document.querySelector('#selected-title').textContent = channelName(channel)
-    updateSelectedLogo(channel)
-    openSource.href = channel.officialUrl
-    document.querySelector('#source-label').textContent = 'Open SonyLIV'
-    setPlayerMessage('Continue on the official provider')
-    renderChannels()
-    document.querySelector('#watch').scrollIntoView({ behavior: 'smooth', block: 'start' })
-    return
-  }
-
   placeholder.hidden = true
   videoError.hidden = true
   video.hidden = false
@@ -262,7 +239,10 @@ function playChannel(channel) {
     })
     hlsPlayer.on(window.Hls.Events.ERROR, (_event, data) => {
       if (data.fatal) {
-        showPlaybackError('This stream could not be played here. It may be offline, restricted, or incompatible.')
+        const message = data.details === 'bufferAddCodecError'
+          ? 'This stream uses a codec this browser cannot decode. Try opening the stream in a compatible player.'
+          : 'This stream could not be played here. It may be offline, restricted, or incompatible.'
+        showPlaybackError(message)
       }
     })
     return
@@ -287,6 +267,7 @@ function populateCategories() {
     totals.set(channel.category, (totals.get(channel.category) || 0) + 1)
   }
 
+  categoryFilter.replaceChildren(new Option('All categories', 'all'))
   for (const [category] of [...totals].sort((a, b) => a[0].localeCompare(b[0]))) {
     const option = document.createElement('option')
     option.value = category
@@ -297,37 +278,91 @@ function populateCategories() {
   document.querySelector('#category-stat').textContent = formatNumber(totals.size)
 }
 
-async function loadIndiaPlaylist() {
+function parseCatalog(catalog) {
+  if (catalog?.country !== 'IN' || !Array.isArray(catalog.channels)) {
+    throw new Error('The channel catalog is not an India-only catalog.')
+  }
+
+  return catalog.channels
+    .filter((channel) => (
+      channel.country === 'IN'
+      && channel.id
+      && channel.title
+      && safeHttpsUrl(channel.url)
+    ))
+    .map((channel) => ({
+      id: channel.id,
+      title: channel.title,
+      country: 'IN',
+      category: channel.category || 'Other',
+      logo: safeHttpsUrl(channel.logo),
+      url: safeHttpsUrl(channel.url),
+      format: channel.format || ''
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title))
+}
+
+async function loadGuideData() {
+  guideChannelsByName.clear()
+  guideStatus.textContent = 'Loading TV schedules…'
+  try {
+    const response = await fetch(EPG_DATA_URL)
+    if (!response.ok) throw new Error(`TV guide request failed: ${response.status}`)
+    if (!response.body || typeof DecompressionStream === 'undefined') {
+      throw new Error('This browser cannot decompress the TV guide data.')
+    }
+    const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
+    const data = await new Response(stream).json()
+    if (!Array.isArray(data.channels)) throw new Error('The TV guide data has an invalid format.')
+
+    const ambiguousNames = new Set()
+    for (const guideChannel of data.channels) {
+      const key = normalizeChannelName(guideChannel.name)
+      if (!key) continue
+      if (guideChannelsByName.has(key)) {
+        guideChannelsByName.delete(key)
+        ambiguousNames.add(key)
+      } else if (!ambiguousNames.has(key)) {
+        guideChannelsByName.set(key, guideChannel)
+      }
+    }
+
+    let matched = 0
+    for (const channel of channels) {
+      const guide = guideChannelsByName.get(normalizeChannelName(channelName(channel)))
+      if (guide) {
+        channel.guide = guide
+        matched += 1
+      }
+    }
+    guideStatus.textContent = `TV Guide listings for ${formatNumber(matched)} of ${formatNumber(channels.length)} channels`
+    renderChannels()
+  } catch (error) {
+    guideStatus.textContent = 'TV Guide schedules unavailable'
+    console.error('Unable to load TV Guide schedules:', error)
+  }
+}
+
+async function loadIndiaCatalog() {
   loadError.hidden = true
   grid.hidden = true
   resultsCount.textContent = 'Loading Indian channels…'
 
   try {
-    const response = await fetch(INDIA_PLAYLIST_URL, { cache: 'no-cache' })
-    if (!response.ok) throw new Error(`India playlist request failed: ${response.status}`)
-
-    const playlistChannels = parsePlaylist(await response.text())
-    if (playlistChannels.length === 0) throw new Error('The India playlist contained no secure stream entries.')
-
-    channels = [
-      ...playlistChannels.filter((channel) => !/sony[\s-]*sab/i.test(channelName(channel))),
-      {
-        id: 'sony-sab-official',
-        title: 'Sony SAB',
-        category: 'Entertainment',
-        logo: '',
-        officialUrl: SONY_SAB_OFFICIAL_URL
-      }
-    ].sort((a, b) => a.title.localeCompare(b.title))
+    const response = await fetch(INDIA_CATALOG_URL, { cache: 'no-cache' })
+    if (!response.ok) throw new Error(`India catalog request failed: ${response.status}`)
+    channels = parseCatalog(await response.json())
+    if (channels.length === 0) throw new Error('The India catalog contains no playable channels.')
 
     document.querySelector('#channel-stat').textContent = formatNumber(channels.length)
     document.querySelector('#hero-channel-count').textContent = `${formatNumber(channels.length)} Indian channels to explore`
     populateCategories()
     renderChannels()
+    loadGuideData()
   } catch (error) {
-    resultsCount.textContent = 'India channels could not be loaded.'
+    resultsCount.textContent = 'Indian channels could not be loaded.'
     loadError.hidden = false
-    console.error('Unable to load the public India playlist:', error)
+    console.error('Unable to load the India catalog:', error)
   }
 }
 
@@ -337,7 +372,7 @@ video.addEventListener('playing', () => {
 })
 video.addEventListener('waiting', () => setPlayerMessage('Buffering stream…'))
 video.addEventListener('error', () => {
-  if (selectedChannelId) {
+  if (selectedChannelId && videoError.hidden) {
     showPlaybackError('The broadcaster stream is unavailable or cannot be played in this browser.')
   }
 })
@@ -350,7 +385,7 @@ document.querySelector('#reset-filters').addEventListener('click', () => {
   renderChannels()
   search.focus()
 })
-document.querySelector('#retry-load').addEventListener('click', loadIndiaPlaylist)
+document.querySelector('#retry-load').addEventListener('click', loadIndiaCatalog)
 
 document.addEventListener('keydown', (event) => {
   if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
@@ -378,4 +413,4 @@ mainNav.addEventListener('click', (event) => {
   }
 })
 
-loadIndiaPlaylist()
+loadIndiaCatalog()

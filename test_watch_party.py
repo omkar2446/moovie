@@ -27,6 +27,11 @@ class WatchPartyApiTests(unittest.TestCase):
             app_server._party_rooms.clear()
         self.room_id = "a" * 32
 
+    def test_content_security_policy_allows_hls_workers(self):
+        with urllib.request.urlopen(f"{self.base_url}/live-tv/") as response:
+            policy = response.headers.get("Content-Security-Policy", "")
+        self.assertIn("worker-src 'self' blob:", policy)
+
     def get_events(self, since=0):
         query = urllib.parse.urlencode({"room": self.room_id, "since": since})
         with urllib.request.urlopen(f"{self.base_url}/api/party/events?{query}") as response:
