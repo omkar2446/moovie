@@ -31,7 +31,10 @@ Playback uses HLS.js for HLS streams and native browser playback where
 available. Streams are requested directly from their listed hosts; the site
 does not proxy streams or bypass host restrictions. Streams may be offline,
 region-restricted, or unsupported by a browser. Check local laws and the
-broadcasters' viewing terms.
+broadcasters' viewing terms. Low bandwidth mode is enabled by default and
+limits adaptive HLS playback to 360p or lower when that rendition is available.
+Disable it to let HLS.js choose any quality. Fixed-quality and native-browser
+streams cannot be reduced by this setting.
 
 The app is adapted from Indian-IPTV-App-master and is distributed under the
 included MIT license. Channel data and stream links come from IPTV-org.

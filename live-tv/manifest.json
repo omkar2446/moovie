@@ -1,35 +1,9 @@
 {
-    "name": "SHRO Live TV",
-    "short_name": "SHRO Live",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#0b0b0f",
-    "theme_color": "#e50914",
-    "description": "Watch live Indian TV on SHRO.",
-    "orientation": "portrait-primary",
-    "prefer_related_applications": false,
-    "icons": [
-        {
-            "src": "../icons/shro-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "../icons/shro-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        },
-        {
-            "src": "../icons/shro-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "../icons/shro-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "maskable"
-        }
-    ]
+  "name": "Indian TV — IPTV",
+  "short_name": "Indian TV",
+  "description": "Browse and watch publicly listed Indian television streams.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0e0c",
+  "theme_color": "#0b0e0c"
 }
