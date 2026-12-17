@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0b0f">
+    <meta
+      name="description"
+      content="Watch live Indian TV on SHRO. Browse channels by name or category and play supported streams."
+    >
+    <meta name="apple-mobile-web-app-title" content="SHRO Live">
+    <meta name="application-name" content="SHRO">
+    <title>SHRO — Live TV</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="../icons/shro-192.png">
+    <link rel="apple-touch-icon" href="../icons/shro-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="./styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to SHRO">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SHRO<span class="brand-live">LIVE</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#watch">Watch live</a>
+        <a class="nav-link" href="#channels">Channels</a>
+        <a class="nav-link" href="#about">About</a>
+      </nav>
+      <a class="github-link" href="https://github.com/iptv-org/iptv" target="_blank" rel="noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 .9a11.1 11.1 0 0 0-3.5 21.64c.55.1.76-.24.76-.54v-2.1c-3.1.68-3.75-1.32-3.75-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.12.08 1.72 1.15 1.72 1.15 1 .1.63 2.73 4.65 2.82.1-.73.4-1.23.7-1.51-2.47-.28-5.06-1.24-5.06-5.52 0-1.22.44-2.22 1.16-3-.12-.29-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.12-1.45 3.06-1.15 3.06-1.15.6 1.54.23 2.67.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.6 5.23-5.08 5.51.4.35.74 1.03.74 2.07V22c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
+        </svg>
+        <span>Source</span>
+        <span class="github-star">↗</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="eyebrow"><span class="live-dot"></span> India, live and on air</div>
+          <h1>India on.<br><span>Your screen.</span></h1>
+          <p class="hero-copy">
+            Explore Indian news, music, entertainment, and more. Pick a channel
+            and try its publicly listed stream right here.
+          </p>
+          <a class="primary-button" href="#channels">
+            Find a channel
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+          </a>
+          <div class="hero-note">
+            <span class="mini-flag" aria-hidden="true">🇮🇳</span>
+            <span id="hero-channel-count">Loading India channels…</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="tv-shell">
+            <div class="tv-screen">
+              <div class="screen-sun"></div>
+              <div class="screen-hill hill-back"></div>
+              <div class="screen-hill hill-front"></div>
+              <div class="screen-shine"></div>
+              <span class="screen-live"><i></i> LIVE</span>
+            </div>
+            <div class="tv-controls"><span></span><span></span><span></span></div>
+            <div class="tv-foot foot-left"></div>
+            <div class="tv-foot foot-right"></div>
+          </div>
+          <div class="floating-card card-top">
+            <span class="floating-flag">🇮🇳</span>
+            <span><strong>From India</strong><small>One channel at a time</small></span>
+            <span class="tiny-wave">〰</span>
+          </div>
+          <div class="floating-card card-bottom">
+            <span class="floating-spark">✳</span>
+            <span><strong>Choose what’s on</strong><small>News · music · more</small></span>
+          </div>
+        </div>
+        <div class="hero-index" aria-hidden="true">01 <span>/</span> INDIA</div>
+      </section>
+
+      <section class="stats-bar" aria-label="Indian playlist statistics">
+        <div class="stats-intro">Indian TV, all in one place.</div>
+        <div class="stat"><strong id="channel-stat">—</strong><span>channels listed</span></div>
+        <div class="stat"><strong id="category-stat">—</strong><span>categories</span></div>
+        <div class="stat"><strong>Live</strong><span>play in your browser</span></div>
+        <span class="stats-note">From the public IPTV-org India playlist.</span>
+      </section>
+
+      <section class="watch-section section-wrap" id="watch">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow section-eyebrow">YOUR SCREEN, YOUR CHANNEL</div>
+            <h2>Now <span>playing.</span></h2>
+          </div>
+          <p class="section-description">
+            Select a public stream to load it here, or choose an official
+            provider link to continue on the broadcaster’s site.
+          </p>
+        </div>
+        <div class="player-layout">
+          <div class="player-card">
+            <div class="video-frame">
+              <video id="video-player" controls playsinline preload="none" aria-label="Selected Indian TV channel"></video>
+              <div class="video-placeholder" id="player-placeholder">
+                <div class="placeholder-icon">
+                  <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="4" y="7" width="32" height="23" rx="4"></rect>
+                    <path d="M14 36h12m-6-6v6m-3-16 8-4v9l-8-4z"></path>
+                  </svg>
+                </div>
+                <strong>Choose a channel to begin</strong>
+                <span>Your selected stream will appear here.</span>
+              </div>
+              <div class="video-error" id="video-error" role="status" hidden></div>
+            </div>
+            <div class="player-details">
+              <div class="selected-channel">
+                <span class="selected-logo-wrap" id="selected-logo-wrap">
+                  <span class="selected-logo-fallback">IN</span>
+                </span>
+                <div class="selected-copy">
+                  <span class="selected-category" id="selected-category">READY WHEN YOU ARE</span>
+                  <h3 id="selected-title">No channel selected</h3>
+                  <span id="player-status" role="status" aria-live="polite">Choose a channel from the list.</span>
+                </div>
+              </div>
+              <a class="source-link" id="open-source" href="https://iptv-org.github.io/iptv/countries/in.m3u" target="_blank" rel="noreferrer">
+                <span id="source-label">India playlist</span> <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+          <aside class="player-aside">
+            <div class="aside-live"><span></span> BROWSER PLAYER</div>
+            <h3>Pick something<br>good.</h3>
+            <p>Public playlist streams load here when supported. Official provider links open the broadcaster’s site; playback may require sign-in.</p>
+            <div class="aside-rule"></div>
+            <div class="aside-source">
+              <span class="source-mark">↗</span>
+              <span><strong>Community curated</strong><small>Open the original playlist anytime.</small></span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="channels-section" id="channels">
+        <div class="section-wrap">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow section-eyebrow">THE INDIA CHANNEL GUIDE</div>
+              <h2>Find your <span>frequency.</span></h2>
+            </div>
+            <p class="section-description">
+              Search the guide or filter by category. Choose a channel card to
+              load its stream in the player above.
+            </p>
+          </div>
+          <div class="channel-tools">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg>
+              <input id="channel-search" type="search" placeholder="Search Indian channels…" autocomplete="off">
+              <kbd>/</kbd>
+            </label>
+            <label class="select-box">
+              <span class="visually-hidden">Filter by category</span>
+              <select id="category-filter">
+                <option value="all">All categories</option>
+              </select>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </label>
+          </div>
+          <div class="results-line">
+            <span id="results-count">Loading Indian channels…</span>
+            <span class="results-tip"><span class="tip-dot"></span> Select a card to watch</span>
+          </div>
+          <div class="channel-grid" id="channel-grid" aria-live="polite"></div>
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-icon">⌕</span>
+            <h3>No channels found</h3>
+            <p>Try another search or choose a different category.</p>
+            <button type="button" id="reset-filters">Clear filters</button>
+          </div>
+          <div class="load-error" id="load-error" role="alert" hidden>
+            <strong>We couldn’t load the India playlist.</strong>
+            <span>Check your connection, then try again.</span>
+            <button type="button" id="retry-load">Try again</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section section-wrap" id="about">
+        <div class="about-copy">
+          <div class="eyebrow section-eyebrow">A QUICK NOTE</div>
+          <h2>Free to browse.<br><span>Stream responsibly.</span></h2>
+          <p>
+            Channels are community listed and hosted by their respective broadcasters.
+            Availability and viewing rights can vary. Please follow local laws and
+            broadcaster terms.
+          </p>
+        </div>
+        <div class="about-notes">
+          <p><strong>Playback may vary.</strong> Some streams may be offline, region-restricted, or unsupported by your browser.</p>
+          <p><strong>No workarounds.</strong> This site plays the original stream directly. It does not proxy streams or bypass access restrictions.</p>
+          <p><strong>For rights holders.</strong> Stream information comes from the <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noreferrer">IPTV-org project</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="../index.html" aria-label="Back to SHRO">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SHRO<span class="brand-live">LIVE</span></span>
+      </a>
+      <span class="footer-copy">An independent browser for the public India playlist.</span>
+      <div class="footer-links">
+        <a href="https://iptv-org.github.io/iptv/countries/in.m3u" target="_blank" rel="noreferrer">India playlist</a>
+        <a href="https://github.com/iptv-org/iptv/blob/master/README.md" target="_blank" rel="noreferrer">About IPTV-org</a>
+      </div>
+    </footer>
+  </body>
+</html>
