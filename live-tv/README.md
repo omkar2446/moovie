@@ -6,20 +6,27 @@ non-adult Indian channels with a matching secure stream URL from
 `iptv-master/database-master/data`. Channels without a listed stream are
 omitted because the database does not provide playable URLs for them.
 
-Regenerate the bundled catalog from the repository root with:
+The page loads this bundled catalog first, avoiding a dependency on a remote
+playlist request to display channels. If the local catalog cannot be loaded,
+it falls back to the public India playlist. Regenerate the bundled catalog
+from the repository root with:
 
 ```powershell
 python live-tv\build_india_catalog.py
 ```
 
 The generated `live-tv/india-channels.json` is fetched locally by the page, so
-the app does not depend on cross-origin playlist access to load its guide.
+normal channel browsing does not depend on cross-origin playlist access.
 
-Live TV also loads the compressed local EPG data from `tv-guide/guide-data.json.gz`.
-Current and next programmes, plus a channel-specific TV Guide link, are shown
-only when an exact normalized channel-name match is available. The TV Guide link
-opens the full schedule filtered to that channel. Regenerate the EPG data with
-`python tv-guide\build_epg_data.py`.
+Live TV loads the compressed local EPG data from `tv-guide/guide-data.json.gz`
+and joins schedules to playable channels by normalized channel name (the two
+source catalogs use different IDs). The integrated 30-minute grid supports
+date selection, time-window navigation, channel/programme search, favorites,
+recent channels, programme details, and local reminders. Current/next details
+are shown when the EPG contains a listing for the selected channel. If the
+latest bundled schedule is older than today, the guide labels it as out of date
+and opens on its latest available date instead of presenting it as live.
+Regenerate the EPG data with `python tv-guide\build_epg_data.py`.
 
 ## Run locally
 
@@ -28,8 +35,11 @@ From the project root, run `python server.py` and open
 load it when opened directly as a `file://` URL.
 
 Playback uses HLS.js for HLS streams and native browser playback where
-available. Streams are requested directly from their listed hosts; the site
-does not proxy streams or bypass host restrictions. Streams may be offline,
+available. HTTP streams use the same-origin `/api/media-proxy` route so browser
+CSP and mixed-content rules do not block playback; HTTPS streams continue to
+load directly. The proxy does not bypass host access restrictions. HTTP stream
+playback therefore requires the project server (`python server.py`) or another
+host that implements the same API route. Streams may be offline,
 region-restricted, or unsupported by a browser. Check local laws and the
 broadcasters' viewing terms. Low bandwidth mode is enabled by default and
 limits adaptive HLS playback to 360p or lower when that rendition is available.

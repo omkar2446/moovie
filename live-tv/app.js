@@ -33,6 +33,45 @@
     status: $("player-status"),
     sourceLink: $("open-source"),
     sourceLabel: $("source-label"),
+    banner: $("channel-banner"),
+    bannerNumber: $("banner-number"),
+    bannerLogo: $("banner-logo"),
+    bannerName: $("banner-name"),
+    bannerProgramme: $("banner-programme"),
+    bannerTime: $("banner-time"),
+    nowNext: $("now-next-bar"),
+    nowProgramme: $("now-programme"),
+    nowProgrammeTime: $("now-programme-time"),
+    nowProgress: $("now-progress-fill"),
+    nextProgramme: $("next-programme"),
+    nextProgrammeTime: $("next-programme-time"),
+    clock: $("live-clock"),
+    date: $("live-date"),
+    guideSearch: $("guide-search"),
+    guideTabs: $("epg-category-tabs"),
+    guideResults: $("epg-results"),
+    guideCoverage: $("epg-coverage"),
+    guideDate: $("guide-date"),
+    guideEarlier: $("guide-earlier"),
+    guideLater: $("guide-later"),
+    guideError: $("epg-error"),
+    guideViewport: $("epg-viewport"),
+    guideContent: $("epg-content"),
+    guideTimeRow: $("epg-time-row"),
+    guideRows: $("epg-rows"),
+    favoritesSection: $("favorites-section"),
+    favoritesRow: $("favorites-row"),
+    recentSection: $("recent-section"),
+    recentRow: $("recent-row"),
+    programModal: $("program-modal"),
+    programModalChannel: $("program-modal-channel"),
+    programModalTitle: $("program-modal-title"),
+    programModalTime: $("program-modal-time"),
+    programModalDescription: $("program-modal-description"),
+    reminderButton: $("reminder-button"),
+    reminderStatus: $("reminder-status"),
+    miniGuide: $("mini-guide"),
+    toast: $("app-toast"),
     search: $("channel-search"),
     select: $("category-filter"),
     chips: $("chip-row"),
@@ -58,6 +97,25 @@
     hls: null,
     netRetries: 0,
     mediaRecovered: false,
+    recoveryTimer: 0,
+    bannerTimer: 0,
+    miniGuideTimer: 0,
+    guideWasPositioned: false,
+    epgByChannel: new Map(),
+    epgChannels: [],
+    epgCoverageEnd: 0,
+    guideDates: [],
+    guideSelectedDate: "",
+    guideWindowStart: 0,
+    epgLoaded: false,
+    guideStart: 0,
+    guideEnd: 0,
+    guideFocusedIndex: 0,
+    favorites: new Set(readLocalArray("shro-tv-favorites").filter((id) => typeof id === "string")),
+    recentIds: readLocalArray("shro-tv-recent").filter((id) => typeof id === "string"),
+    reminders: readLocalArray("shro-tv-reminders"),
+    reminderTimers: new Map(),
+    selectedProgram: null,
   };
 
   /* ------------------------------------------------------------------
@@ -91,25 +149,62 @@
     return out;
   }
 
+  function makeChannelRecord(channel, index) {
+    return {
+      id: channel.id || `playlist-${index + 1}`,
+      number: index + 1,
+      index,
+      name: channel.title || channel.name || "Unknown Channel",
+      logo: channel.logo || "",
+      category: channel.category || "General",
+      streamUrl: channel.url || channel.stream || "",
+    };
+  }
+
+  async function setChannelCatalog(channels) {
+    state.channels = channels;
+    setupFilters();
+    applyFilters();
+    await loadGuideData();
+    applyFilters();
+    renderRecent();
+    renderFavorites();
+    if (state.current) {
+      renderChannelGuide(state.current);
+      updateNowNext();
+    } else {
+      restoreLastChannel();
+    }
+  }
+
   async function loadPlaylist() {
     els.loadError.hidden = true;
     els.empty.hidden = true;
     els.results.textContent = "Loading Indian channels…";
     els.grid.innerHTML = Array.from({ length: 12 }, () => '<div class="skeleton"></div>').join("");
     try {
-      const res = await fetch(PLAYLIST_URL, { cache: "no-cache" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const channels = parseM3U(await res.text());
-      if (!channels.length) throw new Error("Empty playlist");
-      state.channels = channels;
-      setupFilters();
-      applyFilters();
+      const localRes = await fetch("./india-channels.json", { cache: "no-cache" });
+      if (!localRes.ok) throw new Error("HTTP " + localRes.status);
+      const localData = await localRes.json();
+      const rawList = Array.isArray(localData) ? localData : (localData.channels || []);
+      const channels = rawList.map(makeChannelRecord).filter((c) => c.streamUrl);
+      if (!channels.length) throw new Error("Empty local catalog");
+      await setChannelCatalog(channels);
     } catch (err) {
-      console.error(err);
-      els.grid.innerHTML = "";
-      els.results.textContent = "Couldn’t load channels";
-      els.heroCount.textContent = "India playlist unavailable";
-      els.loadError.hidden = false;
+      console.warn("Local India catalog failed, trying remote playlist:", err);
+      try {
+        const res = await fetch(PLAYLIST_URL, { cache: "no-cache" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const channels = parseM3U(await res.text()).map(makeChannelRecord).filter((c) => c.streamUrl);
+        if (!channels.length) throw new Error("Empty playlist");
+        await setChannelCatalog(channels);
+      } catch (remoteErr) {
+        console.error("Could not load either India channel source:", { local: err, remote: remoteErr });
+        els.grid.innerHTML = "";
+        els.results.textContent = "Couldn’t load channels";
+        els.heroCount.textContent = "India playlist unavailable";
+        els.loadError.hidden = false;
+      }
     }
   }
 
@@ -135,8 +230,10 @@
   function applyFilters() {
     const q = state.query.trim().toLowerCase();
     state.filtered = state.channels.filter((c) =>
-      (state.category === "all" || c.category === state.category) &&
-      (!q || c.name.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)));
+      matchesCategory(c, state.category) &&
+      (!q || c.name.toLowerCase().includes(q) || c.category.toLowerCase().includes(q) ||
+        (state.epgByChannel.get(c.id) || []).some((p) =>
+          `${p.title} ${p.description} ${p.category}`.toLowerCase().includes(q))));
     state.shown = 0;
     els.grid.innerHTML = "";
     renderMore();
@@ -145,9 +242,31 @@
     els.results.textContent = n === 1 ? "1 channel" : n.toLocaleString("en-IN") + " channels";
     els.empty.hidden = n !== 0;
 
-    els.select.value = state.category;
+    els.select.value = [...els.select.options].some((option) => option.value === state.category)
+      ? state.category
+      : "all";
     els.chips.querySelectorAll(".chip").forEach((chip) =>
       chip.classList.toggle("active", chip.dataset.cat === state.category));
+    els.guideTabs.querySelectorAll(".epg-tab").forEach((tab) => {
+      const active = tab.dataset.category === state.category;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    renderGuide();
+  }
+
+  function matchesCategory(channel, category) {
+    if (!category || category === "all") return true;
+    if (channel.category === category) return true;
+    const value = category.toLowerCase();
+    const source = channel.category.toLowerCase();
+    return value === "news" ? source.includes("news")
+      : value === "movies" ? source.includes("movie") || source.includes("film")
+        : value === "sports" ? source.includes("sport")
+          : value === "kids" ? source.includes("kid") || source.includes("children")
+            : value === "music" ? source.includes("music")
+              : value === "entertainment" ? source.includes("entertainment")
+                : false;
   }
 
   function renderMore() {
@@ -186,7 +305,7 @@
   function showError(message) {
     els.buffering.hidden = true;
     els.error.hidden = false;
-    els.error.innerHTML = "<strong>This stream can’t play right now</strong><span></span>";
+    els.error.innerHTML = "<strong>Channel unavailable — try another</strong><span></span>";
     els.error.querySelector("span").textContent = message;
     setStatus("Unavailable — try another channel.");
   }
@@ -195,19 +314,16 @@
     if (state.hls) { state.hls.destroy(); state.hls = null; }
   }
 
-  function selectChannel(channel) {
+  function selectChannel(channel, options = {}) {
     state.current = channel;
     state.netRetries = 0;
     state.mediaRecovered = false;
-
-    els.grid.querySelectorAll(".channel-card.active").forEach((n) => n.classList.remove("active"));
-    const card = els.grid.querySelector(`[data-index="${channel.index}"]`);
-    if (card) card.classList.add("active");
+    clearTimeout(state.recoveryTimer);
 
     els.selTitle.textContent = channel.name;
     els.topTitle.textContent = channel.name;
     els.selCategory.textContent = channel.category.toUpperCase();
-    els.sourceLink.href = channel.url;
+    els.sourceLink.href = channel.streamUrl;
     els.sourceLabel.textContent = "Stream link";
     els.logoWrap.innerHTML = channel.logo
       ? `<img src="${escapeAttr(channel.logo)}" alt="" referrerpolicy="no-referrer">`
@@ -215,13 +331,479 @@
     const img = els.logoWrap.querySelector("img");
     if (img) img.onerror = () => { els.logoWrap.innerHTML = `<span class="selected-logo-fallback">${escapeHtml(initials(channel.name))}</span>`; };
 
-    // bring the player into view (only if needed)
-    const rect = els.frame.getBoundingClientRect();
-    if (rect.top < 70 || rect.bottom > window.innerHeight) {
-      els.frame.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    if (!options.restore) {
+      state.recentIds = [channel.id, ...state.recentIds.filter((id) => id !== channel.id)].slice(0, 10);
+      writeLocalJSON("shro-tv-recent", state.recentIds);
+    }
+    writeLocalValue("shro-tv-last-channel", channel.id);
+
+    const card = els.grid.querySelector(`[data-index="${channel.index}"]`);
+    els.grid.querySelectorAll(".channel-card.active").forEach((n) => n.classList.remove("active"));
+    if (card) card.classList.add("active");
+
+    if (options.scroll !== false) {
+      const rect = els.frame.getBoundingClientRect();
+      if (rect.top < 70 || rect.bottom > window.innerHeight) {
+        els.frame.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      }
     }
 
     play(channel);
+    showChannelBanner(channel);
+    renderChannelGuide(channel);
+    updateNowNext();
+    renderRecent();
+    renderGuide();
+  }
+
+  const guideTimeZone = "Asia/Kolkata";
+  const guideTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: guideTimeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const guideDateFormatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: guideTimeZone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  const guideDatePartsFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: guideTimeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const GUIDE_SLOT_SECONDS = 30 * 60;
+  const GUIDE_SLOT_WIDTH = 128;
+  const GUIDE_SLOT_COUNT = 16;
+  const GUIDE_WINDOW_SECONDS = GUIDE_SLOT_SECONDS * GUIDE_SLOT_COUNT;
+  const GUIDE_WINDOW_STEP = GUIDE_WINDOW_SECONDS;
+
+  function normalizeChannelName(name) {
+    return String(name || "").toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  async function loadGuideChannels() {
+    const response = await fetch("../tv-guide/guide-data.json.gz", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Guide data request failed (${response.status}).`);
+    if (!response.body || typeof DecompressionStream === "undefined") {
+      throw new Error("This browser cannot decompress the local guide data.");
+    }
+    const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+    const data = await new Response(stream).json();
+    if (!Array.isArray(data.channels) || !data.channels.length) {
+      throw new Error("The local guide data contains no channels.");
+    }
+    return data.channels;
+  }
+
+  async function loadGuideData() {
+    els.guideError.hidden = true;
+    try {
+      state.epgChannels = await loadGuideChannels();
+      const channelsByName = new Map();
+      state.epgChannels.forEach((channel) => {
+        const key = normalizeChannelName(channel.name);
+        if (key && !channelsByName.has(key)) channelsByName.set(key, channel);
+      });
+
+      state.epgByChannel = new Map();
+      state.channels.forEach((channel) => {
+        const guideChannel = channelsByName.get(normalizeChannelName(channel.name));
+        if (guideChannel) {
+          state.epgByChannel.set(channel.id, guideChannel.programmes || []);
+          channel.guideId = guideChannel.id;
+        }
+      });
+      state.epgCoverageEnd = state.epgChannels.reduce((latest, channel) =>
+        Math.max(latest, ...(channel.programmes || []).map((programme) => programme.stop)), 0);
+      state.guideDates = [...new Set(state.epgChannels.flatMap((channel) =>
+        (channel.programmes || []).map((programme) => guideDateKey(programme.start))))].sort();
+      const today = guideDateKey(Date.now() / 1000);
+      state.guideSelectedDate = state.guideDates.includes(today)
+        ? today
+        : state.guideDates[state.guideDates.length - 1] || "";
+      setDefaultGuideWindow();
+      state.guideWasPositioned = false;
+      els.guideDate.replaceChildren(...state.guideDates.map((date) => {
+        const option = document.createElement("option");
+        option.value = date;
+        option.textContent = formatGuideDate(Date.parse(`${date}T12:00:00+05:30`) / 1000);
+        return option;
+      }));
+      els.guideDate.value = state.guideSelectedDate;
+      els.guideDate.disabled = !state.guideDates.length;
+      state.epgLoaded = true;
+      updateGuideCoverage();
+      scheduleStoredReminders();
+    } catch (error) {
+      state.epgLoaded = false;
+      els.guideError.textContent = `TV schedules could not be loaded: ${error.message}`;
+      els.guideError.hidden = false;
+      els.guideCoverage.textContent = "Programme data unavailable.";
+      console.error("Could not load the local TV guide:", error);
+    }
+  }
+
+  function formatGuideTime(timestamp) {
+    return guideTimeFormatter.format(new Date(Number(timestamp) * 1000));
+  }
+
+  function formatGuideDate(timestamp) {
+    return guideDateFormatter.format(new Date(Number(timestamp) * 1000));
+  }
+
+  function secondsOfDay(timestamp) {
+    const [hour, minute] = formatGuideTime(timestamp).split(":").map(Number);
+    const second = new Date(Number(timestamp) * 1000).getSeconds();
+    return hour * 3600 + minute * 60 + second;
+  }
+
+  function setDefaultGuideWindow() {
+    state.guideWindowStart = Math.min(
+      24 * 60 * 60 - GUIDE_WINDOW_SECONDS,
+      Math.floor(secondsOfDay(Date.now() / 1000) / GUIDE_WINDOW_STEP) * GUIDE_WINDOW_STEP,
+    );
+  }
+
+  function guideDateKey(timestamp) {
+    const parts = guideDatePartsFormatter.formatToParts(new Date(Number(timestamp) * 1000));
+    const values = {};
+    parts.forEach((part) => {
+      if (part.type !== "literal") values[part.type] = part.value;
+    });
+    return `${values.year}-${values.month}-${values.day}`;
+  }
+
+  function updateGuideCoverage() {
+    if (!state.epgLoaded) {
+      els.guideCoverage.textContent = els.guideError.hidden
+        ? "Loading local programme data…"
+        : "Programme data unavailable.";
+      return;
+    }
+    if (!state.epgCoverageEnd) {
+      els.guideCoverage.textContent = "No dated listings available.";
+      return;
+    }
+    const endDate = guideDateKey(state.epgCoverageEnd);
+    const today = guideDateKey(Date.now() / 1000);
+    const selectedDate = state.guideSelectedDate || today;
+    els.guideCoverage.textContent = endDate < today
+      ? `Showing ${formatGuideDate(Date.parse(`${selectedDate}T12:00:00+05:30`) / 1000)} · latest listings ${formatGuideDate(state.epgCoverageEnd)} · today’s schedule is not available`
+      : `Showing ${formatGuideDate(Date.parse(`${selectedDate}T12:00:00+05:30`) / 1000)} · India Standard Time`;
+  }
+
+  function getCurrentAndNext(channel, now = Date.now() / 1000) {
+    const programmes = state.epgByChannel.get(channel.id) || [];
+    const current = programmes.find((programme) => programme.start <= now && now < programme.stop) || null;
+    const next = programmes.find((programme) => programme.start > now) || null;
+    return { current, next };
+  }
+
+  function showChannelBanner(channel) {
+    els.bannerNumber.textContent = String(channel.number).padStart(3, "0");
+    els.bannerLogo.innerHTML = channel.logo
+      ? `<img src="${escapeAttr(channel.logo)}" alt="">`
+      : `<span>${escapeHtml(initials(channel.name))}</span>`;
+    els.bannerName.textContent = channel.name;
+    updateNowNext();
+    els.banner.hidden = false;
+    els.banner.classList.add("is-visible");
+    clearTimeout(state.bannerTimer);
+    state.bannerTimer = setTimeout(() => els.banner.classList.remove("is-visible"), 6500);
+  }
+
+  function updateNowNext() {
+    if (!state.current) {
+      els.nowNext.hidden = true;
+      return;
+    }
+    els.nowNext.hidden = false;
+    const { current, next } = getCurrentAndNext(state.current);
+    if (!current) {
+      const message = state.epgLoaded ? "No current programme listing" : "Schedule unavailable";
+      els.nowProgramme.textContent = message;
+      els.nowProgrammeTime.textContent = "";
+      els.nowProgress.style.width = "0%";
+      els.bannerProgramme.textContent = message;
+      els.bannerTime.textContent = "";
+    } else {
+      const now = Date.now() / 1000;
+      const progress = Math.max(0, Math.min(100, ((now - current.start) / (current.stop - current.start)) * 100));
+      const remaining = Math.max(0, current.stop - now);
+      const remainingText = remaining >= 3600
+        ? `${Math.floor(remaining / 3600)}h ${Math.floor((remaining % 3600) / 60)}m left`
+        : `${Math.max(1, Math.ceil(remaining / 60))}m left`;
+      els.nowProgramme.textContent = current.title;
+      els.nowProgrammeTime.textContent = `${formatGuideTime(current.start)}–${formatGuideTime(current.stop)}`;
+      els.nowProgress.style.width = `${progress}%`;
+      els.bannerProgramme.textContent = current.title;
+      els.bannerTime.textContent = remainingText;
+    }
+
+    if (next) {
+      els.nextProgramme.textContent = next.title;
+      els.nextProgrammeTime.textContent = `${formatGuideTime(next.start)} · ${formatGuideTime(next.start)}–${formatGuideTime(next.stop)}`;
+    } else {
+      els.nextProgramme.textContent = state.epgLoaded ? "No upcoming listing" : "Schedule unavailable";
+      els.nextProgrammeTime.textContent = "";
+    }
+  }
+
+  function renderChannelGuide(channel) {
+    const panel = document.getElementById("channel-guide-panel");
+    const list = document.getElementById("channel-guide-list");
+    const title = document.getElementById("channel-guide-title");
+    const fullLink = document.getElementById("channel-guide-full");
+    if (!panel || !list || !title || !fullLink) return;
+
+    panel.hidden = false;
+    title.textContent = `${channel.name} Schedule`;
+    fullLink.href = channel.guideId
+      ? `../tv-guide/?channel=${encodeURIComponent(channel.guideId)}`
+      : "../tv-guide/";
+
+    const now = Date.now() / 1000;
+    const programmes = state.epgByChannel.get(channel.id) || [];
+    const upcoming = programmes.filter((programme) => programme.stop > now).slice(0, 8);
+    if (!upcoming.length) {
+      list.innerHTML = `<div class="channel-guide-empty">${state.epgLoaded ? "No current or upcoming programme listing is available." : "Schedule data is unavailable."}</div>`;
+      return;
+    }
+    list.innerHTML = upcoming.map((programme) => {
+      const isNow = programme.start <= now && now < programme.stop;
+      return `
+        <div class="channel-guide-item${isNow ? " is-now" : ""}">
+          <span class="channel-guide-time">${escapeHtml(`${formatGuideTime(programme.start)}–${formatGuideTime(programme.stop)}`)}</span>
+          <span class="channel-guide-prog">${escapeHtml(programme.title || "Programme")}</span>
+          ${isNow ? `<span class="channel-guide-badge">Now</span>` : `<span></span>`}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderGuide() {
+    if (!els.guideRows) return;
+    const now = Math.floor(Date.now() / 1000);
+    const selectedDate = state.guideSelectedDate || guideDateKey(now);
+    const dayStart = Date.parse(`${selectedDate}T00:00:00+05:30`) / 1000;
+    const start = dayStart + state.guideWindowStart;
+    const end = Math.min(dayStart + 24 * 60 * 60, start + GUIDE_WINDOW_SECONDS);
+    const isToday = selectedDate === guideDateKey(now);
+    const nowTime = isToday ? now : dayStart + secondsOfDay(now);
+    const nowVisible = nowTime >= start && nowTime < end;
+    const nowOffset = ((nowTime - start) / GUIDE_SLOT_SECONDS) * GUIDE_SLOT_WIDTH;
+    state.guideStart = start;
+    state.guideEnd = end;
+    els.guideContent.style.setProperty("--guide-slot-width", `${GUIDE_SLOT_WIDTH}px`);
+    els.guideContent.style.setProperty("--guide-label-width", "248px");
+    els.guideContent.style.setProperty("--guide-track-width", `${GUIDE_SLOT_WIDTH * GUIDE_SLOT_COUNT}px`);
+    els.guideEarlier.disabled = state.guideWindowStart <= 0;
+    els.guideLater.disabled = state.guideWindowStart >= 24 * 60 * 60 - GUIDE_WINDOW_SECONDS;
+    els.guideTimeRow.innerHTML = `
+      <div class="epg-corner"><strong>CHANNEL</strong><span>${escapeHtml(formatGuideDate(start))} · ${escapeHtml(formatGuideTime(start))}–${escapeHtml(formatGuideTime(end))}</span></div>
+      <div class="epg-time-slots">${Array.from({ length: GUIDE_SLOT_COUNT }, (_value, index) => {
+        const time = start + GUIDE_SLOT_SECONDS * index;
+        return `<div class="epg-time-slot">${escapeHtml(formatGuideTime(time))}</div>`;
+      }).join("")}</div>`;
+    const channel = state.current;
+    els.guideRows.innerHTML = channel
+      ? renderGuideRow(channel, now, start, end, nowOffset, nowVisible, isToday)
+      : "";
+    els.guideResults.textContent = channel
+      ? `Showing schedule for ${channel.name}`
+      : "Choose a channel to view its schedule.";
+    updateGuideCoverage();
+    updateNowNext();
+
+    if (!state.guideWasPositioned && els.guideViewport.clientWidth) {
+      els.guideViewport.scrollLeft = Math.max(0, 248 + nowOffset - els.guideViewport.clientWidth * 0.3);
+      state.guideWasPositioned = true;
+    }
+  }
+
+  function renderGuideRow(channel, now, start, end, nowOffset, nowVisible, isToday) {
+    const programmes = state.epgByChannel.get(channel.id) || [];
+    const visible = programmes.filter((programme) =>
+      guideDateKey(programme.start) === state.guideSelectedDate &&
+      programme.start < end && programme.stop > start);
+    const active = state.current && state.current.id === channel.id;
+    const logo = channel.logo
+      ? `<img src="${escapeAttr(channel.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+      : `<span>${escapeHtml(initials(channel.name))}</span>`;
+    const trackContent = visible.map((programme) => {
+      const left = Math.max(0, ((Math.max(programme.start, start) - start) / GUIDE_SLOT_SECONDS) * GUIDE_SLOT_WIDTH);
+      const right = Math.min(GUIDE_SLOT_WIDTH * GUIDE_SLOT_COUNT, ((Math.min(programme.stop, end) - start) / GUIDE_SLOT_SECONDS) * GUIDE_SLOT_WIDTH);
+      const width = Math.max(42, right - left);
+      const isNow = isToday && programme.start <= now && now < programme.stop;
+      const progress = isNow ? ((now - programme.start) / (programme.stop - programme.start)) * 100 : 0;
+      const label = `${programme.title}, ${formatGuideTime(programme.start)} to ${formatGuideTime(programme.stop)}`;
+      return `<button type="button" class="epg-program${isNow ? " is-now" : ""}" style="left:${left}px;width:${width}px;--program-progress:${progress}%" data-channel-index="${channel.index}" data-program-start="${programme.start}" aria-label="${escapeAttr(label)}">
+        <span class="epg-program-title">${escapeHtml(programme.title)}</span>
+        <span class="epg-program-time">${escapeHtml(formatGuideTime(programme.start))}–${escapeHtml(formatGuideTime(programme.stop))}</span>
+        ${isNow ? `<span class="epg-program-progress"></span>` : ""}
+      </button>`;
+    }).join("");
+    const emptyTrack = visible.length
+      ? ""
+      : `<span class="epg-no-listing">${programmes.length ? "No listing for this time" : "No EPG data for this channel"}</span>`;
+    return `<div class="epg-row${active ? " is-active" : ""}" data-row-channel-index="${channel.index}">
+      <div class="epg-channel-cell">
+        <button type="button" class="epg-channel-select" data-channel-index="${channel.index}" aria-label="Watch channel ${channel.number}, ${escapeAttr(channel.name)}">
+          <span class="epg-channel-number">${String(channel.number).padStart(3, "0")}</span>
+          <span class="epg-channel-logo">${logo}</span>
+          <span class="epg-channel-name">${escapeHtml(channel.name)}</span>
+        </button>
+        <button type="button" class="epg-favorite${state.favorites.has(channel.id) ? " is-favorite" : ""}" data-favorite-index="${channel.index}" aria-label="${state.favorites.has(channel.id) ? "Remove from" : "Add to"} favorites" aria-pressed="${state.favorites.has(channel.id)}">${state.favorites.has(channel.id) ? "★" : "☆"}</button>
+      </div>
+      <div class="epg-track">${trackContent}${emptyTrack}${nowVisible ? `<span class="epg-now-line" data-label="${isToday ? "NOW" : "TIME"}" style="left:${nowOffset}px" aria-hidden="true"></span>` : ""}</div>
+    </div>`;
+  }
+
+  function renderRecent() {
+    const channels = state.recentIds
+      .map((id) => state.channels.find((channel) => channel.id === id))
+      .filter(Boolean);
+    els.recentSection.hidden = channels.length === 0;
+    els.recentRow.innerHTML = channels.map((channel) => `<button type="button" class="recent-channel${state.current && channel.id === state.current.id ? " is-active" : ""}" data-index="${channel.index}">
+      <span class="recent-logo">${channel.logo ? `<img src="${escapeAttr(channel.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : escapeHtml(initials(channel.name))}</span>
+      <span><strong>${escapeHtml(channel.name)}</strong><small>${escapeHtml(channel.category)}</small></span>
+    </button>`).join("");
+  }
+
+  function renderFavorites() {
+    const channels = state.channels.filter((channel) => state.favorites.has(channel.id));
+    els.favoritesSection.hidden = channels.length === 0;
+    els.favoritesRow.innerHTML = channels.map((channel) => `<button type="button" class="recent-channel" data-index="${channel.index}">
+      <span class="recent-logo">${channel.logo ? `<img src="${escapeAttr(channel.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : escapeHtml(initials(channel.name))}</span>
+      <span><strong>${escapeHtml(channel.name)}</strong><small>${escapeHtml(channel.category)}</small></span>
+    </button>`).join("");
+  }
+
+  function toggleFavorite(channel) {
+    if (state.favorites.has(channel.id)) state.favorites.delete(channel.id);
+    else state.favorites.add(channel.id);
+    writeLocalJSON("shro-tv-favorites", [...state.favorites]);
+    renderGuide();
+    renderFavorites();
+  }
+
+  function restoreLastChannel() {
+    const lastId = readLocalValue("shro-tv-last-channel");
+    const channel = state.channels.find((item) => item.id === lastId);
+    if (channel) selectChannel(channel, { scroll: false, restore: true });
+  }
+
+  function openProgramDetails(channel, programme) {
+    const now = Date.now() / 1000;
+    if (programme.start <= now && now < programme.stop) {
+      selectChannel(channel, { scroll: false });
+      return;
+    }
+    state.selectedProgram = { channel, programme };
+    els.programModalChannel.textContent = `${String(channel.number).padStart(3, "0")} · ${channel.name}`;
+    els.programModalTitle.textContent = programme.title || "Programme";
+    els.programModalTime.textContent = `${formatGuideDate(programme.start)} · ${formatGuideTime(programme.start)}–${formatGuideTime(programme.stop)} IST`;
+    els.programModalDescription.textContent = programme.description || "No programme description is available.";
+    const alreadySet = state.reminders.some((reminder) =>
+      reminder.channelId === channel.id && reminder.programStart === programme.start);
+    els.reminderButton.disabled = programme.start <= now;
+    els.reminderButton.textContent = alreadySet ? "Reminder set" : "Remind me";
+    els.reminderStatus.textContent = alreadySet ? "Saved. Keep this page open for the alert." : "";
+    els.programModal.hidden = false;
+    document.body.classList.add("modal-open");
+    els.reminderButton.focus();
+  }
+
+  function closeProgramDetails() {
+    els.programModal.hidden = true;
+    document.body.classList.remove("modal-open");
+    state.selectedProgram = null;
+  }
+
+  async function setProgramReminder() {
+    if (!state.selectedProgram) return;
+    const { channel, programme } = state.selectedProgram;
+    const key = `${channel.id}:${programme.start}`;
+    const existing = state.reminders.findIndex((reminder) =>
+      reminder.channelId === channel.id && reminder.programStart === programme.start);
+    if (existing >= 0) {
+      state.reminders.splice(existing, 1);
+      clearTimeout(state.reminderTimers.get(key));
+      state.reminderTimers.delete(key);
+      els.reminderButton.textContent = "Remind me";
+      els.reminderStatus.textContent = "Reminder removed.";
+    } else {
+      state.reminders.push({
+        channelId: channel.id,
+        channelName: channel.name,
+        programTitle: programme.title,
+        programStart: programme.start,
+      });
+      writeLocalJSON("shro-tv-reminders", state.reminders);
+      els.reminderButton.textContent = "Reminder set";
+      els.reminderStatus.textContent = "Saved. Keep this page open for the alert.";
+      if ("Notification" in window && Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch (error) {
+          console.warn("Notification permission was not granted:", error);
+        }
+      }
+      queueReminder(state.reminders[state.reminders.length - 1]);
+    }
+    writeLocalJSON("shro-tv-reminders", state.reminders);
+  }
+
+  function scheduleStoredReminders() {
+    state.reminders = state.reminders.filter((reminder) =>
+      reminder && typeof reminder.channelId === "string" &&
+      Number.isFinite(reminder.programStart) && reminder.programStart * 1000 > Date.now());
+    writeLocalJSON("shro-tv-reminders", state.reminders);
+    state.reminders.forEach(queueReminder);
+  }
+
+  function queueReminder(reminder) {
+    const key = `${reminder.channelId}:${reminder.programStart}`;
+    if (state.reminderTimers.has(key)) return;
+    const remaining = reminder.programStart * 1000 - Date.now();
+    if (remaining <= 0) {
+      fireReminder(reminder, key);
+      return;
+    }
+    state.reminderTimers.set(key, setTimeout(() => {
+      state.reminderTimers.delete(key);
+      if (reminder.programStart * 1000 - Date.now() > 0) queueReminder(reminder);
+      else fireReminder(reminder, key);
+    }, Math.min(remaining, 2147480000)));
+  }
+
+  function fireReminder(reminder, key) {
+    state.reminders = state.reminders.filter((item) =>
+      !(item.channelId === reminder.channelId && item.programStart === reminder.programStart));
+    writeLocalJSON("shro-tv-reminders", state.reminders);
+    showToast(`${reminder.programTitle} is starting on ${reminder.channelName}.`);
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification(`${reminder.programTitle} is starting`, {
+          body: reminder.channelName,
+          icon: state.channels.find((channel) => channel.id === reminder.channelId)?.logo || undefined,
+        });
+      } catch (error) {
+        console.warn("The programme reminder notification could not be shown:", error);
+      }
+    }
+    state.reminderTimers.delete(key);
+  }
+
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.hidden = false;
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => { els.toast.hidden = true; }, 3600);
   }
 
   function play(channel) {
@@ -232,28 +814,26 @@
     v.load();
     els.error.hidden = true;
 
-    if (!isPlayable(channel.url)) {
+    if (!isPlayable(channel.streamUrl)) {
       els.placeholder.hidden = false;
       els.frame.classList.remove("has-stream");
       els.bigPlay.hidden = true;
       setStatus("Official provider link — opens on the broadcaster’s site.");
-      window.open(channel.url, "_blank", "noopener,noreferrer");
+      window.open(channel.streamUrl, "_blank", "noopener,noreferrer");
       return;
     }
 
-    if (location.protocol === "https:" && channel.url.startsWith("http://")) {
-      els.placeholder.hidden = true;
-      els.frame.classList.add("has-stream");
-      showError("This stream uses an insecure (http) link, which browsers block on secure pages. Use the stream link to try it elsewhere.");
-      return;
-    }
+    const needsMediaProxy = /^http:\/\//i.test(channel.streamUrl);
+    const playbackUrl = needsMediaProxy
+      ? `/api/media-proxy?url=${encodeURIComponent(channel.streamUrl)}`
+      : channel.streamUrl;
 
     els.placeholder.hidden = true;
     els.frame.classList.add("has-stream");
     els.buffering.hidden = false;
-    setStatus("Connecting…");
+    setStatus(needsMediaProxy ? "Connecting via media proxy…" : "Connecting…");
 
-    const isHls = /m3u8/i.test(channel.url);
+    const isHls = /m3u8/i.test(playbackUrl);
     if (isHls && window.Hls && window.Hls.isSupported()) {
       const hls = new window.Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 30, backBufferLength: 30 });
       state.hls = hls;
@@ -272,10 +852,10 @@
           showError("The stream is offline, region-restricted, or blocked by the broadcaster.");
         }
       });
-      hls.loadSource(channel.url);
+      hls.loadSource(playbackUrl);
       hls.attachMedia(v);
     } else if (!isHls || v.canPlayType("application/vnd.apple.mpegurl")) {
-      v.src = channel.url;
+      v.src = playbackUrl;
       v.addEventListener("loadedmetadata", startPlayback, { once: true });
       v.load();
     } else {
@@ -318,7 +898,17 @@
   els.video.addEventListener("canplay", () => { els.buffering.hidden = true; });
   els.video.addEventListener("error", () => {
     if (state.current && !state.hls && els.video.getAttribute("src")) {
-      showError("The stream is offline, region-restricted, or in an unsupported format.");
+      if (state.netRetries < 2) {
+        state.netRetries++;
+        els.buffering.hidden = false;
+        setStatus(`Stream error — retrying (${state.netRetries}/2)…`);
+        clearTimeout(state.recoveryTimer);
+        state.recoveryTimer = setTimeout(() => {
+          if (state.current) play(state.current);
+        }, 1400);
+      } else {
+        showError("The stream is offline, region-restricted, or in an unsupported format.");
+      }
     }
   });
 
@@ -328,6 +918,12 @@
   els.btnPlay.addEventListener("click", togglePlay);
 
   /* Volume */
+  const savedVolume = readLocalJSON("shro-tv-volume", null);
+  if (savedVolume && Number.isFinite(savedVolume.value)) {
+    els.video.volume = Math.max(0, Math.min(1, savedVolume.value));
+    els.video.muted = Boolean(savedVolume.muted);
+  }
+
   function syncVolume() {
     const v = els.video;
     const level = v.muted ? 0 : v.volume;
@@ -335,6 +931,7 @@
     els.volume.style.setProperty("--vol", Math.round(level * 100) + "%");
     els.frame.classList.toggle("is-muted", v.muted || v.volume === 0);
     els.btnMute.setAttribute("aria-label", v.muted ? "Unmute" : "Mute");
+    writeLocalJSON("shro-tv-volume", { value: v.volume, muted: v.muted });
   }
   els.video.addEventListener("volumechange", syncVolume);
   els.btnMute.addEventListener("click", () => { els.video.muted = !els.video.muted; });
@@ -449,23 +1046,137 @@
   ["pointermove", "pointerdown", "touchstart", "keydown"].forEach((e) =>
     els.frame.addEventListener(e, poke, { passive: true }));
 
-  /* Keyboard shortcuts */
+  function changeChannel(delta) {
+    if (!state.channels.length) return;
+    const currentIndex = state.current ? state.current.index : 0;
+    const nextIndex = (currentIndex + delta + state.channels.length) % state.channels.length;
+    selectChannel(state.channels[nextIndex], { scroll: false });
+  }
+
+  function guideRowButtons(row, selector) {
+    return [...row.querySelectorAll(selector)].filter((button) => button.getClientRects().length > 0);
+  }
+
+  function moveGuideFocus(direction) {
+    const active = document.activeElement;
+    const currentRow = active.closest && active.closest(".epg-row");
+    if (!currentRow) return false;
+    const rows = [...els.guideRows.querySelectorAll(".epg-row")];
+    const rowIndex = rows.indexOf(currentRow);
+    if (direction === "up" || direction === "down") {
+      const target = rows[rowIndex + (direction === "up" ? -1 : 1)];
+      if (!target) return rows.length > 1;
+      const isProgram = active.classList.contains("epg-program");
+      const sourceButtons = guideRowButtons(currentRow, ".epg-program");
+      const targetButtons = guideRowButtons(target, ".epg-program");
+      if (isProgram && targetButtons.length) {
+        const sourceIndex = sourceButtons.indexOf(active);
+        targetButtons[Math.min(Math.max(sourceIndex, 0), targetButtons.length - 1)].focus();
+      } else {
+        target.querySelector(".epg-channel-select").focus();
+      }
+      return true;
+    }
+
+    if (direction === "left" || direction === "right") {
+      const buttons = guideRowButtons(currentRow, ".epg-program");
+      const index = buttons.indexOf(active);
+      if (index < 0) return true;
+      const target = buttons[index + (direction === "left" ? -1 : 1)];
+      if (target) target.focus();
+      return true;
+    }
+    return false;
+  }
+
+  function showMiniGuide() {
+    if (!state.current) return;
+    const { current, next } = getCurrentAndNext(state.current);
+    els.miniGuide.innerHTML = `<span class="mini-guide-channel">${String(state.current.number).padStart(3, "0")} · ${escapeHtml(state.current.name)}</span>
+      <strong>${escapeHtml(current ? current.title : "No current programme listing")}</strong>
+      <span>${next ? `NEXT · ${escapeHtml(formatGuideTime(next.start))} ${escapeHtml(next.title)}` : "Schedule information unavailable"}</span>`;
+    els.miniGuide.hidden = false;
+    clearTimeout(state.miniGuideTimer);
+    state.miniGuideTimer = setTimeout(() => { els.miniGuide.hidden = true; }, 4800);
+  }
+
+  let numberEntry = "";
+  let numberEntryTimer = 0;
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target;
-    const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
-    if (e.key === "/" && !typing) { e.preventDefault(); els.search.focus(); return; }
+    const target = e.target;
+    const typing = target && (
+      target.tagName === "INPUT" || target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT" || target.isContentEditable
+    );
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      els.guideSearch.focus();
+      return;
+    }
     if (typing) return;
-    const interactive = t && (t.tagName === "BUTTON" || t.tagName === "A");
+
+    if (/^\d$/.test(e.key)) {
+      e.preventDefault();
+      numberEntry = (numberEntry + e.key).slice(-3);
+      showToast(`Channel ${numberEntry}`);
+      clearTimeout(numberEntryTimer);
+      numberEntryTimer = setTimeout(() => {
+        const channel = state.channels.find((item) => item.number === Number(numberEntry));
+        if (channel) selectChannel(channel, { scroll: false });
+        else showToast(`Channel ${numberEntry} not found.`);
+        numberEntry = "";
+      }, 900);
+      return;
+    }
+
+    if (isFullscreen() && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault();
+      changeChannel(e.key === "ArrowUp" ? -1 : 1);
+      showMiniGuide();
+      return;
+    }
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+      const direction = {
+        ArrowUp: "up",
+        ArrowDown: "down",
+        ArrowLeft: "left",
+        ArrowRight: "right",
+      }[e.key];
+      if (moveGuideFocus(direction)) {
+        e.preventDefault();
+        return;
+      }
+      if (direction === "up" || direction === "down") {
+        e.preventDefault();
+        changeChannel(direction === "up" ? -1 : 1);
+      }
+      return;
+    }
+
     switch (e.key.toLowerCase()) {
-      case "f": toggleFullscreen(); break;
-      case "m": els.video.muted = !els.video.muted; break;
+      case "f":
+        toggleFullscreen();
+        break;
+      case "m":
+        els.video.muted = !els.video.muted;
+        break;
+      case "g":
+        document.body.classList.toggle("guide-hidden");
+        if (!document.body.classList.contains("guide-hidden")) {
+          document.getElementById("guide").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        }
+        break;
       case " ":
       case "k":
-        if (e.key === " " && interactive) return;
-        e.preventDefault(); togglePlay(); break;
+        if (e.key === " " && target && (target.tagName === "BUTTON" || target.tagName === "A")) return;
+        e.preventDefault();
+        togglePlay();
+        break;
       case "escape":
-        if (els.frame.classList.contains("pseudo-fullscreen")) exitFullscreen();
+        if (!els.programModal.hidden) closeProgramDetails();
+        else if (!els.miniGuide.hidden) els.miniGuide.hidden = true;
+        else if (els.frame.classList.contains("pseudo-fullscreen")) exitFullscreen();
         break;
     }
   });
@@ -474,10 +1185,14 @@
      Events: search, filters, cards
   ------------------------------------------------------------------ */
   let searchTimer = 0;
-  els.search.addEventListener("input", () => {
+  function updateSearch(value) {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => { state.query = els.search.value; applyFilters(); }, 140);
-  });
+    els.search.value = value;
+    els.guideSearch.value = value;
+    searchTimer = setTimeout(() => { state.query = value; applyFilters(); }, 140);
+  }
+  els.search.addEventListener("input", () => updateSearch(els.search.value));
+  els.guideSearch.addEventListener("input", () => updateSearch(els.guideSearch.value));
   els.select.addEventListener("change", () => { state.category = els.select.value; applyFilters(); });
   els.chips.addEventListener("click", (e) => {
     const chip = e.target.closest(".chip");
@@ -485,8 +1200,30 @@
     state.category = chip.dataset.cat;
     applyFilters();
   });
+  els.guideTabs.addEventListener("click", (e) => {
+    const tab = e.target.closest(".epg-tab");
+    if (!tab) return;
+    state.category = tab.dataset.category;
+    applyFilters();
+  });
+  els.guideDate.addEventListener("change", () => {
+    state.guideSelectedDate = els.guideDate.value;
+    setDefaultGuideWindow();
+    state.guideWasPositioned = false;
+    renderGuide();
+  });
+  els.guideEarlier.addEventListener("click", () => {
+    state.guideWindowStart = Math.max(0, state.guideWindowStart - GUIDE_WINDOW_STEP);
+    state.guideWasPositioned = false;
+    renderGuide();
+  });
+  els.guideLater.addEventListener("click", () => {
+    state.guideWindowStart = Math.min(24 * 60 * 60 - GUIDE_WINDOW_SECONDS, state.guideWindowStart + GUIDE_WINDOW_STEP);
+    state.guideWasPositioned = false;
+    renderGuide();
+  });
   els.reset.addEventListener("click", () => {
-    state.query = ""; state.category = "all"; els.search.value = "";
+    state.query = ""; state.category = "all"; els.search.value = ""; els.guideSearch.value = "";
     applyFilters();
   });
   els.retry.addEventListener("click", loadPlaylist);
@@ -498,6 +1235,43 @@
     const ch = state.channels[Number(card.dataset.index)];
     if (ch) selectChannel(ch);
   });
+
+  els.guideRows.addEventListener("click", (e) => {
+    const favorite = e.target.closest(".epg-favorite");
+    if (favorite) {
+      const channel = state.channels[Number(favorite.dataset.favoriteIndex)];
+      if (channel) toggleFavorite(channel);
+      return;
+    }
+
+    const channelButton = e.target.closest(".epg-channel-select");
+    if (channelButton) {
+      const channel = state.channels[Number(channelButton.dataset.channelIndex)];
+      if (channel) selectChannel(channel, { scroll: false });
+      return;
+    }
+
+    const programButton = e.target.closest(".epg-program");
+    if (!programButton) return;
+    const channel = state.channels[Number(programButton.dataset.channelIndex)];
+    const start = Number(programButton.dataset.programStart);
+    const programme = (channel && state.epgByChannel.get(channel.id) || [])
+      .find((item) => item.start === start);
+    if (channel && programme) openProgramDetails(channel, programme);
+  });
+
+  function handleChannelRowClick(event) {
+    const button = event.target.closest(".recent-channel");
+    if (!button) return;
+    const channel = state.channels[Number(button.dataset.index)];
+    if (channel) selectChannel(channel, { scroll: false });
+  }
+  els.recentRow.addEventListener("click", handleChannelRowClick);
+  els.favoritesRow.addEventListener("click", handleChannelRowClick);
+  els.programModal.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close-program]")) closeProgramDetails();
+  });
+  els.reminderButton.addEventListener("click", setProgramReminder);
 
   /* 3D tilt on channel cards */
   if (finePointer && !reduceMotion) {
@@ -574,7 +1348,10 @@
     document.querySelectorAll(".reveal").forEach((n) => revealIO.observe(n));
 
     const links = [...document.querySelectorAll(".nav-link")];
-    const sections = links.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+    const sections = links
+      .filter((link) => link.getAttribute("href").startsWith("#"))
+      .map((link) => document.querySelector(link.getAttribute("href")))
+      .filter(Boolean);
     const navIO = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
@@ -597,6 +1374,73 @@
     const w = name.replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
     return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase();
   }
+
+  let storageWarningShown = false;
+  function reportStorageError(error) {
+    if (storageWarningShown) return;
+    storageWarningShown = true;
+    console.warn("Local TV preferences could not be saved or restored:", error);
+  }
+  function readLocalJSON(key, fallback) {
+    try {
+      const value = window.localStorage.getItem(key);
+      return value === null ? fallback : JSON.parse(value);
+    } catch (error) {
+      reportStorageError(error);
+      return fallback;
+    }
+  }
+  function readLocalArray(key) {
+    const value = readLocalJSON(key, []);
+    return Array.isArray(value) ? value : [];
+  }
+  function readLocalValue(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (error) {
+      reportStorageError(error);
+      return null;
+    }
+  }
+  function writeLocalJSON(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      reportStorageError(error);
+    }
+  }
+  function writeLocalValue(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (error) {
+      reportStorageError(error);
+    }
+  }
+
+  const clockFormatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: guideTimeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: guideTimeZone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  function updateClock() {
+    const now = new Date();
+    els.clock.textContent = clockFormatter.format(now);
+    els.date.textContent = dateFormatter.format(now);
+  }
+  updateClock();
+  scheduleStoredReminders();
+  setInterval(() => {
+    updateClock();
+    renderGuide();
+    if (state.current) renderChannelGuide(state.current);
+  }, 60_000);
 
   if ("serviceWorker" in navigator) { /* intentionally not registered: streams are never cached */ }
 

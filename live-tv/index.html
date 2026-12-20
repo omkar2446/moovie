@@ -3,53 +3,110 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0b0e0c">
+    <meta name="theme-color" content="#e50914">
     <meta
       name="description"
-      content="Find and watch publicly listed Indian television streams. Browse channels by name or category and play them here."
+      content="Shro Live TV — watch publicly listed Indian television streams. Browse channels by name or category and play them here."
     >
-    <meta name="apple-mobile-web-app-title" content="Indian TV">
-    <title>Indian TV — IPTV</title>
+    <meta name="apple-mobile-web-app-title" content="Shro Live TV">
+    <title>Shro — Live TV</title>
     <link rel="manifest" href="./manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     >
     <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./settop.css">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" defer></script>
     <script src="./app.js" defer></script>
   </head>
   <body>
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-    <header class="site-header" id="site-header">
-      <a class="brand" href="#top" aria-label="IPTV India home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M4 5.5h16v11H4zM9 20h6m-3-3.5V20" />
-            <path d="m10 9 5 2-5 2V9Z" class="brand-play" />
-          </svg>
-        </span>
-        <span>iptv<span class="brand-dot">.</span>in</span>
-      </a>
-      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#watch">Watch live</a>
-        <a class="nav-link" href="#channels">Channels</a>
-        <a class="nav-link" href="#about">About</a>
-      </nav>
-      <a class="github-link" href="https://github.com/iptv-org/iptv" target="_blank" rel="noreferrer">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 .9a11.1 11.1 0 0 0-3.5 21.64c.55.1.76-.24.76-.54v-2.1c-3.1.68-3.75-1.32-3.75-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.12.08 1.72 1.15 1.72 1.15 1 .1.63 2.73 4.65 2.82.1-.73.4-1.23.7-1.51-2.47-.28-5.06-1.24-5.06-5.52 0-1.22.44-2.22 1.16-3-.12-.29-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.12-1.45 3.06-1.15 3.06-1.15.6 1.54.23 2.67.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.6 5.23-5.08 5.51.4.35.74 1.03.74 2.07V22c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
-        </svg>
-        <span>Source</span>
-        <span class="github-star">↗</span>
-      </a>
-      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">
-        <span></span><span></span>
-      </button>
-    </header>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">S</div>
+        <div class="brand-title">SHRO</div>
+      </div>
+
+      <div class="nav-section-title">Navigation</div>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-link" href="../index.html">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Home
+          </a>
+        </li>
+        <li>
+          <a class="nav-link active" href="./">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 14H4V5h16v12zM10 8v6l5-3-5-3z"/></svg>
+            Live TV
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="../tv-channels.html">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 14H4V5h16v12zM10 8v6l5-3-5-3z"/></svg>
+            TV Channels
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="../tv-guide/">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/></svg>
+            TV Guide
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-section-title" style="margin-top: 20px;">On This Page</div>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-link" href="#watch">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            Watch live
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#channels">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+            Channels
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#about">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            About
+          </a>
+        </li>
+      </ul>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="site-header">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">
+          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+
+        <nav class="primary-navigation" id="main-nav" aria-label="Primary navigation">
+          <a class="nav-link primary-nav-link" href="../index.html">Home</a>
+          <a class="nav-link primary-nav-link active" href="./">Live TV</a>
+          <a class="nav-link primary-nav-link" href="../tv-channels.html">TV Channels</a>
+          <a class="nav-link primary-nav-link" href="#guide">TV Guide</a>
+          <a class="nav-link primary-nav-link" href="#watch">Watch live</a>
+          <a class="nav-link primary-nav-link" href="#channels">Channels</a>
+        </nav>
+
+        <div class="stb-clock" aria-label="Current time in India">
+          <span id="live-clock">--:--</span>
+          <small id="live-date">Loading date…</small>
+        </div>
+
+        <a class="github-link" href="../index.html">
+          <span>← Back to Shro</span>
+        </a>
+      </header>
 
     <main id="top">
       <section class="hero" id="hero">
@@ -158,6 +215,19 @@
                 <span class="top-title" id="top-title"></span>
               </div>
 
+              <div class="channel-banner" id="channel-banner" hidden>
+                <span class="banner-number" id="banner-number"></span>
+                <span class="banner-logo" id="banner-logo"></span>
+                <span class="banner-copy">
+                  <strong id="banner-name"></strong>
+                  <span id="banner-programme"></span>
+                </span>
+                <span class="banner-time" id="banner-time"></span>
+                <span class="banner-live"><i></i> LIVE</span>
+              </div>
+
+              <div class="mini-guide" id="mini-guide" hidden></div>
+
               <button class="big-play" id="big-play" type="button" aria-label="Play or pause" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
               </button>
@@ -184,6 +254,20 @@
               </div>
             </div>
 
+            <div class="now-next-bar" id="now-next-bar" hidden>
+              <div class="now-next-current">
+                <span class="now-next-label"><i></i> NOW</span>
+                <strong id="now-programme">Schedule unavailable</strong>
+                <span id="now-programme-time"></span>
+                <div class="now-progress"><span id="now-progress-fill"></span></div>
+              </div>
+              <div class="now-next-upcoming">
+                <span class="now-next-label">NEXT</span>
+                <strong id="next-programme">—</strong>
+                <span id="next-programme-time"></span>
+              </div>
+            </div>
+
             <div class="player-details">
               <div class="selected-channel">
                 <span class="selected-logo-wrap" id="selected-logo-wrap">
@@ -198,6 +282,17 @@
               <a class="source-link" id="open-source" href="https://iptv-org.github.io/iptv/countries/in.m3u" target="_blank" rel="noreferrer">
                 <span id="source-label">India playlist</span> <span aria-hidden="true">↗</span>
               </a>
+            </div>
+
+            <div class="channel-guide-panel" id="channel-guide-panel" hidden>
+              <div class="channel-guide-head">
+                <div>
+                  <span class="channel-guide-eyebrow">TV GUIDE</span>
+                  <h4 id="channel-guide-title">Schedule</h4>
+                </div>
+                <a class="channel-guide-link" id="channel-guide-full" href="../tv-guide/">Full TV Guide ↗</a>
+              </div>
+              <div class="channel-guide-list" id="channel-guide-list"></div>
             </div>
           </div>
 
@@ -218,6 +313,74 @@
             </div>
           </aside>
         </div>
+      </section>
+
+      <section class="epg-section" id="guide" aria-labelledby="guide-title">
+        <div class="epg-heading">
+          <div>
+            <span class="eyebrow section-eyebrow">CURRENT CHANNEL GUIDE</span>
+            <h2 id="guide-title">What’s <span>on now.</span></h2>
+          </div>
+          <p>Showing the schedule for the channel in the player. Select a future programme for details and a reminder.</p>
+        </div>
+
+        <div class="epg-toolbar">
+          <label class="epg-search">
+            <span class="visually-hidden">Search channels or programmes</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg>
+            <input id="guide-search" type="search" placeholder="Search channels or programmes…" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <div class="epg-category-tabs" id="epg-category-tabs" role="tablist" aria-label="Filter channels by category">
+            <button type="button" class="epg-tab active" role="tab" aria-selected="true" data-category="all">All</button>
+            <button type="button" class="epg-tab" role="tab" aria-selected="false" data-category="news">News</button>
+            <button type="button" class="epg-tab" role="tab" aria-selected="false" data-category="movies">Movies</button>
+            <button type="button" class="epg-tab" role="tab" aria-selected="false" data-category="sports">Sports</button>
+            <button type="button" class="epg-tab" role="tab" aria-selected="false" data-category="kids">Kids</button>
+            <button type="button" class="epg-tab" role="tab" aria-selected="false" data-category="music">Music</button>
+            <button type="button" class="epg-tab" role="tab" aria-selected="false" data-category="entertainment">Entertainment</button>
+          </div>
+        </div>
+
+        <div class="epg-meta">
+          <span id="epg-results">Loading channels and schedules…</span>
+          <label class="epg-date-control">
+            <span>Guide date</span>
+            <select id="guide-date" aria-label="Choose TV guide date" disabled>
+              <option value="">Loading dates…</option>
+            </select>
+          </label>
+          <div class="guide-page-controls" aria-label="Move through the schedule">
+            <button type="button" id="guide-earlier" aria-label="Earlier programmes">← Earlier</button>
+            <button type="button" id="guide-later" aria-label="Later programmes">Later →</button>
+          </div>
+          <span id="epg-coverage" role="status"></span>
+        </div>
+
+        <section class="recent-section" id="favorites-section" hidden aria-labelledby="favorites-title">
+          <div class="recent-heading">
+            <h3 id="favorites-title">Favorites</h3>
+            <span>Your starred channels</span>
+          </div>
+          <div class="recent-row" id="favorites-row"></div>
+        </section>
+
+        <section class="recent-section" id="recent-section" hidden aria-labelledby="recent-title">
+          <div class="recent-heading">
+            <h3 id="recent-title">Recently watched</h3>
+            <span>Pick up where you left off</span>
+          </div>
+          <div class="recent-row" id="recent-row"></div>
+        </section>
+
+        <div class="epg-error" id="epg-error" role="alert" hidden></div>
+        <div class="epg-viewport" id="epg-viewport" tabindex="0" aria-label="Electronic programme guide">
+          <div class="epg-content" id="epg-content">
+            <div class="epg-time-row" id="epg-time-row"></div>
+            <div class="epg-rows" id="epg-rows"></div>
+          </div>
+        </div>
+        <p class="epg-remote-hint">Remote: <kbd>↑</kbd><kbd>↓</kbd> channels · <kbd>←</kbd><kbd>→</kbd> programmes · <kbd>Enter</kbd> watch · <kbd>G</kbd> hide guide</p>
       </section>
 
       <section class="channels-section" id="channels">
@@ -287,6 +450,20 @@
       </section>
     </main>
 
+    <div class="program-modal" id="program-modal" hidden>
+      <button class="program-modal-backdrop" type="button" data-close-program aria-label="Close programme details"></button>
+      <article class="program-dialog" role="dialog" aria-modal="true" aria-labelledby="program-modal-title">
+        <button class="program-close" type="button" data-close-program aria-label="Close">×</button>
+        <span class="eyebrow section-eyebrow" id="program-modal-channel"></span>
+        <h2 id="program-modal-title"></h2>
+        <p class="program-modal-time" id="program-modal-time"></p>
+        <p class="program-modal-description" id="program-modal-description"></p>
+        <button class="primary-button reminder-button" id="reminder-button" type="button">Remind me</button>
+        <span class="reminder-status" id="reminder-status" role="status"></span>
+      </article>
+    </div>
+    <div class="app-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+
     <footer class="site-footer">
       <a class="brand footer-brand" href="#top">
         <span class="brand-mark" aria-hidden="true">
@@ -300,5 +477,22 @@
         <a href="https://github.com/iptv-org/iptv/blob/master/README.md" target="_blank" rel="noreferrer">About IPTV-org</a>
       </div>
     </footer>
+    </div>
+
+    <script>
+      (function () {
+        const sidebar = document.getElementById("sidebar");
+        const backdrop = document.getElementById("sidebar-backdrop");
+        const toggle = document.getElementById("menu-toggle");
+        if (!sidebar || !backdrop || !toggle) return;
+        function setOpen(open) {
+          sidebar.classList.toggle("open", open);
+          backdrop.classList.toggle("active", open);
+          toggle.setAttribute("aria-expanded", String(open));
+        }
+        toggle.addEventListener("click", () => setOpen(!sidebar.classList.contains("open")));
+        backdrop.addEventListener("click", () => setOpen(false));
+      })();
+    </script>
   </body>
 </html>
