@@ -3,6 +3,39 @@
 
   const PLAYLIST_URL = "https://iptv-org.github.io/iptv/countries/in.m3u";
   const PAGE_SIZE = 48;
+  const LANGUAGE_NAMES = {
+    asm: "Assamese",
+    ben: "Bengali",
+    bho: "Bhojpuri",
+    ces: "Czech",
+    eng: "English",
+    fra: "French",
+    gom: "Goan Konkani",
+    guj: "Gujarati",
+    heb: "Hebrew",
+    hin: "Hindi",
+    hne: "Chhattisgarhi",
+    ind: "Indonesian",
+    kan: "Kannada",
+    kok: "Konkani",
+    lus: "Mizo",
+    mal: "Malayalam",
+    mar: "Marathi",
+    nep: "Nepali",
+    ori: "Odia",
+    ory: "Odia",
+    pan: "Punjabi",
+    por: "Portuguese",
+    rus: "Russian",
+    sat: "Santali",
+    sgn: "Sign language",
+    spa: "Spanish",
+    tam: "Tamil",
+    tel: "Telugu",
+    und: "Unspecified",
+    urd: "Urdu",
+    zho: "Chinese",
+  };
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -31,8 +64,6 @@
     selCategory: $("selected-category"),
     selTitle: $("selected-title"),
     status: $("player-status"),
-    sourceLink: $("open-source"),
-    sourceLabel: $("source-label"),
     banner: $("channel-banner"),
     bannerNumber: $("banner-number"),
     bannerLogo: $("banner-logo"),
@@ -74,6 +105,7 @@
     toast: $("app-toast"),
     search: $("channel-search"),
     select: $("category-filter"),
+    language: $("language-filter"),
     chips: $("chip-row"),
     results: $("results-count"),
     grid: $("channel-grid"),
@@ -91,6 +123,7 @@
     channels: [],
     filtered: [],
     category: "all",
+    language: "all",
     query: "",
     shown: 0,
     current: null,
@@ -138,6 +171,7 @@
         meta = {
           id: attr("tvg-id"),
           logo: attr("tvg-logo"),
+          languages: attr("tvg-language"),
           category: group && group.toLowerCase() !== "undefined" ? group : "General",
           name: name || attr("tvg-name") || "Unnamed channel",
         };
@@ -157,12 +191,78 @@
       name: channel.title || channel.name || "Unknown Channel",
       logo: channel.logo || "",
       category: channel.category || "General",
+      languages: channel.languages || "",
+      format: channel.format || "",
       streamUrl: channel.url || channel.stream || "",
     };
   }
 
+  function normalizeSearchText(value) {
+    return String(value || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  }
+
+  function languageCodes(value) {
+    return [...new Set(String(value || "")
+      .split(",")
+      .map((code) => code.trim().toLowerCase())
+      .map((code) => code === "ory" ? "ori" : code)
+      .filter(Boolean))];
+  }
+
+  function languageName(code) {
+    return LANGUAGE_NAMES[code] || code.toUpperCase();
+  }
+
+  function streamQuality(channel) {
+    const match = String(channel.format || "").match(/(\d{3,4})[pi]/i);
+    const quality = match ? Number(match[1]) : 0;
+    return /\[(?:geo-blocked|not\s+24\/7)\]/i.test(channel.name) ? quality - 10000 : quality;
+  }
+
+  function displayChannelName(name) {
+    return String(name || "Unknown Channel")
+      .replace(/\s+\((?:\d{3,4}[pi]|no logo)\)/gi, "")
+      .replace(/\s+\[(?:geo-blocked|not\s+24\/7)\]/gi, "")
+      .replace(/\s+(?:HD|SD|FHD|UHD)$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function deduplicateChannels(channels) {
+    const unique = [];
+    const byName = new Map();
+    channels.forEach((channel) => {
+      const name = displayChannelName(channel.name);
+      const nameKey = normalizeSearchText(name);
+      const index = byName.get(nameKey);
+      if (index === undefined) {
+        byName.set(nameKey, unique.length);
+        unique.push({ ...channel, name, languages: languageCodes(channel.languages).join(", ") });
+      } else {
+        const existing = unique[index];
+        const languages = [...new Set([
+          ...languageCodes(existing.languages),
+          ...languageCodes(channel.languages),
+        ])];
+        const preferred = streamQuality(channel) > streamQuality(existing) ? channel : existing;
+        unique[index] = { ...preferred, name, languages: languages.join(", ") };
+      }
+    });
+
+    return unique.map((channel, index) => ({
+      ...channel,
+      index,
+      number: index + 1,
+    }));
+  }
+
   async function setChannelCatalog(channels) {
-    state.channels = channels;
+    state.channels = deduplicateChannels(channels);
     setupFilters();
     applyFilters();
     await loadGuideData();
@@ -170,7 +270,6 @@
     renderRecent();
     renderFavorites();
     if (state.current) {
-      renderChannelGuide(state.current);
       updateNowNext();
     } else {
       restoreLastChannel();
@@ -210,8 +309,15 @@
 
   function setupFilters() {
     const counts = new Map();
+    const languageCounts = new Map();
     state.channels.forEach((c) => counts.set(c.category, (counts.get(c.category) || 0) + 1));
+    state.channels.forEach((channel) => {
+      languageCodes(channel.languages).forEach((code) =>
+        languageCounts.set(code, (languageCounts.get(code) || 0) + 1));
+    });
     const cats = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const languages = [...languageCounts.entries()]
+      .sort((a, b) => languageName(a[0]).localeCompare(languageName(b[0])));
 
     els.channelStat.textContent = state.channels.length.toLocaleString("en-IN");
     els.categoryStat.textContent = cats.length;
@@ -220,6 +326,9 @@
     els.select.innerHTML = '<option value="all">All categories</option>' +
       [...cats].sort((a, b) => a[0].localeCompare(b[0]))
         .map(([c, n]) => `<option value="${escapeAttr(c)}">${escapeHtml(c)} (${n})</option>`).join("");
+    els.language.innerHTML = '<option value="all">All languages</option>' +
+      languages.map(([code, count]) =>
+        `<option value="${escapeAttr(code)}">${escapeHtml(languageName(code))} (${count})</option>`).join("");
 
     const top = cats.slice(0, 6).map(([c]) => c);
     els.chips.innerHTML = [["all", "All"], ...top.map((c) => [c, c])]
@@ -228,12 +337,28 @@
   }
 
   function applyFilters() {
-    const q = state.query.trim().toLowerCase();
-    state.filtered = state.channels.filter((c) =>
-      matchesCategory(c, state.category) &&
-      (!q || c.name.toLowerCase().includes(q) || c.category.toLowerCase().includes(q) ||
-        (state.epgByChannel.get(c.id) || []).some((p) =>
-          `${p.title} ${p.description} ${p.category}`.toLowerCase().includes(q))));
+    const queryTerms = normalizeSearchText(state.query).split(/\s+/).filter(Boolean);
+    state.filtered = state.channels.filter((channel) => {
+      if (!matchesCategory(channel, state.category)) return false;
+      if (state.language !== "all" && !languageCodes(channel.languages).includes(state.language)) return false;
+      if (!queryTerms.length) return true;
+
+      const languages = languageCodes(channel.languages);
+      const channelText = normalizeSearchText([
+        channel.name,
+        channel.id,
+        channel.category,
+        ...languages,
+        ...languages.map(languageName),
+      ].join(" "));
+      const programmes = state.epgByChannel.get(channel.id) || [];
+      const missingTerms = queryTerms.filter((term) => !channelText.includes(term));
+      return !missingTerms.length || programmes.some((programme) => {
+        const programmeText = normalizeSearchText(
+          `${programme.title} ${programme.description} ${programme.category}`);
+        return missingTerms.every((term) => programmeText.includes(term));
+      });
+    });
     state.shown = 0;
     els.grid.innerHTML = "";
     renderMore();
@@ -244,6 +369,9 @@
 
     els.select.value = [...els.select.options].some((option) => option.value === state.category)
       ? state.category
+      : "all";
+    els.language.value = [...els.language.options].some((option) => option.value === state.language)
+      ? state.language
       : "all";
     els.chips.querySelectorAll(".chip").forEach((chip) =>
       chip.classList.toggle("active", chip.dataset.cat === state.category));
@@ -323,8 +451,6 @@
     els.selTitle.textContent = channel.name;
     els.topTitle.textContent = channel.name;
     els.selCategory.textContent = channel.category.toUpperCase();
-    els.sourceLink.href = channel.streamUrl;
-    els.sourceLabel.textContent = "Stream link";
     els.logoWrap.innerHTML = channel.logo
       ? `<img src="${escapeAttr(channel.logo)}" alt="" referrerpolicy="no-referrer">`
       : `<span class="selected-logo-fallback">${escapeHtml(initials(channel.name))}</span>`;
@@ -350,7 +476,6 @@
 
     play(channel);
     showChannelBanner(channel);
-    renderChannelGuide(channel);
     updateNowNext();
     renderRecent();
     renderGuide();
@@ -551,38 +676,6 @@
       els.nextProgramme.textContent = state.epgLoaded ? "No upcoming listing" : "Schedule unavailable";
       els.nextProgrammeTime.textContent = "";
     }
-  }
-
-  function renderChannelGuide(channel) {
-    const panel = document.getElementById("channel-guide-panel");
-    const list = document.getElementById("channel-guide-list");
-    const title = document.getElementById("channel-guide-title");
-    const fullLink = document.getElementById("channel-guide-full");
-    if (!panel || !list || !title || !fullLink) return;
-
-    panel.hidden = false;
-    title.textContent = `${channel.name} Schedule`;
-    fullLink.href = channel.guideId
-      ? `../tv-guide/?channel=${encodeURIComponent(channel.guideId)}`
-      : "../tv-guide/";
-
-    const now = Date.now() / 1000;
-    const programmes = state.epgByChannel.get(channel.id) || [];
-    const upcoming = programmes.filter((programme) => programme.stop > now).slice(0, 8);
-    if (!upcoming.length) {
-      list.innerHTML = `<div class="channel-guide-empty">${state.epgLoaded ? "No current or upcoming programme listing is available." : "Schedule data is unavailable."}</div>`;
-      return;
-    }
-    list.innerHTML = upcoming.map((programme) => {
-      const isNow = programme.start <= now && now < programme.stop;
-      return `
-        <div class="channel-guide-item${isNow ? " is-now" : ""}">
-          <span class="channel-guide-time">${escapeHtml(`${formatGuideTime(programme.start)}–${formatGuideTime(programme.stop)}`)}</span>
-          <span class="channel-guide-prog">${escapeHtml(programme.title || "Programme")}</span>
-          ${isNow ? `<span class="channel-guide-badge">Now</span>` : `<span></span>`}
-        </div>
-      `;
-    }).join("");
   }
 
   function renderGuide() {
@@ -1194,6 +1287,7 @@
   els.search.addEventListener("input", () => updateSearch(els.search.value));
   els.guideSearch.addEventListener("input", () => updateSearch(els.guideSearch.value));
   els.select.addEventListener("change", () => { state.category = els.select.value; applyFilters(); });
+  els.language.addEventListener("change", () => { state.language = els.language.value; applyFilters(); });
   els.chips.addEventListener("click", (e) => {
     const chip = e.target.closest(".chip");
     if (!chip) return;
@@ -1223,7 +1317,8 @@
     renderGuide();
   });
   els.reset.addEventListener("click", () => {
-    state.query = ""; state.category = "all"; els.search.value = ""; els.guideSearch.value = "";
+    state.query = ""; state.category = "all"; state.language = "all";
+    els.search.value = ""; els.guideSearch.value = ""; els.language.value = "all";
     applyFilters();
   });
   els.retry.addEventListener("click", loadPlaylist);
@@ -1439,7 +1534,6 @@
   setInterval(() => {
     updateClock();
     renderGuide();
-    if (state.current) renderChannelGuide(state.current);
   }, 60_000);
 
   if ("serviceWorker" in navigator) { /* intentionally not registered: streams are never cached */ }

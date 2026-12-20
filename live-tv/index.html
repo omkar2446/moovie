@@ -73,12 +73,6 @@
             Channels
           </a>
         </li>
-        <li>
-          <a class="nav-link" href="#about">
-            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-            About
-          </a>
-        </li>
       </ul>
     </aside>
     <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
@@ -88,6 +82,11 @@
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">
           <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
         </button>
+
+        <div class="topbar-brand" aria-label="Shro Live TV">
+          <span class="topbar-brand-mark" aria-hidden="true">S</span>
+          <span class="topbar-brand-copy"><strong>LIVE TV</strong><small>INDIA PLAYLIST</small></span>
+        </div>
 
         <nav class="primary-navigation" id="main-nav" aria-label="Primary navigation">
           <a class="nav-link primary-nav-link" href="../index.html">Home</a>
@@ -181,10 +180,6 @@
             <div class="eyebrow section-eyebrow">YOUR SCREEN, YOUR CHANNEL</div>
             <h2>Now <span>playing.</span></h2>
           </div>
-          <p class="section-description">
-            Select a public stream to load it here, or choose an official
-            provider link to continue on the broadcaster’s site.
-          </p>
         </div>
 
         <div class="player-layout reveal">
@@ -279,20 +274,6 @@
                   <span id="player-status" role="status" aria-live="polite">Choose a channel from the list.</span>
                 </div>
               </div>
-              <a class="source-link" id="open-source" href="https://iptv-org.github.io/iptv/countries/in.m3u" target="_blank" rel="noreferrer">
-                <span id="source-label">India playlist</span> <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-
-            <div class="channel-guide-panel" id="channel-guide-panel" hidden>
-              <div class="channel-guide-head">
-                <div>
-                  <span class="channel-guide-eyebrow">TV GUIDE</span>
-                  <h4 id="channel-guide-title">Schedule</h4>
-                </div>
-                <a class="channel-guide-link" id="channel-guide-full" href="../tv-guide/">Full TV Guide ↗</a>
-              </div>
-              <div class="channel-guide-list" id="channel-guide-list"></div>
             </div>
           </div>
 
@@ -391,14 +372,14 @@
               <h2>Find your <span>frequency.</span></h2>
             </div>
             <p class="section-description">
-              Search the guide or filter by category. Choose a channel card to
-              load its stream in the player above.
+              Search channels or programmes, then filter by category or language.
+              Choose a channel to load it in the player above.
             </p>
           </div>
           <div class="channel-tools">
             <label class="search-box">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg>
-              <input id="channel-search" type="search" placeholder="Search Indian channels…" autocomplete="off">
+              <input id="channel-search" type="search" placeholder="Search channels, programmes, or languages…" autocomplete="off">
               <kbd>/</kbd>
             </label>
             <label class="select-box">
@@ -407,6 +388,13 @@
                 <option value="all">All categories</option>
               </select>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </label>
+            <label class="select-box">
+              <span class="visually-hidden">Filter by language</span>
+              <select id="language-filter" aria-label="Filter by language">
+                <option value="all">All languages</option>
+              </select>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
             </label>
           </div>
           <div class="chip-row" id="chip-row" aria-label="Quick categories"></div>
@@ -432,22 +420,6 @@
         </div>
       </section>
 
-      <section class="about-section section-wrap" id="about">
-        <div class="about-copy reveal">
-          <div class="eyebrow section-eyebrow">A QUICK NOTE</div>
-          <h2>Free to browse.<br><span>Stream responsibly.</span></h2>
-          <p>
-            Channels are community listed and hosted by their respective broadcasters.
-            Availability and viewing rights can vary. Please follow local laws and
-            broadcaster terms.
-          </p>
-        </div>
-        <div class="about-notes reveal">
-          <p><strong>Playback may vary.</strong> Some streams may be offline, region-restricted, or unsupported by your browser.</p>
-          <p><strong>No workarounds.</strong> This site plays the original stream directly. It does not proxy streams or bypass access restrictions.</p>
-          <p><strong>For rights holders.</strong> Stream information comes from the <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noreferrer">IPTV-org project</a>.</p>
-        </div>
-      </section>
     </main>
 
     <div class="program-modal" id="program-modal" hidden>
@@ -464,19 +436,6 @@
     </div>
     <div class="app-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
 
-    <footer class="site-footer">
-      <a class="brand footer-brand" href="#top">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v11H4zM9 20h6m-3-3.5V20" /><path d="m10 9 5 2-5 2V9Z" class="brand-play" /></svg>
-        </span>
-        <span>iptv<span class="brand-dot">.</span>in</span>
-      </a>
-      <span class="footer-copy">An independent browser for the public India playlist.</span>
-      <div class="footer-links">
-        <a href="https://iptv-org.github.io/iptv/countries/in.m3u" target="_blank" rel="noreferrer">India playlist</a>
-        <a href="https://github.com/iptv-org/iptv/blob/master/README.md" target="_blank" rel="noreferrer">About IPTV-org</a>
-      </div>
-    </footer>
     </div>
 
     <script>
