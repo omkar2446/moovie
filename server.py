@@ -19,6 +19,7 @@ import urllib.parse
 import urllib.request
 import ipaddress
 
+HOST = "127.0.0.1"
 PORT = int(os.environ.get("PORT", "3000"))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(BASE_DIR, "json")
@@ -44,6 +45,23 @@ PARTY_SERVERS = {
 }
 PARTY_ROOM_TTL = 8 * 60 * 60
 PARTY_MAX_EVENTS = 200
+PRIVATE_STATIC_DIRS = {
+    ".git",
+    ".venv",
+    "__pycache__",
+    "core-main",
+    "iptv-master",
+    "iptv-player-master",
+    "macattack-main",
+    "sportlink-tv-app-main",
+    "json",
+}
+PRIVATE_STATIC_EXTENSIONS = {
+    ".bat", ".cfg", ".cmd", ".conf", ".cpp", ".cs", ".dart", ".db",
+    ".gradle", ".h", ".ini", ".java", ".kt", ".kts", ".log", ".map",
+    ".md", ".py", ".pyc", ".pyd", ".pyo", ".rs", ".sh", ".sql",
+    ".sqlite", ".toml", ".txt", ".yaml", ".yml",
+}
 _party_rooms = {}
 _party_rooms_lock = threading.Lock()
 _cinepro_process = None
@@ -135,6 +153,9 @@ def start_cinepro_backend():
     return True
 
 class ScreenScapeHandler(SimpleHTTPRequestHandler):
+    server_version = "Shro"
+    sys_version = ""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
@@ -254,7 +275,6 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
                 'ready': ready,
                 'starting': bool(_cinepro_managed and running and not ready),
                 'managed': _cinepro_managed,
-                'url': f'http://localhost:{CINEPRO_PORT}'
             })
             return
 
@@ -475,6 +495,31 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
         except Exception as e:
             self._send_json({'error': str(e)}, status=500)
 
+    def send_head(self):
+        requested_path = os.path.realpath(super().translate_path(self.path))
+        root_path = os.path.realpath(BASE_DIR)
+        try:
+            if os.path.commonpath((root_path, requested_path)) != root_path:
+                self.send_error(404, "File not found")
+                return None
+        except ValueError:
+            self.send_error(404, "File not found")
+            return None
+
+        relative_path = os.path.relpath(requested_path, root_path)
+        path_parts = relative_path.split(os.sep)
+        if (
+            any(part.startswith(".") or part.lower() in PRIVATE_STATIC_DIRS for part in path_parts)
+            or os.path.splitext(requested_path)[1].lower() in PRIVATE_STATIC_EXTENSIONS
+        ):
+            self.send_error(404, "File not found")
+            return None
+        return super().send_head()
+
+    def list_directory(self, path):
+        self.send_error(404, "Directory listing is disabled")
+        return None
+
     def _send_json(self, payload, status=200):
         body = json.dumps(payload, indent=2).encode('utf-8')
         self.send_response(status)
@@ -485,15 +530,13 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
 
 def run(port=PORT):
     cinepro_started = start_cinepro_backend()
-    server_address = ('0.0.0.0', port)
+    server_address = (HOST, port)
     httpd = ThreadingHTTPServer(server_address, ScreenScapeHandler)
     print("==================================================")
     print("OxidelicStream Web Player is running!")
-    print(f"Listening on:     http://0.0.0.0:{port}")
-    print(f"Root directory:   {BASE_DIR}")
-    print(f"Providers JSON:   {os.path.join(JSON_DIR, 'providers.json')}")
+    print(f"Listening on:     http://{HOST}:{port}")
     if cinepro_started:
-        print(f"CinePro Core API: http://localhost:{CINEPRO_PORT} (direct ad-free streams)")
+        print("CinePro Core API: available locally")
     print("==================================================")
     try:
         httpd.serve_forever()

@@ -128,6 +128,9 @@
     shown: 0,
     current: null,
     hls: null,
+    audioEl: null,
+    audioHls: null,
+    audioError: false,
     netRetries: 0,
     mediaRecovered: false,
     recoveryTimer: 0,
@@ -194,6 +197,7 @@
       languages: channel.languages || "",
       format: channel.format || "",
       streamUrl: channel.url || channel.stream || "",
+      audioUrl: channel.audioUrl || "",
     };
   }
 
@@ -438,8 +442,34 @@
     setStatus("Unavailable — try another channel.");
   }
 
+  function reportAudioError(message, details = {}) {
+    state.audioError = true;
+    setStatus("Audio unavailable: " + message);
+    console.warn("Audio playback failed:", details);
+  }
+
+  function playAudio() {
+    if (!state.audioEl || !state.current || !state.current.audioUrl) return;
+    state.audioEl.play().catch((error) => {
+      if (error.name === "AbortError") return;
+      if (error.name === "NotAllowedError") {
+        reportAudioError("the browser blocked playback; press Play to allow it.", {
+          name: error.name,
+        });
+        return;
+      }
+      reportAudioError("the browser rejected playback.", { name: error.name });
+    });
+  }
+
   function destroyHls() {
     if (state.hls) { state.hls.destroy(); state.hls = null; }
+    if (state.audioHls) { state.audioHls.destroy(); state.audioHls = null; }
+    if (state.audioEl) {
+      state.audioEl.pause();
+      state.audioEl.removeAttribute("src");
+      state.audioEl.load();
+    }
   }
 
   function selectChannel(channel, options = {}) {
@@ -901,6 +931,7 @@
 
   function play(channel) {
     const v = els.video;
+    state.audioError = false;
     destroyHls();
     v.pause();
     v.removeAttribute("src");
@@ -954,10 +985,68 @@
     } else {
       showError("Your browser can’t play this stream format.");
     }
+
+    if (channel.audioUrl) {
+      if (!state.audioEl) {
+        state.audioEl = document.createElement("audio");
+        state.audioEl.playsInline = true;
+        state.audioEl.style.display = "none";
+        state.audioEl.addEventListener("error", () => {
+          const error = state.audioEl.error;
+          if (!error || !state.current || !state.current.audioUrl) return;
+          const reasons = {
+            2: "network error",
+            3: "unsupported audio format",
+            4: "unsupported audio source",
+          };
+          reportAudioError(reasons[error.code] || "media error.", {
+            mediaErrorCode: error.code,
+          });
+        });
+        state.audioEl.addEventListener("playing", () => {
+          if (!state.audioError || !state.current || !state.current.audioUrl) return;
+          state.audioError = false;
+          setStatus("Live now · " + state.current.category);
+        });
+        document.body.appendChild(state.audioEl);
+      }
+      const a = state.audioEl;
+      a.muted = v.muted;
+      a.volume = v.volume;
+      const audioPlaybackUrl = /^http:\/\//i.test(channel.audioUrl)
+        ? `/api/media-proxy?url=${encodeURIComponent(channel.audioUrl)}`
+        : channel.audioUrl;
+      if (/m3u8/i.test(audioPlaybackUrl) && window.Hls && window.Hls.isSupported()) {
+        const audioHls = new window.Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 30, backBufferLength: 30 });
+        state.audioHls = audioHls;
+        audioHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          if (!els.video.paused) playAudio();
+        });
+        audioHls.on(window.Hls.Events.ERROR, (_e, data) => {
+          if (!data.fatal) return;
+          reportAudioError("HLS failed; check the provider URL, access, and supported format.", {
+            type: data.type,
+            details: data.details,
+            responseCode: data.response && data.response.code,
+          });
+        });
+        audioHls.loadSource(audioPlaybackUrl);
+        audioHls.attachMedia(a);
+      } else {
+        a.src = audioPlaybackUrl;
+        a.addEventListener("loadedmetadata", () => {
+          if (!els.video.paused) playAudio();
+        }, { once: true });
+        a.load();
+      }
+    }
   }
 
   function startPlayback() {
     const p = els.video.play();
+    if (state.audioEl && state.current && state.current.audioUrl) {
+      playAudio();
+    }
     if (p && p.catch) {
       p.catch(() => {
         els.buffering.hidden = true;
@@ -968,7 +1057,11 @@
 
   function togglePlay() {
     if (!state.current || !els.frame.classList.contains("has-stream")) return;
-    if (els.video.paused) startPlayback(); else els.video.pause();
+    if (els.video.paused) startPlayback();
+    else {
+      els.video.pause();
+      if (state.audioEl) state.audioEl.pause();
+    }
   }
 
   function syncPlayState() {
@@ -980,12 +1073,29 @@
     els.btnPlay.setAttribute("aria-label", v.paused ? "Play" : "Pause");
   }
 
-  ["play", "pause", "ended"].forEach((e) => els.video.addEventListener(e, syncPlayState));
+  ["play", "pause", "ended"].forEach((e) => els.video.addEventListener(e, () => {
+    if (state.audioEl && state.current && state.current.audioUrl) {
+      if (e === "play") playAudio();
+      else state.audioEl.pause();
+    }
+    syncPlayState();
+  }));
+  els.video.addEventListener("volumechange", () => {
+    if (state.audioEl) {
+      state.audioEl.muted = els.video.muted;
+      state.audioEl.volume = els.video.volume;
+    }
+  });
   els.video.addEventListener("waiting", () => { if (els.frame.classList.contains("has-stream") && els.error.hidden) els.buffering.hidden = false; });
   els.video.addEventListener("playing", () => {
     els.buffering.hidden = true;
     els.error.hidden = true;
-    setStatus("Live now" + (state.current ? " · " + state.current.category : ""));
+    if (!state.audioError) {
+      setStatus("Live now" + (state.current ? " · " + state.current.category : ""));
+    }
+    if (state.audioEl && state.current && state.current.audioUrl && state.audioEl.paused) {
+      playAudio();
+    }
     syncPlayState();
   });
   els.video.addEventListener("canplay", () => { els.buffering.hidden = true; });

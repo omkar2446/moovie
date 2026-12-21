@@ -32,6 +32,30 @@ class WatchPartyApiTests(unittest.TestCase):
             policy = response.headers.get("Content-Security-Policy", "")
         self.assertIn("worker-src 'self' blob:", policy)
 
+    def test_backend_and_project_sources_are_not_served(self):
+        for path in ("/server.py", "/proxy_guard.py", "/requirements.txt", "/core-main/package.json"):
+            with self.subTest(path=path):
+                with self.assertRaises(urllib.error.HTTPError) as response:
+                    urllib.request.urlopen(f"{self.base_url}{path}")
+                response.exception.close()
+                self.assertEqual(response.exception.code, 404)
+
+    def test_homepage_remains_available(self):
+        with urllib.request.urlopen(f"{self.base_url}/") as response:
+            self.assertEqual(response.status, 200)
+            self.assertIn("text/html", response.headers.get("Content-Type", ""))
+
+    def test_directory_listing_is_disabled(self):
+        with self.assertRaises(urllib.error.HTTPError) as response:
+            urllib.request.urlopen(f"{self.base_url}/icons/")
+        response.exception.close()
+        self.assertEqual(response.exception.code, 404)
+
+    def test_cinepro_status_does_not_return_internal_url(self):
+        with urllib.request.urlopen(f"{self.base_url}/api/cinepro-status") as response:
+            status = json.loads(response.read())
+        self.assertNotIn("url", status)
+
     def get_events(self, since=0):
         query = urllib.parse.urlencode({"room": self.room_id, "since": since})
         with urllib.request.urlopen(f"{self.base_url}/api/party/events?{query}") as response:
