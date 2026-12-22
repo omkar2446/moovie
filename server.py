@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 import ipaddress
 
-HOST = "127.0.0.1"
+HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "3000"))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(BASE_DIR, "json")
@@ -198,6 +198,11 @@ class ScreenScapeHandler(SimpleHTTPRequestHandler):
             return
         self.send_response(200)
         self.end_headers()
+
+    def do_HEAD(self):
+        if urllib.parse.urlparse(self.path).path in ('', '/'):
+            self.path = '/index.html'
+        super().do_HEAD()
 
     def do_GET(self):
         if self._reject_cross_origin_request():
