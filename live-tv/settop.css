@@ -1,18 +1,18 @@
 :root {
-  --tv-blue: #7e9cff;
-  --tv-purple: #8c70ff;
-  --saffron: #8d7cff;
-  --saffron-2: #ac9fff;
-  --green: #6f65ff;
-  --green-2: #9a8cff;
-  --accent-glow: rgba(130, 113, 255, 0.32);
+  --tv-blue: #ff5964;
+  --tv-purple: #e50914;
+  --saffron: #e50914;
+  --saffron-2: #ff3b44;
+  --green: #b3070f;
+  --green-2: #e50914;
+  --accent-glow: rgba(229, 9, 20, 0.28);
 }
 
 body::before {
   background:
-    radial-gradient(ellipse 75% 42% at 18% 6%, rgba(83, 91, 190, 0.14), transparent 62%),
-    radial-gradient(ellipse 55% 32% at 84% 85%, rgba(132, 76, 195, 0.11), transparent 62%),
-    #070910;
+    radial-gradient(ellipse 75% 42% at 18% 6%, rgba(229, 9, 20, 0.09), transparent 62%),
+    radial-gradient(ellipse 55% 32% at 84% 85%, rgba(229, 9, 20, 0.045), transparent 62%),
+    #0b0b0f;
 }
 
 #hero,
@@ -369,7 +369,7 @@ body::before {
 
 .epg-search:focus-within {
   border-color: var(--tv-blue);
-  box-shadow: 0 0 0 3px rgba(126, 156, 255, 0.12);
+  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.12);
 }
 
 .epg-search svg {
@@ -426,10 +426,10 @@ body::before {
 
 .epg-tab:hover,
 .epg-tab.active {
-  border-color: rgba(126, 156, 255, 0.55);
-  background: linear-gradient(120deg, rgba(126, 156, 255, 0.18), rgba(140, 112, 255, 0.15));
-  color: #e5e8ff;
-  box-shadow: 0 0 18px rgba(126, 156, 255, 0.1);
+  border-color: rgba(229, 9, 20, 0.5);
+  background: linear-gradient(120deg, rgba(229, 9, 20, 0.17), rgba(229, 9, 20, 0.08));
+  color: #fff;
+  box-shadow: 0 0 16px rgba(229, 9, 20, 0.08);
 }
 
 .epg-meta {
@@ -483,7 +483,7 @@ body::before {
 }
 
 .guide-page-controls button:hover {
-  border-color: rgba(126, 156, 255, 0.55);
+  border-color: rgba(229, 9, 20, 0.55);
   color: #fff;
 }
 
@@ -537,8 +537,8 @@ body::before {
 
 .recent-channel:hover,
 .recent-channel.is-active {
-  border-color: rgba(126, 156, 255, 0.56);
-  background: rgba(126, 156, 255, 0.1);
+  border-color: rgba(229, 9, 20, 0.48);
+  background: rgba(229, 9, 20, 0.09);
 }
 
 .recent-logo {
@@ -914,31 +914,31 @@ body::before {
 
 :root {
   color-scheme: dark;
-  --tv-blue: #8ea5ff;
-  --tv-purple: #a28bff;
-  --line: rgba(165, 174, 218, 0.14);
-  --line-strong: rgba(165, 174, 218, 0.24);
-  --text: #f3f4fb;
-  --muted: #9da3bd;
+  --tv-blue: #ff5964;
+  --tv-purple: #e50914;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --text: #fff;
+  --muted: #a3a3a3;
 }
 
 ::selection {
   color: #fff;
-  background: rgba(137, 119, 255, 0.55);
+  background: rgba(229, 9, 20, 0.55);
 }
 
 body::before {
   background:
-    radial-gradient(ellipse 75% 36% at 45% -8%, rgba(86, 100, 203, 0.18), transparent 68%),
-    radial-gradient(ellipse 46% 35% at 95% 58%, rgba(119, 75, 186, 0.08), transparent 70%),
-    #080a11;
+    radial-gradient(ellipse 75% 36% at 45% -8%, rgba(229, 9, 20, 0.08), transparent 68%),
+    radial-gradient(ellipse 46% 35% at 95% 58%, rgba(229, 9, 20, 0.035), transparent 70%),
+    #0b0b0f;
 }
 
 .sidebar {
   width: 232px;
   padding: 22px 15px;
-  background: rgba(10, 12, 20, 0.96);
-  border-right-color: rgba(165, 174, 218, 0.12);
+  background: rgba(10, 10, 10, 0.97);
+  border-right-color: rgba(255, 255, 255, 0.09);
 }
 
 .sidebar .brand {
@@ -948,9 +948,9 @@ body::before {
 
 .brand-icon,
 .topbar-brand-mark {
-  background: linear-gradient(145deg, #a18bff, #6679e8);
-  color: #0c0d18;
-  box-shadow: 0 7px 22px rgba(125, 111, 255, 0.28);
+  background: linear-gradient(145deg, #ff3b44, #e50914);
+  color: #fff;
+  box-shadow: 0 7px 22px rgba(229, 9, 20, 0.24);
 }
 
 .sidebar .nav-link {
@@ -960,9 +960,9 @@ body::before {
 }
 
 .sidebar .nav-link.active {
-  border-color: rgba(144, 132, 255, 0.2);
-  background: linear-gradient(100deg, rgba(125, 137, 255, 0.17), rgba(151, 110, 255, 0.08));
-  color: #f0edff;
+  border-color: rgba(229, 9, 20, 0.28);
+  background: linear-gradient(100deg, rgba(229, 9, 20, 0.16), rgba(229, 9, 20, 0.05));
+  color: #fff;
 }
 
 .main-wrapper {
@@ -972,8 +972,8 @@ body::before {
 .topbar {
   min-height: 72px;
   padding: 10px clamp(22px, 3vw, 42px);
-  background: rgba(8, 10, 17, 0.82);
-  border-bottom-color: rgba(165, 174, 218, 0.11);
+  background: rgba(10, 10, 10, 0.9);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
 .topbar-brand {
@@ -1039,8 +1039,8 @@ body::before {
 }
 
 .github-link:hover {
-  border-color: rgba(151, 138, 255, 0.48);
-  background: rgba(151, 138, 255, 0.09);
+  border-color: rgba(229, 9, 20, 0.48);
+  background: rgba(229, 9, 20, 0.09);
 }
 
 .watch-section.section-wrap {
@@ -1071,42 +1071,40 @@ body::before {
 
 .section-eyebrow {
   margin-bottom: 8px;
-  color: #a8a0ff;
+  color: #ff737a;
   font-size: 10px;
   letter-spacing: 0.17em;
 }
 
 .player-card {
   padding: 8px;
-  border: 1px solid rgba(166, 173, 220, 0.2);
-  border-radius: 19px;
-  background: linear-gradient(145deg, rgba(19, 22, 36, 0.98), rgba(10, 12, 20, 0.99));
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 70px rgba(113, 104, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #17171b, #101012);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 48px rgba(229, 9, 20, 0.04);
 }
 
 .video-frame {
   max-height: min(72vh, 760px);
-  border: 1px solid rgba(255, 255, 255, 0.035);
-  border-radius: 13px;
-  background:
-    radial-gradient(ellipse at 50% 46%, rgba(48, 55, 96, 0.22), transparent 62%),
-    #03040a;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 9px;
+  background: #050506;
 }
 
 .video-placeholder {
   background:
-    radial-gradient(ellipse 48% 58% at 50% 43%, rgba(97, 105, 192, 0.17), transparent 74%),
-    linear-gradient(180deg, #0d101c, #06070d);
+    radial-gradient(ellipse 48% 58% at 50% 43%, rgba(229, 9, 20, 0.07), transparent 74%),
+    linear-gradient(180deg, #111113, #080809);
 }
 
 .placeholder-icon {
   width: 66px;
   height: 66px;
   margin-bottom: 6px;
-  border-color: rgba(164, 157, 255, 0.2);
-  border-radius: 19px;
-  background: rgba(150, 140, 255, 0.08);
-  color: #b7adff;
+  border-color: rgba(229, 9, 20, 0.25);
+  border-radius: 12px;
+  background: rgba(229, 9, 20, 0.08);
+  color: #ff737a;
 }
 
 .video-placeholder strong {
@@ -1135,8 +1133,8 @@ body::before {
 }
 
 .ctrl-btn:hover {
-  border-color: rgba(171, 160, 255, 0.52);
-  background: rgba(148, 132, 255, 0.16);
+  border-color: rgba(229, 9, 20, 0.52);
+  background: rgba(229, 9, 20, 0.16);
 }
 
 .ctrl-live {
@@ -1169,7 +1167,7 @@ body::before {
 }
 
 .selected-category {
-  color: #aca2ff;
+  color: #ff737a;
   font-size: 9px;
   letter-spacing: 0.15em;
 }
@@ -1205,9 +1203,9 @@ body::before {
   width: min(1360px, calc(100% - 64px));
   margin-top: 22px;
   padding: 24px;
-  border-color: rgba(153, 162, 211, 0.15);
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(16, 19, 32, 0.96), rgba(10, 12, 20, 0.98));
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #17171b, #101012);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
 }
 
@@ -1414,36 +1412,36 @@ body::before {
 }
 
 .channel-grid {
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 16px;
   perspective: none;
 }
 
 .channel-card {
-  min-height: 166px;
-  gap: 11px;
-  padding: 12px;
-  border-color: rgba(165, 174, 218, 0.14);
-  border-radius: 14px;
-  background: linear-gradient(150deg, rgba(24, 28, 44, 0.94), rgba(15, 18, 30, 0.98));
+  min-height: 0;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #19191f, #141418);
   transform: none;
   transform-style: flat;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   will-change: auto;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
 .channel-card:hover,
 .channel-card:focus-visible {
-  transform: translateY(-3px);
-  border-color: rgba(158, 145, 255, 0.46);
-  background: linear-gradient(150deg, rgba(31, 35, 57, 0.98), rgba(17, 20, 34, 0.98));
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28), 0 0 24px rgba(143, 125, 255, 0.08);
+  transform: translateY(-3px) scale(1.02);
+  border-color: rgba(229, 9, 20, 0.48);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38), 0 0 22px rgba(229, 9, 20, 0.08);
 }
 
 .channel-card.active {
-  border-color: rgba(162, 143, 255, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(162, 143, 255, 0.2), 0 10px 25px rgba(0, 0, 0, 0.25);
+  border-color: rgba(229, 9, 20, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(229, 9, 20, 0.28), 0 10px 25px rgba(0, 0, 0, 0.3);
 }
 
 .channel-card::after {
@@ -1452,13 +1450,18 @@ body::before {
 
 .card-logo {
   width: 100%;
-  height: 88px;
-  flex: 0 0 88px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 11px;
-  background: rgba(249, 249, 252, 0.97);
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(74, 30, 34, 0.5), transparent 68%),
+    linear-gradient(145deg, #202026, #101013);
   transform: none;
   box-shadow: none;
 }
@@ -1470,47 +1473,59 @@ body::before {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.25));
 }
 
 .card-logo.no-logo {
-  background: linear-gradient(145deg, rgba(122, 114, 204, 0.2), rgba(32, 38, 62, 0.9));
-  color: #c5baff;
+  background: linear-gradient(145deg, rgba(229, 9, 20, 0.22), #18181f 72%);
+  color: #ff737a;
+  font-size: 38px;
 }
 
 .card-body {
+  min-height: 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 13px 12px;
   transform: none;
 }
 
 .card-name {
-  color: #f0f1f8;
-  font-size: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .card-meta {
-  margin-top: 5px;
-  font-size: 10px;
+  margin-top: 0;
+  font-size: 11px;
 }
 
 .card-badge {
   overflow: hidden;
   max-width: 100%;
-  padding: 2px 7px;
-  background: rgba(145, 130, 255, 0.12);
-  color: #beb3ff;
-  font-size: 9px;
+  padding: 3px 8px;
+  border: 1px solid rgba(229, 9, 20, 0.2);
+  border-radius: 6px;
+  background: rgba(229, 9, 20, 0.12);
+  color: #ff8a90;
+  font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .card-play {
-  top: 19px;
-  right: 19px;
-  width: 31px;
-  height: 31px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(12, 14, 24, 0.72);
-  transform: none;
+  top: 36px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(229, 9, 20, 0.9);
+  transform: scale(0.9);
   opacity: 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 18px rgba(229, 9, 20, 0.24);
 }
 
 .channel-card:hover .card-play,
@@ -1522,6 +1537,87 @@ body::before {
 
 .card-play svg {
   fill: #fff;
+}
+
+.skeleton {
+  height: 188px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: linear-gradient(100deg, #141418 30%, #222228 50%, #141418 70%);
+  background-size: 200% 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.primary-navigation .nav-link.active,
+.primary-navigation .nav-link:hover,
+.epg-tab.active {
+  border-color: rgba(229, 9, 20, 0.4);
+  background: rgba(229, 9, 20, 0.14);
+  color: #fff;
+}
+
+.epg-tab.active {
+  color: #ff8a90;
+}
+
+.now-next-bar {
+  border-top-color: rgba(255, 255, 255, 0.09);
+  background: rgba(16, 16, 20, 0.97);
+}
+
+.now-next-label {
+  color: #ff858b;
+}
+
+.now-progress span {
+  background: linear-gradient(90deg, #e50914, #ff5964);
+}
+
+.epg-program.is-now {
+  border-color: rgba(229, 9, 20, 0.78);
+  background: linear-gradient(135deg, rgba(116, 22, 30, 0.84), rgba(52, 18, 24, 0.94));
+  box-shadow: inset 0 0 22px rgba(229, 9, 20, 0.12);
+}
+
+.epg-program:hover {
+  border-color: rgba(229, 9, 20, 0.58);
+  box-shadow: 0 0 16px rgba(229, 9, 20, 0.12);
+}
+
+.epg-program-progress::after {
+  background: #e50914;
+}
+
+.epg-row.is-active .epg-channel-cell {
+  box-shadow: inset 3px 0 #e50914;
+}
+
+.program-dialog {
+  border-color: rgba(229, 9, 20, 0.32);
+  background: linear-gradient(145deg, #1a1416, #0d0d10);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.68), 0 0 42px rgba(229, 9, 20, 0.1);
+}
+
+.program-modal-time,
+.guide-page-controls button:hover {
+  color: #ff858b;
+}
+
+.mini-guide {
+  border-color: rgba(229, 9, 20, 0.34);
+  background: rgba(12, 10, 12, 0.94);
+}
+
+.mini-guide-channel,
+.banner-number {
+  color: #ff858b;
 }
 
 @media (max-width: 960px) {
@@ -1690,26 +1786,60 @@ body::before {
 
   .channel-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+    gap: 12px;
   }
 
   .channel-card {
-    min-height: 145px;
-    gap: 8px;
-    padding: 9px;
+    min-height: 0;
+    gap: 0;
+    padding: 0;
   }
 
   .card-logo {
-    height: 76px;
-    flex-basis: 76px;
-    padding: 8px;
+    height: auto;
+    flex-basis: auto;
+    padding: 15px 16px;
   }
 
   .card-play {
-    top: 14px;
-    right: 14px;
+    top: 28px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
   }
 
+  .card-body {
+    min-height: 64px;
+    padding: 8px 10px 10px;
+  }
+
+  .card-name {
+    font-size: 12px;
+  }
+
+  .card-meta {
+    font-size: 10px;
+  }
+
+  .card-badge {
+    font-size: 9px;
+  }
+
+  .skeleton {
+    height: 150px;
+  }
+
+}
+
+@media (hover: none) {
+  .channel-card:hover {
+    transform: none;
+  }
+
+  .card-play {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 @media (max-width: 360px) {
